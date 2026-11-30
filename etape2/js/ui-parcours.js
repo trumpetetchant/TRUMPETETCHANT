@@ -1,0 +1,316 @@
+/**
+ * ui-parcours.js — Interface de la vue « Parcours »
+ * -------------------------------------------------
+ * Commandes, suite colorée, portée, lecture et export.
+ * L'état (tonalité, instrument, type, sens) vit dans app.js ;
+ * ce module rafraîchit le DOM et pilote l'audio / la portée.
+ */
+(function (global) {
+  'use strict';
+
+  const $ = function (sel, racine) {
+    return (racine || document).querySelector(sel);
+  };
+
+  function typo(s) {
+    return String(s).replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
+  }
+
+  function echapper(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function couleurPourIndex(indexQuinte, qualite) {
+    const Couleurs = global.TEC.Couleurs;
+    const variante = qualite === 'min' ? 'mineur' : 'majeur';
+    return Couleurs.couleurTonalite(indexQuinte, variante);
+  }
+
+  let api = null;
+  let realisationCourante = null;
+  let renduPortee = null;
+  let enCours = false;
+  let timerRedim = null;
+
+  function etat() {
+    return api.getEtat();
+  }
+
+  function majCommandes() {
+    const e = etat();
+    document.querySelectorAll('[data-parcours-type]').forEach(function (btn) {
+      const actif = btn.getAttribute('data-parcours-type') === e.parcoursType;
+      btn.classList.toggle('actif', actif);
+      btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+    });
+    const defType = global.TEC.Parcours.TYPES[e.parcoursType];
+    document.querySelectorAll('[data-parcours-sens]').forEach(function (btn) {
+      const sens = btn.getAttribute('data-parcours-sens');
+      const actif = sens === e.parcoursSens;
+      btn.classList.toggle('actif', actif);
+      btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+      const hint = btn.querySelector('.instrument-hint');
+      if (hint && defType && defType[sens]) {
+        hint.textContent = defType[sens].libelle;
+      }
+    });
+    const blocVar = $('#parcours-variante');
+    const t = global.TEC.Theorie.getTonalite(e.tonaliteId);
+    if (blocVar) {
+      blocVar.hidden = !(t && t.mode === 'mineur');
+    }
+    document.querySelectorAll('[data-parcours-variante]').forEach(function (btn) {
+      const actif = btn.getAttribute('data-parcours-variante') === e.parcoursVariante;
+      btn.classList.toggle('actif', actif);
+      btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+    });
+    const tempo = $('#parcours-tempo');
+    const tempoVal = $('#parcours-tempo-val');
+    if (tempo && String(tempo.value) !== String(e.tempo)) tempo.value = e.tempo;
+    if (tempoVal) tempoVal.textContent = String(e.tempo);
+    majBoutonLecture();
+  }
+
+  function majBoutonLecture() {
+    const btn = $('#btn-parcours-jouer');
+    if (!btn) return;
+    btn.textContent = enCours ? 'Arrêter' : 'Jouer le parcours';
+    btn.setAttribute('aria-pressed', enCours ? 'true' : 'false');
+  }
+
+  /** Les 7 triades diatoniques dans l'ordre des degrés (son réel). */
+  function rendreBase(realisation) {
+    const ol = $('#parcours-base');
+    if (!ol) return;
+    const Th = global.TEC.Theorie;
+    ol.innerHTML = realisation.parcours.accords.map(function (acc) {
+      const iq = Th.indexQuinteDeNote(acc.fondamentale);
+      const coul = couleurPourIndex(iq, acc.qualite);
+      const encre = global.TEC.Couleurs.couleurTexteSur(coul);
+      return '<li><span class="chip-accord" style="--chip:' + coul + ';color:' + encre + '">' +
+        '<span class="chip-degre">' + echapper(acc.degre) + '</span>' +
+        '<span class="chip-nom">' + echapper(typo(Th.symboleAccord(acc))) + '</span></span></li>';
+    }).join('');
+  }
+
+  function rendreSuite(realisation) {
+    rendreBase(realisation);
+    const ol = $('#parcours-suite');
+    if (!ol) return;
+    ol.innerHTML = realisation.etapes.map(function (et, i) {
+      const coul = couleurPourIndex(et.couleurIndex, et.accordReel.qualite);
+      const encre = global.TEC.Couleurs.couleurTexteSur(coul);
+      const texte = typo(et.symboleEcrit);
+      const reel = typo(et.symboleReel);
+      const extra = (!realisation.instrument.sonReel && reel !== texte)
+        ? '<span class="chip-reel">sonne ' + echapper(reel) + '</span>'
+        : '';
+      const retour = et.retour ? ' chip-retour' : '';
+      return (
+        '<li>' +
+          '<button type="button" class="chip-accord' + retour + '" data-etape="' + i + '" style="--chip:' + coul + ';color:' + encre + '">' +
+            '<span class="chip-degre">' + echapper(et.accordEcrit.degre) + '</span>' +
+            '<span class="chip-nom">' + echapper(texte) + '</span>' +
+            extra +
+          '</button>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function legendePortee(realisation) {
+    const Th = global.TEC.Theorie;
+    const p = realisation.parcours;
+    const t = p.tonalite;
+    const ecr = realisation.tonaliteEcrite;
+    const instr = realisation.instrument;
+    let s = typo(Th.nomCompletFr(t)) + ' · ' + p.type + ' · ' + p.libelleSens;
+    if (t.mode === 'mineur') {
+      s += p.variante === 'harmonique' ? ' · mineur harmonique' : ' · mineur naturel';
+    }
+    s += ' · ' + instr.nom + ' · portée en son écrit : ' + typo(Th.nomCompletFr(ecr));
+    s += ' (' + typo(Th.libelleArmure(ecr.armure, true)) + ')';
+    const el = $('#portee-legende');
+    if (el) el.textContent = s;
+  }
+
+  function dessinerPortee(realisation) {
+    const hote = $('#portee');
+    if (!hote) return;
+    realisationCourante = realisation;
+    const Portee = global.TEC.Portee;
+    if (!Portee || !Portee.disponible()) {
+      hote.innerHTML = '<p class="fiche-aide">Notation indisponible (VexFlow non chargé).</p>';
+      renduPortee = null;
+      return;
+    }
+    Portee.attendrePolices().then(function () {
+      if (realisationCourante !== realisation) return;
+      renduPortee = Portee.dessiner(hote, realisation, { couleurPourIndex: couleurPourIndex });
+    }).catch(function (err) {
+      console.error(err);
+      hote.innerHTML = '<p class="fiche-aide">Impossible de dessiner la portée.</p>';
+    });
+  }
+
+  function rafraichir() {
+    if (!api) return;
+    majCommandes();
+    const e = etat();
+    if (e.vue !== 'parcours') return;
+    try {
+      const calc = global.TEC.Parcours.calculer(e.tonaliteId, e.parcoursType, e.parcoursSens, {
+        variante: e.parcoursVariante
+      });
+      const real = global.TEC.Parcours.realiser(calc, e.instrumentId);
+      rendreSuite(real);
+      legendePortee(real);
+      dessinerPortee(real);
+    } catch (err) {
+      console.error(err);
+    }
+    if (api.majHash) api.majHash();
+  }
+
+  function etaindreChips() {
+    document.querySelectorAll('.chip-accord.en-cours').forEach(function (el) {
+      el.classList.remove('en-cours');
+    });
+  }
+
+  function surligner(index, meta) {
+    etaindreChips();
+    if (index == null) {
+      if (renduPortee) renduPortee.surligner(null);
+      if (api.surlignerRoue) api.surlignerRoue(null);
+      return;
+    }
+    const chip = document.querySelector('.chip-accord[data-etape="' + index + '"]');
+    if (chip) chip.classList.add('en-cours');
+    if (renduPortee) renduPortee.surligner(index);
+    const et = realisationCourante && realisationCourante.etapes[index];
+    if (api.surlignerRoue) {
+      api.surlignerRoue(et ? et.couleurIndex : null);
+    }
+    if (et && global.TEC.Midi && global.TEC.Midi.annoncerAccord) {
+      const coul = couleurPourIndex(et.couleurIndex, et.accordReel.qualite);
+      global.TEC.Midi.annoncerAccord({
+        etape: index,
+        symbole: et.symboleReel,
+        symboleEcrit: et.symboleEcrit,
+        indexQuinte: et.couleurIndex,
+        couleur: coul,
+        accord: et.accordReel,
+        accordEcrit: et.accordEcrit
+      });
+    }
+  }
+
+  function arreter() {
+    if (global.TEC.Audio) global.TEC.Audio.couper();
+    enCours = false;
+    surligner(null);
+    majBoutonLecture();
+    if (api.onLecture) api.onLecture(false);
+  }
+
+  function jouer() {
+    if (enCours) {
+      arreter();
+      return;
+    }
+    if (!realisationCourante) rafraichir();
+    if (!realisationCourante || !global.TEC.Audio) return;
+    const e = etat();
+    const noire = 60 / Math.max(40, Math.min(180, e.tempo || 80));
+    const items = [];
+    realisationCourante.etapes.forEach(function (et) {
+      items.push({ type: 'accord', notes: et.triade, duree: noire * 2, etape: et.etape, meta: et });
+      et.arpege.forEach(function (n) {
+        items.push({ type: 'note', note: n, duree: noire / 2, etape: et.etape, meta: et });
+      });
+    });
+    enCours = true;
+    majBoutonLecture();
+    if (api.onLecture) api.onLecture(true);
+    global.TEC.Audio.jouerSequence(items, {
+      onEtape: function (index) { surligner(index); },
+      onFin: function () {
+        enCours = false;
+        surligner(null);
+        majBoutonLecture();
+        if (api.onLecture) api.onLecture(false);
+      }
+    }).catch(function (err) {
+      enCours = false;
+      majBoutonLecture();
+      console.error(err);
+    });
+  }
+
+  function onClick(ev) {
+    const typeBtn = ev.target.closest('[data-parcours-type]');
+    if (typeBtn && api.setType) {
+      arreter();
+      api.setType(typeBtn.getAttribute('data-parcours-type'));
+      return;
+    }
+    const sensBtn = ev.target.closest('[data-parcours-sens]');
+    if (sensBtn && api.setSens) {
+      arreter();
+      api.setSens(sensBtn.getAttribute('data-parcours-sens'));
+      return;
+    }
+    const varBtn = ev.target.closest('[data-parcours-variante]');
+    if (varBtn && api.setVariante) {
+      arreter();
+      api.setVariante(varBtn.getAttribute('data-parcours-variante'));
+      return;
+    }
+    const jouerBtn = ev.target.closest('#btn-parcours-jouer');
+    if (jouerBtn) {
+      jouer();
+      return;
+    }
+  }
+
+  function onTempo() {
+    const tempo = $('#parcours-tempo');
+    if (!tempo || !api.setTempo) return;
+    api.setTempo(parseInt(tempo.value, 10));
+    const val = $('#parcours-tempo-val');
+    if (val) val.textContent = tempo.value;
+  }
+
+  function onRedim() {
+    window.clearTimeout(timerRedim);
+    timerRedim = window.setTimeout(function () {
+      if (etat().vue === 'parcours' && realisationCourante) {
+        dessinerPortee(realisationCourante);
+      }
+    }, 200);
+  }
+
+  function init(handlers) {
+    api = handlers || {};
+    const racine = document;
+    racine.addEventListener('click', onClick);
+    const tempo = $('#parcours-tempo');
+    if (tempo) tempo.addEventListener('input', onTempo);
+    window.addEventListener('resize', onRedim);
+  }
+
+  global.TEC = global.TEC || {};
+  global.TEC.UIParcours = {
+    init: init,
+    rafraichir: rafraichir,
+    arreter: arreter,
+    jouer: jouer,
+    surligner: surligner,
+    estEnCours: function () { return enCours; }
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

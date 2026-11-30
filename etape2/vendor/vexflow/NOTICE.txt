@@ -1,0 +1,13 @@
+VexFlow 5.11.0 — bibliothèque de notation musicale, vendorisée pour un usage hors ligne.
+
+- VexFlow : licence MIT (voir LICENSE)
+  https://github.com/vexflow/vexflow
+  Copyright (c) 2023-2026 VexFlow contributors
+  Copyright (c) 2010-2022 Mohit Muthanna Cheppudira
+- Police Bravura (Steinberg Media Technologies GmbH) : SIL Open Font License 1.1
+  (voir LICENSE-Bravura-OFL.txt)
+- Police Academico (Steinberg Media Technologies GmbH) : SIL Open Font License 1.1
+  (voir LICENSE-Academico-OFL.txt)
+
+Fichier utilisé : vexflow-bravura.js (bundle CJS/UMD 5.11.0, polices intégrées).
+Aucune requête CDN n'est nécessaire au chargement de la page.

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0f0e0c">
+  <meta name="description" content="TRUMPET&amp;CHANT — roue des quintes et parcours d’accords pour trompette en C, cornet en Sib et voix. Projet de Mathieu LARUE.">
+  <title>TRUMPET&amp;CHANT — Roue des quintes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f0e0c' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="saut-contenu" href="#panneau-parcours">Aller au parcours</a>
+
+  <header class="en-tete">
+    <div class="marque">
+      <p class="marque-titre">TRUMPET&amp;CHANT</p>
+      <p class="marque-sous">Roue des quintes · Parcours d’accords · Mathieu LARUE</p>
+    </div>
+
+    <div class="instruments" role="radiogroup" aria-label="Instrument">
+      <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
+        Trompette en C
+        <span class="instrument-hint">son réel</span>
+      </button>
+      <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-instrument="cornet-sib">
+        Cornet en Sib
+        <span class="instrument-hint">écrit = réel + 1 ton</span>
+      </button>
+      <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-instrument="voix">
+        Voix
+        <span class="instrument-hint">son réel</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="barre-vues" role="tablist" aria-label="Onglets">
+    <button type="button" class="vue-btn actif" role="tab" data-vue="parcours">Parcours</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="justesse">Justesse &amp; Son</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="heavym">HeavyM</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="session">Session</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
+  </nav>
+
+  <main class="scene">
+    <section class="panneau panneau-roue" aria-label="Roue des quintes">
+      <div id="roue" class="roue-hote"></div>
+      <p class="legende-roue">
+        Cercle extérieur : tonalités majeures · Cercle intérieur : relatives mineures ·
+        L’armure (dièses / bémols) est indiquée sur chaque secteur.
+      </p>
+    </section>
+
+    <div class="panneau-droit">
+    <section class="panneau panneau-fiche" id="panneau-tonalite" hidden>
+      <div id="fiche" class="fiche">
+        <p class="fiche-attente">Chargement de la roue des quintes…</p>
+      </div>
+    </section>
+
+    <section class="panneau panneau-parcours" id="panneau-parcours" role="tabpanel" aria-labelledby="tab-parcours" hidden>
+      <div class="parcours-commandes">
+        <div class="parcours-groupe" role="radiogroup" aria-label="Type d’intervalle">
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-parcours-type="2nds">
+            2nds
+            <span class="instrument-hint">secondes</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-parcours-type="3rds">
+            3rds
+            <span class="instrument-hint">tierces</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-parcours-type="4ths">
+            4ths
+            <span class="instrument-hint">quartes / quintes</span>
+          </button>
+        </div>
+        <div class="parcours-groupe" role="radiogroup" aria-label="Sens">
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-parcours-sens="aller">
+            Aller
+            <span class="instrument-hint">secondes descendantes</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-parcours-sens="retour">
+            Retour
+            <span class="instrument-hint">secondes montantes</span>
+          </button>
+        </div>
+        <div class="parcours-groupe" id="parcours-variante" role="radiogroup" aria-label="Variante du mineur" hidden>
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-parcours-variante="naturel">
+            Naturel
+            <span class="instrument-hint">v mineure, VII</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-parcours-variante="harmonique">
+            Harmonique
+            <span class="instrument-hint">V majeur, vii°</span>
+          </button>
+        </div>
+      </div>
+
+      <h3 class="parcours-titre">Accords de base (I → vii°)</h3>
+      <ol id="parcours-base" class="parcours-suite"></ol>
+      <h3 class="parcours-titre">Parcours</h3>
+      <ol id="parcours-suite" class="parcours-suite"></ol>
+
+      <div class="parcours-actions">
+        <button type="button" class="btn-principal" id="btn-parcours-jouer" data-action="parcours-jouer">Jouer le parcours</button>
+        <label class="tempo-label" for="parcours-tempo">
+          Tempo
+          <input type="range" id="parcours-tempo" min="50" max="140" value="80" step="5">
+          <span id="parcours-tempo-val">80</span>
+          <span class="tempo-unite">noires/min</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panneau panneau-vide" data-panneau="justesse" hidden><h2>Justesse &amp; Son</h2><p>À venir</p></section>
+    <section class="panneau panneau-vide" data-panneau="heavym" hidden><h2>HeavyM</h2><p>À venir</p></section>
+    <section class="panneau panneau-vide" data-panneau="session" hidden><h2>Session</h2><p>À venir</p></section>
+    <section class="panneau panneau-repertoire" data-panneau="repertoire" hidden>
+      <div class="live-entete">
+        <div>
+          <h2 id="rep-titre-morceau">La the nana — Léo Ferré</h2>
+          <p class="live-meta" id="rep-meta"></p>
+        </div>
+        <p class="live-badge" id="live-badge">Accords proposés — à valider</p>
+      </div>
+      <div class="rep-actions live-actions">
+        <button type="button" class="btn-principal" id="rep-lancer" aria-pressed="false">Lancer</button>
+        <button type="button" class="btn-principal btn-secondaire" id="rep-arreter">Arrêter</button>
+        <span class="rep-chrono" id="rep-chrono">0:00</span>
+        <span class="live-tour" id="live-tour" hidden>Tour 1 / 5</span>
+      </div>
+      <div class="live-paroles" id="live-paroles" aria-live="polite">
+        <p class="live-parole-courante" id="live-parole-courante"></p>
+        <p class="live-parole-suivante" id="live-parole-suivante"></p>
+      </div>
+      <div class="live-portee-bandeau" id="live-portee-bandeau">
+        <div class="live-portee" id="live-portee"></div>
+      </div>
+      <p class="live-plus-lien">
+        <a href="#repertoire/plus" id="rep-lien-plus">Partition, paroles et structure</a>
+      </p>
+    </section>
+    <section class="panneau panneau-repertoire-plus" data-panneau="repertoire-plus" hidden>
+      <p class="plus-retour"><a href="#repertoire" id="rep-lien-live">← Retour au Live</a></p>
+      <h2>Partition, paroles et structure</h2>
+      <p class="rep-meta">Page complémentaire — l’essentiel pour le live est dans l’onglet Répertoire / Live.</p>
+      <h3 class="parcours-titre">Partition</h3>
+      <div class="live-portee-bandeau plus-portee-bandeau" id="plus-portee-bandeau">
+        <div class="live-portee" id="plus-portee"></div>
+      </div>
+      <h3 class="parcours-titre">Structure</h3>
+      <div class="rep-timeline" aria-label="Timeline">
+        <div class="rep-piste" id="rep-piste"></div>
+        <div class="rep-points" id="rep-points"></div>
+      </div>
+      <h3 class="parcours-titre">Paroles</h3>
+      <div class="rep-karaoke">
+        <div class="rep-apercu" id="rep-apercu" tabindex="0"></div>
+        <label class="rep-label" for="rep-paroles">Paroles (éditables, une ligne = une ligne karaoké)</label>
+        <textarea id="rep-paroles" rows="8" spellcheck="false"></textarea>
+        <div class="rep-import-ligne">
+          <button type="button" class="btn-principal btn-secondaire" id="rep-importer">Importer les paroles</button>
+          <input type="file" id="rep-fichier" accept=".txt,.odt,text/plain,application/vnd.oasis.opendocument.text" hidden>
+          <span class="rep-import-msg" id="rep-import-msg"></span>
+        </div>
+      </div>
+      <div class="rep-heavym">
+        <p>Projection : les paroles seront projetées via HeavyM (liaison à venir dans l’onglet HeavyM).</p>
+        <button type="button" class="btn-principal" id="rep-heavym" disabled>Envoyer vers HeavyM</button>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <section class="bandeau-portee" id="bandeau-portee" hidden>
+    <p class="portee-legende" id="portee-legende"></p>
+    <div id="portee" class="portee-hote"></div>
+  </section>
+
+  <footer class="pied">
+    <p>
+      Interface statique, ouvrable sans serveur.
+      Notation : VexFlow 5.11 (MIT), polices Bravura et Academico (SIL OFL 1.1), vendorisées dans web/vendor/vexflow/.
+      À venir : MIDI (MPK Mini MK3), pédale, liaison couleurs HeavyM.
+    </p>
+  </footer>
+
+  <script src="vendor/vexflow/vexflow-bravura.js"></script>
+  <script src="js/couleurs.js"></script>
+  <script src="js/theorie.js"></script>
+  <script src="js/parcours.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/midi.js"></script>
+  <script src="js/portee.js"></script>
+  <script src="js/roue.js"></script>
+  <script src="js/ui-parcours.js"></script>
+  <script src="data/partitions/la_the_nana.js"></script>
+  <script src="js/lecture-morceau.js"></script>
+  <script src="js/partition.js"></script>
+  <script src="data/repertoire.js"></script>
+  <script src="js/repertoire.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
