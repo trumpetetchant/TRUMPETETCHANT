@@ -1153,3 +1153,22 @@ body.vue-live .panneau-droit { min-width: 0; }
 
 .panneau-heavym a { color: var(--brass); font-weight: 600; text-decoration: none; }
 .panneau-heavym a:hover { text-decoration: underline; }
+
+#btn-parcours-boucle,
+.btn-boucle {
+  background: var(--brass-soft);
+  color: var(--text);
+  border-color: var(--brass);
+  font-weight: 700;
+  letter-spacing: .04em;
+  min-width: 7.2rem;
+}
+#btn-parcours-boucle.actif,
+#btn-parcours-boucle[aria-pressed="true"],
+.btn-boucle.actif,
+.btn-boucle[aria-pressed="true"] {
+  background: var(--brass);
+  color: #1a1612;
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px var(--brass-soft);
+}

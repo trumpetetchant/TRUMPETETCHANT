@@ -39,6 +39,7 @@
   }
 
   function publier(partiel) {
+    try {
     const etat = {};
     const src = partiel || {};
     Object.keys(src).forEach(function (k) { etat[k] = src[k]; });
@@ -54,6 +55,7 @@
       etat.t0 = null;
     }
     envoyer(etat);
+    } catch (err) { console.error(err); }
   }
 
   function attente() {

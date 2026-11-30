@@ -34,7 +34,7 @@
   let realisationCourante = null;
   let renduPortee = null;
   let enCours = false;
-  let boucleActive = false;
+  let boucleActive = true;
   let relancerApresFin = false;
   let timerRedim = null;
 
@@ -180,6 +180,7 @@
 
 
   function publierProjection(index) {
+    try {
     const P = global.TEC.ProjectionEmission;
     if (!P) return;
     if (!enCours || index == null || !realisationCourante) {
@@ -211,6 +212,7 @@
         couleur: coul
       } : null
     });
+    } catch (err) { console.error(err); }
   }
 
   function etaindreChips() {
@@ -224,7 +226,9 @@
     if (index == null) {
       if (renduPortee) renduPortee.surligner(null);
       if (api.surlignerRoue) api.surlignerRoue(null);
-      if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
+      try {
+        if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
+      } catch (err) { console.error(err); }
       publierProjection(null);
       return;
     }
@@ -236,16 +240,18 @@
       api.surlignerRoue(et ? et.couleurIndex : null);
     }
     if (et && global.TEC.Midi && global.TEC.Midi.annoncerAccord) {
-      const coul = couleurPourIndex(et.couleurIndex, et.accordReel.qualite);
-      global.TEC.Midi.annoncerAccord({
-        etape: index,
-        symbole: et.symboleReel,
-        symboleEcrit: et.symboleEcrit,
-        indexQuinte: et.couleurIndex,
-        couleur: coul,
-        accord: et.accordReel,
-        accordEcrit: et.accordEcrit
-      });
+      try {
+        const coul = couleurPourIndex(et.couleurIndex, et.accordReel.qualite);
+        global.TEC.Midi.annoncerAccord({
+          etape: index,
+          symbole: et.symboleReel,
+          symboleEcrit: et.symboleEcrit,
+          indexQuinte: et.couleurIndex,
+          couleur: coul,
+          accord: et.accordReel,
+          accordEcrit: et.accordEcrit
+        });
+      } catch (err) { console.error(err); }
     }
     publierProjection(index);
   }
@@ -289,28 +295,34 @@
     relancerApresFin = boucleActive;
     majBoutonLecture();
     if (api.onLecture) api.onLecture(true);
-    if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
-      global.TEC.ProjectionEmission.nouveauDepart();
-    }
-    publierProjection(0);
     if (global.TEC.Audio.reveiller) global.TEC.Audio.reveiller();
     global.TEC.Audio.jouerSequence(items, {
-      onEtape: function (index) { surligner(index); },
+      onEtape: function (index) {
+        try { surligner(index); } catch (err) { console.error(err); }
+      },
       onFin: function () {
-        if (relancerApresFin && boucleActive) {
-          demarrer();
-          return;
-        }
-        enCours = false;
-        surligner(null);
-        majBoutonLecture();
-        if (api.onLecture) api.onLecture(false);
+        try {
+          if (relancerApresFin && boucleActive) {
+            demarrer();
+            return;
+          }
+          enCours = false;
+          surligner(null);
+          majBoutonLecture();
+          if (api.onLecture) api.onLecture(false);
+        } catch (err) { console.error(err); }
       }
     }).catch(function (err) {
       enCours = false;
       majBoutonLecture();
       console.error(err);
     });
+    try {
+      if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
+        global.TEC.ProjectionEmission.nouveauDepart();
+      }
+      publierProjection(0);
+    } catch (err) { console.error(err); }
   }
 
   function jouer() {

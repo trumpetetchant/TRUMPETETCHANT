@@ -546,28 +546,31 @@
 
 
   function annoncerAccordLive() {
-    const Midi = global.TEC.Midi;
-    if (!Midi || !Midi.annoncerAccord) return;
-    if (!enCours || mesureEnCours == null) {
-      Midi.annoncerAccord(null);
-      return;
-    }
-    const liste = harmo().accords || [];
-    let acc = null;
-    liste.forEach(function (a) { if (a.mesure === mesureEnCours) acc = a; });
-    if (!acc || !acc.fondamentale) {
-      Midi.annoncerAccord(null);
-      return;
-    }
-    const aff = accordAffiche(acc);
-    Midi.annoncerAccord({
-      symbole: aff.symboleReel || aff.symbole,
-      accord: { fondamentale: acc.fondamentale, qualite: acc.qualite, degre: acc.degre },
-      mesure: mesureEnCours
-    });
+    try {
+      const Midi = global.TEC.Midi;
+      if (!Midi || !Midi.annoncerAccord) return;
+      if (!enCours || mesureEnCours == null) {
+        Midi.annoncerAccord(null);
+        return;
+      }
+      const liste = harmo().accords || [];
+      let acc = null;
+      liste.forEach(function (a) { if (a.mesure === mesureEnCours) acc = a; });
+      if (!acc || !acc.fondamentale) {
+        Midi.annoncerAccord(null);
+        return;
+      }
+      const aff = accordAffiche(acc);
+      Midi.annoncerAccord({
+        symbole: aff.symboleReel || aff.symbole,
+        accord: { fondamentale: acc.fondamentale, qualite: acc.qualite, degre: acc.degre },
+        mesure: mesureEnCours
+      });
+    } catch (err) { console.error(err); }
   }
 
   function publierProjection() {
+    try {
     const P = global.TEC.ProjectionEmission;
     if (!P) return;
     if (!enCours) {
@@ -592,6 +595,7 @@
       paroleCouranteSuite: paroles.paroleCouranteSuite,
       paroleSuivante: paroles.paroleSuivante
     });
+    } catch (err) { console.error(err); }
   }
 
   function surlignerMesure(n, tick, tour) {
@@ -652,61 +656,67 @@
     const Audio = global.TEC.Audio;
     const debut = depuisMesure || mesureEnCours || 1;
     if (enCours) {
-      arreter();
+      try { arreter(); } catch (err) { console.error(err); }
     }
     /* Réveiller l'AudioContext tout de suite, dans le geste utilisateur,
-       avant le travail (construire les tours) qui retarderait resume(). */
+       et enchaîner Lecture.jouer avant tout rendu / MIDI / projection :
+       une exception dans ces étapes ne doit plus empêcher de planifier le son. */
     const promesseAudio = (Audio && Audio.reveiller) ? Audio.reveiller() : Promise.resolve();
-    tourCourant = 1;
-    duree = dureeLecture(1);
-    const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure() : 3;
-    temps = (Math.max(1, debut) - 1) * durMes;
-    enCours = true;
-    dernierHorloge = performance.now();
-    majBoutonLancer();
-    majTour();
-    if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
-      global.TEC.ProjectionEmission.nouveauDepart();
-    }
-    surlignerMesure(debut, 0, 1);
-    if (ram) cancelAnimationFrame(ram);
-    ram = requestAnimationFrame(boucle);
-
-    if (!Lecture || !Audio || !Audio.disponible()) {
-      console.warn('Lecture audio indisponible.');
-      return;
-    }
-    promesseAudio.then(function () {
-      entreeCourante = entreeAuPoint(debut, 0, 1);
-      ligneCourante = entreeCourante ? entreeCourante.ligne : null;
-      rendreParoleCourante();
-      return Lecture.jouer({
-        depuisMesure: debut,
-        nbTours: nbTours(),
-        marquesParoles: marquesParolesDepuis(debut),
-        onTour: function (t, n) {
-          tourCourant = t;
-          majTour();
-        },
-        onMesure: function (m, tour) {
-          surlignerMesure(m, 0, tour);
-        },
-        onNote: function (n) {
-          if (n && n.tour) tourCourant = n.tour;
-          if (renduLive && renduLive.surlignerNote) {
-            renduLive.surlignerNote(n.mesure, n.tick);
+    const peutJouer = Lecture && Audio && Audio.disponible();
+    if (peutJouer) {
+      promesseAudio.then(function () {
+        try {
+          entreeCourante = entreeAuPoint(debut, 0, 1);
+          ligneCourante = entreeCourante ? entreeCourante.ligne : null;
+          rendreParoleCourante();
+        } catch (err) { console.error(err); }
+        return Lecture.jouer({
+          depuisMesure: debut,
+          nbTours: nbTours(),
+          marquesParoles: marquesParolesDepuis(debut),
+          onTour: function (t, n) {
+            try { tourCourant = t; majTour(); } catch (err) { console.error(err); }
+          },
+          onMesure: function (m, tour) {
+            try { surlignerMesure(m, 0, tour); } catch (err) { console.error(err); }
+          },
+          onNote: function (n) {
+            try {
+              if (n && n.tour) tourCourant = n.tour;
+              if (renduLive && renduLive.surlignerNote) {
+                renduLive.surlignerNote(n.mesure, n.tick);
+              }
+            } catch (err) { console.error(err); }
+          },
+          onParole: function (ev) {
+            try { appliquerParole(ev); } catch (err) { console.error(err); }
+          },
+          onFin: function () {
+            try { arreter(); } catch (err) { console.error(err); }
           }
-        },
-        onParole: function (ev) {
-          appliquerParole(ev);
-        },
-        onFin: function () {
-          arreter();
-        }
+        });
+      }).catch(function (err) {
+        console.error(err);
       });
-    }).catch(function (err) {
-      console.error(err);
-    });
+    } else {
+      console.warn('Lecture audio indisponible.');
+    }
+    try {
+      tourCourant = 1;
+      duree = dureeLecture(1);
+      const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure() : 3;
+      temps = (Math.max(1, debut) - 1) * durMes;
+      enCours = true;
+      dernierHorloge = performance.now();
+      majBoutonLancer();
+      majTour();
+      if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
+        global.TEC.ProjectionEmission.nouveauDepart();
+      }
+      surlignerMesure(debut, 0, 1);
+      if (ram) cancelAnimationFrame(ram);
+      ram = requestAnimationFrame(boucle);
+    } catch (err) { console.error(err); }
   }
 
   function arreter() {
@@ -718,8 +728,12 @@
     if (renduLive && renduLive.surlignerNote) renduLive.surlignerNote(null);
     majBoutonLancer();
     majChrono();
-    if (global.TEC.ProjectionEmission) global.TEC.ProjectionEmission.attente();
-    if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
+    try {
+      if (global.TEC.ProjectionEmission) global.TEC.ProjectionEmission.attente();
+    } catch (err) { console.error(err); }
+    try {
+      if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
+    } catch (err) { console.error(err); }
   }
 
   function onClavier(ev) {

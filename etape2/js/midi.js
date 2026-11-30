@@ -195,6 +195,7 @@
   }
 
   function envoyerAccord(info) {
+    try {
     if (!envoiAccords) return;
     if (!info) {
       relacher();
@@ -211,6 +212,7 @@
     if (deg != null) controlChange(20, deg);
     noteOn(note, 100);
     noteTenue = note;
+    } catch (err) { console.error(err); }
   }
 
   function choisirPort(id) {
@@ -445,7 +447,7 @@
       };
     },
     annoncerAccord: function (info) {
-      envoyerAccord(info);
+      try { envoyerAccord(info); } catch (err) { console.error(err); }
       ecouteursAccord.slice().forEach(function (cb) {
         try { cb(info); } catch (err) { console.error(err); }
       });
