@@ -225,6 +225,10 @@
 
   function appliquer(etat) {
     if (!etat || etat.type === 'demande') return;
+    if (etat.type === 'fond') {
+      if (etat.fond) appliquerFond(etat.fond, { sauver: true, diffuser: false });
+      return;
+    }
     dernier = etat;
     if (!etat.enCours || etat.mode === 'attente') {
       montrerAttente(true);
@@ -250,7 +254,63 @@
     }, 200);
   }
 
+  const FONDS = ['noir', 'transparent', 'vert'];
+  const STOCK_FOND = 'tec-projection-fond';
+  let fondCourant = 'noir';
+
+  function fondValide(v) {
+    return FONDS.indexOf(v) >= 0 ? v : null;
+  }
+
+  function lireStockFond() {
+    try { return fondValide(localStorage.getItem(STOCK_FOND)); } catch (e) { return null; }
+  }
+
+  function ecrireStockFond(v) {
+    try { localStorage.setItem(STOCK_FOND, v); } catch (e) { /* privé / quota */ }
+  }
+
+  function appliquerFond(nom, options) {
+    options = options || {};
+    const v = fondValide(nom) || 'noir';
+    fondCourant = v;
+    document.documentElement.setAttribute('data-fond', v);
+    document.body.setAttribute('data-fond', v);
+    const btn = $('#proj-fond-btn');
+    if (btn) {
+      const titres = { noir: 'Noir', transparent: 'Transparent', vert: 'Vert chroma' };
+      btn.title = 'Fond : ' + titres[v] + ' — clic ou touche B pour changer';
+      btn.setAttribute('aria-label', 'Fond de projection : ' + titres[v]);
+    }
+    if (options.sauver !== false) ecrireStockFond(v);
+    if (options.diffuser && canal) {
+      try { canal.postMessage({ type: 'fond', fond: v }); } catch (e) { /* canal fermé */ }
+    }
+  }
+
+  function fondSuivant() {
+    const i = FONDS.indexOf(fondCourant);
+    appliquerFond(FONDS[(i + 1) % FONDS.length], { sauver: true, diffuser: true });
+  }
+
+  function fondDepuisUrl() {
+    try {
+      const q = new URL(window.location.href).searchParams.get('fond');
+      return fondValide(q);
+    } catch (e) { return null; }
+  }
+
   function init() {
+    appliquerFond(fondDepuisUrl() || lireStockFond() || 'noir', { sauver: !fondDepuisUrl(), diffuser: false });
+    const btn = $('#proj-fond-btn');
+    if (btn) btn.addEventListener('click', function (ev) { ev.preventDefault(); fondSuivant(); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'b' && ev.key !== 'B') return;
+      const tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      ev.preventDefault();
+      fondSuivant();
+    });
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         canal = new BroadcastChannel(NOM);

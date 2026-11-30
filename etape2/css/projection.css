@@ -30,8 +30,13 @@ body {
   min-height: 100dvh;
   background: #000;
   border: 10px solid transparent;
-  transition: border-color .25s ease;
+  transition: border-color .25s ease, background-color .2s ease;
 }
+
+html[data-fond="transparent"],
+html[data-fond="transparent"] body { background: transparent; }
+html[data-fond="vert"],
+html[data-fond="vert"] body { background: #00FF00; }
 body.a-un-accord { border-color: var(--proj-accord); }
 
 .proj-attente {
@@ -39,7 +44,7 @@ body.a-un-accord { border-color: var(--proj-accord); }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000;
+  background: transparent;
 }
 .proj-attente[hidden],
 .proj-scene[hidden] { display: none !important; }
@@ -60,7 +65,7 @@ body.a-un-accord { border-color: var(--proj-accord); }
   flex-direction: column;
   min-height: 0;
   padding: 1.2rem 1.6rem 0;
-  background: #000;
+  background: transparent;
   gap: 0.8rem;
 }
 
@@ -139,7 +144,7 @@ body.a-un-accord { border-color: var(--proj-accord); }
   justify-content: center;
   gap: 0.7rem;
   padding: 0.55rem 0.8rem 0.8rem;
-  background: #000;
+  background: transparent;
 }
 .proj-accord[hidden] { display: none !important; }
 .proj-accord-carre {
@@ -157,3 +162,33 @@ body.a-un-accord { border-color: var(--proj-accord); }
   letter-spacing: .04em;
   color: var(--text);
 }
+
+/* Bouton de fond : invisible tant que la souris ne survole pas la page. */
+.proj-fond-ui {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+body:hover .proj-fond-ui,
+.proj-fond-ui:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.proj-fond-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid rgba(247, 243, 234, 0.55);
+  border-radius: 50%;
+  background: #111;
+  color: #c9a36a;
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+}
+html[data-fond="vert"] .proj-fond-btn { background: #00c800; color: #111; border-color: #111; }
+html[data-fond="transparent"] .proj-fond-btn { background: rgba(255,255,255,.35); }

@@ -1172,3 +1172,13 @@ body.vue-live .panneau-droit { min-width: 0; }
   border-color: var(--brass);
   box-shadow: 0 0 0 3px var(--brass-soft);
 }
+
+.hm-fond { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .5rem; margin: 0 0 1rem; }
+.hm-fond-libelle { width: 100%; font-size: .85rem; color: var(--text-dim); }
+.hm-fond .btn-principal { min-height: 2.2rem; padding: .3rem .7rem; font-size: .9rem; }
+.hm-fond .btn-principal.actif,
+.hm-fond .btn-principal[aria-pressed="true"] {
+  background: var(--brass);
+  color: #1a1612;
+  border-color: var(--brass);
+}

@@ -119,6 +119,13 @@
       <h2>HeavyM</h2>
       <p class="fiche-aide">Envoi MIDI vers un port virtuel (loopMIDI, par exemple « WebHeavyM ») pour piloter HeavyM depuis cette page.</p>
       <p class="fiche-aide"><a href="projection.html" target="_blank" rel="noopener">Ouvrir la page de projection</a></p>
+      <div class="hm-fond" role="group" aria-label="Fond de la projection">
+        <span class="hm-fond-libelle">Fond de la projection</span>
+        <button type="button" class="btn-principal btn-secondaire" data-proj-fond="noir" aria-pressed="true">Noir</button>
+        <button type="button" class="btn-principal btn-secondaire" data-proj-fond="transparent" aria-pressed="false">Transparent</button>
+        <button type="button" class="btn-principal btn-secondaire" data-proj-fond="vert" aria-pressed="false">Vert (chroma)</button>
+      </div>
+      <p class="fiche-aide">Sur la page de projection : touche B, ou adresse <code>?fond=noir</code>, <code>transparent</code> ou <code>vert</code>. Un bouton minuscule n’apparaît que lorsque la souris survole la page.</p>
       <p class="fiche-aide hm-alerte" id="hm-aide-midi" hidden></p>
       <div class="hm-ligne">
         <label class="hm-label" for="hm-port">Port MIDI de sortie

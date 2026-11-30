@@ -29,3 +29,5 @@ Le CC 20 porte l’index du degré diatonique (I = 0 … vii = 6). La case de l�
 ## Page de projection
 
 [projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Dans l’onglet HeavyM, cliquer **Ouvrir la page de projection**. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
+
+Fond de la projection (noir, transparent, ou vert chroma `#00FF00` pour l’incrustation) : sélecteur dans l’onglet HeavyM, touche **B** sur la page de projection, ou `?fond=noir|transparent|vert`. Un bouton minuscule n’apparaît que lorsque la souris survole la page. Le choix est mémorisé. En transparent, la portée reste sur une carte claire.
