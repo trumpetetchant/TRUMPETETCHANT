@@ -93,7 +93,15 @@
       quand: quand,
       duree: duree,
       amplitude: amp,
-      tContexte: c.currentTime
+      tContexte: c.currentTime,
+      graphe: {
+        oscVersFiltre: true,
+        filtreVersGain: true,
+        gainVersMaitre: true,
+        maitreVersDestination: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : 0,
+        etat: c.state
+      }
     });
 
     osc.start(quand);
@@ -299,6 +307,18 @@
     viderJournal: function () { journal.length = 0; },
     disponible: function () {
       return !!(window.AudioContext || window.webkitAudioContext);
+    },
+    diagnostic: function () {
+      const dernier = journal.length ? journal[journal.length - 1] : null;
+      return {
+        etat: ctx ? ctx.state : 'absent',
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : null,
+        maitreConnecte: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        notesProgrammees: journal.length,
+        premier: journal[0] || null,
+        dernier: dernier,
+        graphe: dernier && dernier.graphe ? dernier.graphe : null
+      };
     }
   };
 

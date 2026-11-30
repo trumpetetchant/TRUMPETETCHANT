@@ -104,6 +104,7 @@
 
       <div class="parcours-actions">
         <button type="button" class="btn-principal" id="btn-parcours-jouer" data-action="parcours-jouer">Jouer le parcours</button>
+        <button type="button" class="btn-principal btn-secondaire" id="btn-parcours-boucle" data-action="parcours-boucle" aria-pressed="false">Boucle</button>
         <label class="tempo-label" for="parcours-tempo">
           Tempo
           <input type="range" id="parcours-tempo" min="50" max="140" value="80" step="5">
@@ -114,7 +115,32 @@
     </section>
 
     <section class="panneau panneau-vide" data-panneau="justesse" hidden><h2>Justesse &amp; Son</h2><p>À venir</p></section>
-    <section class="panneau panneau-vide" data-panneau="heavym" hidden><h2>HeavyM</h2><p>À venir</p></section>
+    <section class="panneau panneau-heavym" data-panneau="heavym" hidden>
+      <h2>HeavyM</h2>
+      <p class="fiche-aide">Envoi MIDI vers un port virtuel (loopMIDI, par exemple « WebHeavyM ») pour piloter HeavyM depuis cette page.</p>
+      <p class="fiche-aide hm-alerte" id="hm-aide-midi" hidden></p>
+      <div class="hm-ligne">
+        <label class="hm-label" for="hm-port">Port MIDI de sortie
+          <select id="hm-port"></select>
+        </label>
+        <label class="hm-label" for="hm-canal">Canal
+          <input id="hm-canal" type="number" min="1" max="16" value="1">
+        </label>
+        <button type="button" class="btn-principal" id="hm-note-test">Envoyer note test</button>
+      </div>
+      <label class="hm-check" for="hm-accords">
+        <input type="checkbox" id="hm-accords">
+        Envoyer les accords du Parcours
+      </label>
+      <h3 class="parcours-titre">Journal des messages envoyés</h3>
+      <ol class="hm-journal" id="hm-journal"></ol>
+      <h3 class="parcours-titre">Table notes → accords</h3>
+      <p class="fiche-aide">Une note par classe de hauteur de la fondamentale (Do = 60 … Si = 71). La qualité (majeur, mineur, diminué) n’est pas distinguée. Option : le CC 20 envoie l’index du degré diatonique (I = 0 … vii = 6).</p>
+      <table class="hm-table">
+        <thead><tr><th>Note MIDI</th><th>Hauteur</th><th>Correspondance</th></tr></thead>
+        <tbody id="hm-table-notes"></tbody>
+      </table>
+    </section>
     <section class="panneau panneau-vide" data-panneau="session" hidden><h2>Session</h2><p>À venir</p></section>
     <section class="panneau panneau-repertoire" data-panneau="repertoire" hidden>
       <div class="live-entete">

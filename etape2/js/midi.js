@@ -1,52 +1,389 @@
 /**
- * midi.js — Point d'entrée prévu pour Web MIDI (MPK Mini MK3)
- *           et pour une liaison visuelle avec HeavyM.
- * -----------------------------------------------------------
- * Cette version n'envoie pas encore de MIDI réel. Elle expose
- * un événement « changement d'accord » (callback) que le
- * parcours déclenche à chaque nouvel accord : plus tard, on
- * pourra y brancher l'émission d'une note ou d'un CC vers HeavyM.
- *
- * Idées de suite :
- *   - navigator.requestMIDIAccess() au choix de l'utilisateur
- *   - notes du clavier → surlignage sur la gamme / la roue
- *   - pédale (CC 64, ou interrupteur de tourne-page)
- *   - annoncerAccord() → note / CC / couleur vers HeavyM
+ * midi.js — Sortie Web MIDI (port vers HeavyM) + hook « changement d'accord ».
  */
 (function (global) {
   'use strict';
 
+  const STOCK_PORT = 'tec-heavym-port';
+  const STOCK_CANAL = 'tec-heavym-canal';
+  const STOCK_ACCORDS = 'tec-heavym-accords';
+  const NOMS_PC = [
+    { fr: 'Do', en: 'C' },
+    { fr: 'Do♯', en: 'C♯' },
+    { fr: 'Ré', en: 'D' },
+    { fr: 'Ré♯', en: 'D♯' },
+    { fr: 'Mi', en: 'E' },
+    { fr: 'Fa', en: 'F' },
+    { fr: 'Fa♯', en: 'F♯' },
+    { fr: 'Sol', en: 'G' },
+    { fr: 'Sol♯', en: 'G♯' },
+    { fr: 'La', en: 'A' },
+    { fr: 'La♯', en: 'A♯' },
+    { fr: 'Si', en: 'B' }
+  ];
+
   const ecouteursAccord = [];
+  const journal = [];
+  const JOURNAL_MAX = 40;
+
+  let acces = null;
+  let etat = 'inactif';
+  let messageEtat = '';
+  let portId = null;
+  let noteTenue = null;
+  let envoiAccords = false;
+  let timerTest = 0;
+  let dejaInit = false;
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function lireStock(cle, def) {
+    try {
+      const v = localStorage.getItem(cle);
+      return v == null ? def : v;
+    } catch (e) { return def; }
+  }
+  function ecrireStock(cle, val) {
+    try { localStorage.setItem(cle, String(val)); } catch (e) { /* privé / quota */ }
+  }
+
+  function canal() {
+    const n = parseInt(lireStock(STOCK_CANAL, '1'), 10);
+    return Math.max(1, Math.min(16, n || 1));
+  }
+
+  function disponible() {
+    return typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function';
+  }
+
+  function estFile() {
+    return typeof location !== 'undefined' && location.protocol === 'file:';
+  }
+
+  function messageIndispo() {
+    if (estFile()) {
+      return 'Web MIDI n’est pas utilisable en ouvrant le fichier directement (file://). Utilisez Chrome ou Edge, et ouvrez la page en https (GitHub Pages) ou via un serveur local.';
+    }
+    return 'Web MIDI n’est pas disponible dans ce navigateur. Utilisez Chrome ou Edge (Firefox et Safari ne proposent pas cette API).';
+  }
+
+  function portsSortie() {
+    const out = [];
+    if (!acces || !acces.outputs) return out;
+    acces.outputs.forEach(function (p) {
+      out.push(p);
+    });
+    return out;
+  }
+
+  function portCourant() {
+    if (!portId) return null;
+    const liste = portsSortie();
+    for (let i = 0; i < liste.length; i++) {
+      if (liste[i].id === portId) return liste[i];
+    }
+    return null;
+  }
+
+  function hexOctets(octets) {
+    return octets.map(function (n) {
+      return ('0' + (n & 0xff).toString(16)).toUpperCase().slice(-2);
+    }).join(' ');
+  }
+
+  function ajouterJournal(octets, libelle) {
+    const ev = { octets: octets.slice(), libelle: libelle || '', quand: Date.now() };
+    journal.push(ev);
+    if (journal.length > JOURNAL_MAX) journal.shift();
+    const ol = $('#hm-journal');
+    if (!ol) return ev;
+    const li = document.createElement('li');
+    li.textContent = hexOctets(octets) + (libelle ? '  —  ' + libelle : '');
+    ol.insertBefore(li, ol.firstChild);
+    while (ol.childNodes.length > JOURNAL_MAX) ol.removeChild(ol.lastChild);
+    return ev;
+  }
+
+  function envoyer(octets, libelle) {
+    const p = portCourant();
+    if (!p || typeof p.send !== 'function') {
+      ajouterJournal(octets, (libelle || '') + ' (aucun port sélectionné)');
+      return false;
+    }
+    try {
+      p.send(octets);
+      ajouterJournal(octets, libelle);
+      return true;
+    } catch (err) {
+      ajouterJournal(octets, (libelle || '') + ' — erreur : ' + (err && err.message ? err.message : err));
+      return false;
+    }
+  }
+
+  function noteOn(note, vel) {
+    const ch = canal() - 1;
+    envoyer([0x90 | ch, note & 0x7f, (vel == null ? 100 : vel) & 0x7f], 'Note On  ' + nomNote(note) + '  canal ' + canal());
+  }
+  function noteOff(note) {
+    const ch = canal() - 1;
+    envoyer([0x80 | ch, note & 0x7f, 0], 'Note Off  ' + nomNote(note) + '  canal ' + canal());
+  }
+  function controlChange(cc, val) {
+    const ch = canal() - 1;
+    envoyer([0xB0 | ch, cc & 0x7f, val & 0x7f], 'CC ' + cc + ' = ' + val + '  canal ' + canal());
+  }
+
+  function nomNote(note) {
+    const pc = ((note % 12) + 12) % 12;
+    const n = NOMS_PC[pc];
+    return n.fr + ' / ' + n.en + ' (' + note + ')';
+  }
+
+  function classeFondamentale(info) {
+    const acc = info && (info.accord || info);
+    const nom = acc && acc.fondamentale;
+    if (!nom) return null;
+    const Th = global.TEC && global.TEC.Theorie;
+    if (Th && typeof Th.pitchClass === 'function') return Th.pitchClass(nom);
+    return null;
+  }
+
+  function notePourAccord(info) {
+    const pc = classeFondamentale(info);
+    return pc == null ? null : 60 + pc;
+  }
+
+  function indexDegre(info) {
+    const acc = info && (info.accord || info);
+    if (!acc || acc.degre == null) return null;
+    const s = String(acc.degre).toLowerCase().replace(/[^ivx]/g, '');
+    const map = { i: 0, ii: 1, iii: 2, iv: 3, v: 4, vi: 5, vii: 6 };
+    return map[s] != null ? map[s] : null;
+  }
+
+  function relacher() {
+    if (noteTenue != null) {
+      noteOff(noteTenue);
+      noteTenue = null;
+    }
+  }
+
+  function envoyerAccord(info) {
+    if (!envoiAccords) return;
+    if (!info) {
+      relacher();
+      return;
+    }
+    const note = notePourAccord(info);
+    if (note == null) return;
+    if (noteTenue != null) noteOff(noteTenue);
+    const deg = indexDegre(info);
+    if (deg != null) controlChange(20, deg);
+    noteOn(note, 100);
+    noteTenue = note;
+  }
+
+  function choisirPort(id) {
+    portId = id || null;
+    if (portId) ecrireStock(STOCK_PORT, portId);
+    majSelect();
+  }
+
+  function autoSelection() {
+    const liste = portsSortie();
+    if (!liste.length) {
+      portId = null;
+      return;
+    }
+    const sauve = lireStock(STOCK_PORT, '');
+    if (sauve) {
+      for (let i = 0; i < liste.length; i++) {
+        if (liste[i].id === sauve || liste[i].name === sauve) {
+          portId = liste[i].id;
+          return;
+        }
+      }
+    }
+    for (let i = 0; i < liste.length; i++) {
+      const nom = (liste[i].name || '') + ' ' + (liste[i].id || '');
+      if (/heavym/i.test(nom)) {
+        portId = liste[i].id;
+        ecrireStock(STOCK_PORT, portId);
+        return;
+      }
+    }
+    if (!portId) portId = liste[0].id;
+  }
+
+  function majSelect() {
+    const sel = $('#hm-port');
+    if (!sel) return;
+    const liste = portsSortie();
+    const prev = portId;
+    sel.innerHTML = '';
+    if (!liste.length) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = etat === 'pret' ? 'Aucun port de sortie détecté' : '—';
+      sel.appendChild(o);
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    liste.forEach(function (p) {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name || p.id;
+      sel.appendChild(o);
+    });
+    if (prev && liste.some(function (p) { return p.id === prev; })) sel.value = prev;
+    else autoSelection();
+    if (portId) sel.value = portId;
+  }
+
+  function majAide() {
+    const el = $('#hm-aide-midi');
+    if (!el) return;
+    if (etat === 'indisponible' || etat === 'refuse') {
+      el.hidden = false;
+      el.textContent = messageEtat || messageIndispo();
+    } else {
+      el.hidden = !messageEtat;
+      if (messageEtat) el.textContent = messageEtat;
+    }
+  }
+
+  function tableNotes() {
+    return NOMS_PC.map(function (n, pc) {
+      return { note: 60 + pc, fr: n.fr, en: n.en };
+    });
+  }
+
+  function rendreTable() {
+    const tbody = $('#hm-table-notes');
+    if (!tbody) return;
+    tbody.innerHTML = tableNotes().map(function (r) {
+      return '<tr><td>' + r.note + '</td><td>' + r.fr + ' / ' + r.en + '</td><td>Accords dont la fondamentale est ' + r.fr + '</td></tr>';
+    }).join('');
+  }
+
+  function envoyerNoteTest() {
+    if (timerTest) {
+      clearTimeout(timerTest);
+      timerTest = 0;
+    }
+    const note = 60;
+    if (noteTenue != null && noteTenue !== note) noteOff(noteTenue);
+    noteOn(note, 100);
+    noteTenue = note;
+    timerTest = setTimeout(function () {
+      timerTest = 0;
+      if (noteTenue === note) {
+        noteOff(note);
+        noteTenue = null;
+      }
+    }, 300);
+  }
+
+  function activerAccords(v) {
+    envoiAccords = !!v;
+    ecrireStock(STOCK_ACCORDS, envoiAccords ? '1' : '0');
+    const cb = $('#hm-accords');
+    if (cb) cb.checked = envoiAccords;
+    if (!envoiAccords) relacher();
+  }
+
+  function rafraichirPorts() {
+    autoSelection();
+    majSelect();
+  }
+
+  function initialiser() {
+    envoiAccords = lireStock(STOCK_ACCORDS, '0') === '1';
+    if (!disponible()) {
+      etat = 'indisponible';
+      messageEtat = messageIndispo();
+      majAide();
+      majSelect();
+      return Promise.resolve();
+    }
+    return navigator.requestMIDIAccess({ sysex: false }).then(function (acc) {
+      acces = acc;
+      etat = 'pret';
+      messageEtat = '';
+      if (typeof acc.addEventListener === 'function') {
+        acc.addEventListener('statechange', rafraichirPorts);
+      } else {
+        acc.onstatechange = rafraichirPorts;
+      }
+      rafraichirPorts();
+      majAide();
+    }).catch(function (err) {
+      etat = 'refuse';
+      messageEtat = 'Accès MIDI refusé ou indisponible. ' + (err && err.message ? err.message : '') +
+        ' Autorisez le MIDI dans Chrome ou Edge, sur une page https (GitHub Pages) ou un serveur local.';
+      majAide();
+    });
+  }
+
+  function initUI() {
+    if (dejaInit) return;
+    dejaInit = true;
+    const sel = $('#hm-port');
+    const btn = $('#hm-note-test');
+    const cb = $('#hm-accords');
+    const can = $('#hm-canal');
+    if (can) {
+      can.value = String(canal());
+      can.addEventListener('change', function () {
+        const n = Math.max(1, Math.min(16, parseInt(can.value, 10) || 1));
+        can.value = String(n);
+        ecrireStock(STOCK_CANAL, n);
+      });
+    }
+    if (cb) {
+      cb.checked = envoiAccords;
+      cb.addEventListener('change', function () { activerAccords(cb.checked); });
+    }
+    if (sel) {
+      sel.addEventListener('change', function () { choisirPort(sel.value || null); });
+    }
+    if (btn) {
+      btn.addEventListener('click', function () { envoyerNoteTest(); });
+    }
+    rendreTable();
+    if (!disponible()) {
+      etat = 'indisponible';
+      messageEtat = messageIndispo();
+      majAide();
+    }
+    /* L'accès MIDI n'est demandé que lorsqu'on ouvre l'onglet HeavyM
+       (geste utilisateur), pas au chargement de la page Live / Parcours. */
+  }
 
   const Midi = {
-    etat: 'inactif',
-    acces: null,
-
-    /** La Web MIDI API est-elle proposée par le navigateur ? */
-    disponible: function () {
-      return typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function';
-    },
-
-    /**
-     * À brancher plus tard : demande l'accès MIDI et commence
-     * à écouter les entrées (MPK Mini MK3, pédale, etc.).
-     * @returns {Promise<void>}
-     */
-    initialiser: function () {
-      return Promise.reject(new Error('Web MIDI n’est pas encore branché dans cette version.'));
-    },
-
+    etat: function () { return etat; },
+    acces: function () { return acces; },
+    disponible: disponible,
+    initialiser: initialiser,
+    initUI: initUI,
     fermer: function () {
-      this.etat = 'inactif';
-      this.acces = null;
+      relacher();
+      etat = 'inactif';
+      acces = null;
     },
-
-    /**
-     * Enregistre un callback appelé à chaque changement d'accord
-     * du parcours (et, plus tard, d'autres séquences).
-     * @param {function(object):void} callback
-     * @returns {function():void} fonction de désinscription
-     */
+    portsSortie: portsSortie,
+    choisirPort: choisirPort,
+    portCourant: portCourant,
+    canal: canal,
+    envoyerNoteTest: envoyerNoteTest,
+    envoyerAccord: envoyerAccord,
+    activerAccords: activerAccords,
+    accordsActifs: function () { return envoiAccords; },
+    notePourAccord: notePourAccord,
+    tableNotes: tableNotes,
+    journal: function () { return journal.slice(); },
+    viderJournal: function () { journal.length = 0; const ol = $('#hm-journal'); if (ol) ol.innerHTML = ''; },
     onChangementAccord: function (callback) {
       if (typeof callback !== 'function') return function () {};
       ecouteursAccord.push(callback);
@@ -55,13 +392,8 @@
         if (i >= 0) ecouteursAccord.splice(i, 1);
       };
     },
-
-    /**
-     * Notifie les écouteurs. Ne transmet rien en MIDI pour l'instant.
-     * `info` typique : { etape, symbole, symboleEcrit, couleur, indexQuinte, accord }.
-     * Point d'accroche HeavyM : y envoyer plus tard une note ou un CC.
-     */
     annoncerAccord: function (info) {
+      envoyerAccord(info);
       ecouteursAccord.slice().forEach(function (cb) {
         try { cb(info); } catch (err) { console.error(err); }
       });
@@ -70,4 +402,9 @@
 
   global.TEC = global.TEC || {};
   global.TEC.Midi = Midi;
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUI);
+    else initUI();
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

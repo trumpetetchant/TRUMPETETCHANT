@@ -1136,3 +1136,17 @@ body.vue-live .panneau-droit { min-width: 0; }
 }
 
 .parcours-groupe[hidden] { display: none !important; }
+
+.panneau-heavym { padding: 1.5rem; background: var(--bg-panel); border: 1px solid var(--stroke); border-radius: var(--radius); }
+.panneau-heavym h2 { margin: 0 0 .4rem; font-family: var(--font-serif); }
+.hm-alerte { color: #e8b56a; }
+.hm-ligne { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: flex-end; margin: 1rem 0; }
+.hm-label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; color: var(--text-dim); }
+.hm-label select, .hm-label input { min-width: 12rem; background: #1a1814; color: var(--text); border: 1px solid var(--stroke); border-radius: 8px; padding: .4rem .5rem; font: inherit; }
+.hm-label input[type="number"] { min-width: 4.5rem; width: 4.5rem; }
+.hm-check { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; cursor: pointer; }
+.hm-journal { max-height: 10rem; overflow: auto; margin: 0 0 1rem; padding: .5rem .8rem; background: #141210; border: 1px solid var(--stroke); border-radius: 8px; font-family: ui-monospace, monospace; font-size: .8rem; color: var(--text-dim); list-style: none; }
+.hm-journal li { margin: .15rem 0; }
+.hm-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.hm-table th, .hm-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--stroke); }
+.hm-table th { color: var(--text-dim); font-weight: 600; }

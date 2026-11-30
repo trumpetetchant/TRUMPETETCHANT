@@ -34,6 +34,8 @@
   let realisationCourante = null;
   let renduPortee = null;
   let enCours = false;
+  let boucleActive = false;
+  let relancerApresFin = false;
   let timerRedim = null;
 
   function etat() {
@@ -187,6 +189,7 @@
     if (index == null) {
       if (renduPortee) renduPortee.surligner(null);
       if (api.surlignerRoue) api.surlignerRoue(null);
+      if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
       return;
     }
     const chip = document.querySelector('.chip-accord[data-etape="' + index + '"]');
@@ -210,7 +213,20 @@
     }
   }
 
+  function majBoutonBoucle() {
+    const b = $('#btn-parcours-boucle');
+    if (!b) return;
+    b.classList.toggle('actif', boucleActive);
+    b.setAttribute('aria-pressed', boucleActive ? 'true' : 'false');
+  }
+
+  function setBoucle(v) {
+    boucleActive = !!v;
+    majBoutonBoucle();
+  }
+
   function arreter() {
+    relancerApresFin = false;
     if (global.TEC.Audio) global.TEC.Audio.couper();
     enCours = false;
     surligner(null);
@@ -218,11 +234,9 @@
     if (api.onLecture) api.onLecture(false);
   }
 
-  function jouer() {
-    if (enCours) {
-      arreter();
-      return;
-    }
+  function stop() { arreter(); }
+
+  function demarrer() {
     if (!realisationCourante) rafraichir();
     if (!realisationCourante || !global.TEC.Audio) return;
     const e = etat();
@@ -235,11 +249,17 @@
       });
     });
     enCours = true;
+    relancerApresFin = boucleActive;
     majBoutonLecture();
     if (api.onLecture) api.onLecture(true);
+    if (global.TEC.Audio.reveiller) global.TEC.Audio.reveiller();
     global.TEC.Audio.jouerSequence(items, {
       onEtape: function (index) { surligner(index); },
       onFin: function () {
+        if (relancerApresFin && boucleActive) {
+          demarrer();
+          return;
+        }
         enCours = false;
         surligner(null);
         majBoutonLecture();
@@ -251,6 +271,13 @@
       console.error(err);
     });
   }
+
+  function jouer() {
+    if (enCours) arreter();
+    else demarrer();
+  }
+
+  function toggle() { jouer(); }
 
   function onClick(ev) {
     const typeBtn = ev.target.closest('[data-parcours-type]');
@@ -269,6 +296,11 @@
     if (varBtn && api.setVariante) {
       arreter();
       api.setVariante(varBtn.getAttribute('data-parcours-variante'));
+      return;
+    }
+    const boucleBtn = ev.target.closest('#btn-parcours-boucle');
+    if (boucleBtn) {
+      setBoucle(!boucleActive);
       return;
     }
     const jouerBtn = ev.target.closest('#btn-parcours-jouer');
@@ -302,6 +334,7 @@
     const tempo = $('#parcours-tempo');
     if (tempo) tempo.addEventListener('input', onTempo);
     window.addEventListener('resize', onRedim);
+    majBoutonBoucle();
   }
 
   global.TEC = global.TEC || {};
@@ -309,7 +342,11 @@
     init: init,
     rafraichir: rafraichir,
     arreter: arreter,
+    stop: stop,
     jouer: jouer,
+    toggle: toggle,
+    setBoucle: setBoucle,
+    estEnBoucle: function () { return boucleActive; },
     surligner: surligner,
     estEnCours: function () { return enCours; }
   };

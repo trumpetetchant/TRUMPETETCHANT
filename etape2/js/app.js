@@ -309,6 +309,9 @@
     if ((vue === 'repertoire' || vue === 'repertoire-plus') && global.TEC.UIRepertoire && global.TEC.UIRepertoire.rafraichir) {
       global.TEC.UIRepertoire.rafraichir();
     }
+    if (vue === 'heavym' && global.TEC.Midi && global.TEC.Midi.initialiser) {
+      global.TEC.Midi.initialiser();
+    }
   }
 
   function selectionner(id, options) {

@@ -571,6 +571,9 @@
     if (enCours) {
       arreter();
     }
+    /* Réveiller l'AudioContext tout de suite, dans le geste utilisateur,
+       avant le travail (construire les tours) qui retarderait resume(). */
+    const promesseAudio = (Audio && Audio.reveiller) ? Audio.reveiller() : Promise.resolve();
     tourCourant = 1;
     duree = dureeLecture(1);
     const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure() : 3;
@@ -587,7 +590,7 @@
       console.warn('Lecture audio indisponible.');
       return;
     }
-    Audio.reveiller().then(function () {
+    promesseAudio.then(function () {
       entreeCourante = entreeAuPoint(debut, 0, 1);
       ligneCourante = entreeCourante ? entreeCourante.ligne : null;
       rendreParoleCourante();
