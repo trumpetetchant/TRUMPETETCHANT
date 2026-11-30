@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0f0e0c">
+  <meta name="description" content="TRUMPET&amp;CHANT — roue des quintes interactive pour trompette en C, cornet en Sib et voix. Projet de Mathieu LARUE.">
+  <title>TRUMPET&amp;CHANT — Roue des quintes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f0e0c' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="saut-contenu" href="#fiche">Aller au détail de la tonalité</a>
+
+  <header class="en-tete">
+    <div class="marque">
+      <p class="marque-titre">TRUMPET&amp;CHANT</p>
+      <p class="marque-sous">Roue des quintes · Mathieu LARUE</p>
+    </div>
+
+    <div class="instruments" role="radiogroup" aria-label="Instrument">
+      <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
+        Trompette en C
+        <span class="instrument-hint">son réel</span>
+      </button>
+      <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-instrument="cornet-sib">
+        Cornet en Sib
+        <span class="instrument-hint">écrit = réel + 1 ton</span>
+      </button>
+      <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-instrument="voix">
+        Voix
+        <span class="instrument-hint">son réel</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="scene">
+    <section class="panneau panneau-roue" aria-label="Roue des quintes">
+      <div id="roue" class="roue-hote"></div>
+      <p class="legende-roue">
+        Cercle extérieur : tonalités majeures · Cercle intérieur : relatives mineures ·
+        L’armure (dièses / bémols) est indiquée sur chaque secteur.
+      </p>
+    </section>
+
+    <section class="panneau panneau-fiche" aria-live="polite">
+      <div id="fiche" class="fiche">
+        <p class="fiche-attente">Chargement de la roue des quintes…</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Zone réservée pour les partitions (MobileSheets, plus tard). -->
+  <div id="zone-partitions" hidden></div>
+
+  <footer class="pied">
+    <p>
+      Interface statique, ouvrable sans serveur.
+      À venir : partitions, MIDI (MPK Mini MK3), pédale, liaison couleurs HeavyM.
+    </p>
+  </footer>
+
+  <script src="js/couleurs.js"></script>
+  <script src="js/theorie.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/midi.js"></script>
+  <script src="js/roue.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

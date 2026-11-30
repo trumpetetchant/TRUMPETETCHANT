@@ -1,0 +1,180 @@
+/**
+ * audio.js — Lecture des gammes et accords (Web Audio API)
+ * ---------------------------------------------------------
+ * Aucune dépendance externe. Son volontairement simple :
+ * un oscillateur en dent de scie légèrement filtré, avec
+ * enveloppe d'attaque / relâchement, pour un timbre un peu
+ * « cuivré » sans prétendre imiter une trompette.
+ *
+ * Prévu plus tard : échantillons, velo MIDI, pédale pour
+ * déclencher la lecture.
+ */
+(function (global) {
+  'use strict';
+
+  let ctx = null;
+  let volumeMaitre = null;
+  const sourcesActives = [];
+  let generation = 0;
+  let rappelFin = null;
+
+  function contexte() {
+    if (ctx && ctx.state !== 'closed') return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      throw new Error('Web Audio API indisponible dans ce navigateur.');
+    }
+    ctx = new AC();
+    volumeMaitre = ctx.createGain();
+    volumeMaitre.gain.value = 0.22;
+    volumeMaitre.connect(ctx.destination);
+    return ctx;
+  }
+
+  function reveiller() {
+    const c = contexte();
+    if (c.state === 'suspended') {
+      return c.resume();
+    }
+    return Promise.resolve();
+  }
+
+  function couper() {
+    generation += 1;
+    sourcesActives.slice().forEach(function (s) {
+      try { s.stop(); } catch (e) { /* déjà arrêtée */ }
+    });
+    sourcesActives.length = 0;
+    if (typeof rappelFin === 'function') {
+      const fin = rappelFin;
+      rappelFin = null;
+      fin();
+    }
+  }
+
+  /**
+   * Joue une note à un instant donné du contexte.
+   * @param {number} freq
+   * @param {number} quand temps AudioContext
+   * @param {number} duree secondes
+   * @param {number} [amplitude=1]
+   */
+  function programmerNote(freq, quand, duree, amplitude) {
+    const c = contexte();
+    const amp = amplitude == null ? 1 : amplitude;
+
+    const osc = c.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, quand);
+
+    const filtre = c.createBiquadFilter();
+    filtre.type = 'lowpass';
+    filtre.frequency.setValueAtTime(1400, quand);
+    filtre.frequency.exponentialRampToValueAtTime(700, quand + duree);
+    filtre.Q.value = 0.7;
+
+    const gain = c.createGain();
+    const attaque = 0.02;
+    const relache = Math.min(0.12, duree * 0.35);
+    const pic = 0.85 * amp;
+    gain.gain.setValueAtTime(0.0001, quand);
+    gain.gain.exponentialRampToValueAtTime(pic, quand + attaque);
+    gain.gain.exponentialRampToValueAtTime(pic * 0.7, quand + attaque + 0.08);
+    gain.gain.setValueAtTime(pic * 0.7, Math.max(quand + attaque + 0.08, quand + duree - relache));
+    gain.gain.exponentialRampToValueAtTime(0.0001, quand + duree);
+
+    osc.connect(filtre);
+    filtre.connect(gain);
+    gain.connect(volumeMaitre);
+
+    osc.start(quand);
+    osc.stop(quand + duree + 0.02);
+    sourcesActives.push(osc);
+    osc.onended = function () {
+      const i = sourcesActives.indexOf(osc);
+      if (i >= 0) sourcesActives.splice(i, 1);
+    };
+  }
+
+  /**
+   * @param {{freq:number}[]} notes
+   * @param {{dureeNote?:number, pause?:number, onNote?:Function, onFin?:Function}} [opts]
+   */
+  function jouerGamme(notes, opts) {
+    opts = opts || {};
+    couper();
+    const monTour = generation;
+    const dureeNote = opts.dureeNote || 0.32;
+    const pause = opts.pause == null ? 0.05 : opts.pause;
+    const pas = dureeNote + pause;
+
+    return reveiller().then(function () {
+      if (monTour !== generation) return;
+      const c = contexte();
+      const t0 = c.currentTime + 0.04;
+      notes.forEach(function (n, i) {
+        programmerNote(n.freq, t0 + i * pas, dureeNote, 1);
+      });
+      const dureeTotale = notes.length * pas + 0.05;
+      rappelFin = opts.onFin || null;
+      if (typeof opts.onNote === 'function') {
+        notes.forEach(function (n, i) {
+          window.setTimeout(function () {
+            if (monTour !== generation) return;
+            opts.onNote(n, i);
+          }, (0.04 + i * pas) * 1000);
+        });
+      }
+      window.setTimeout(function () {
+        if (monTour !== generation) return;
+        const fin = rappelFin;
+        rappelFin = null;
+        if (typeof fin === 'function') fin();
+      }, dureeTotale * 1000);
+    });
+  }
+
+  /**
+   * @param {{freq:number}[]} notes
+   * @param {{duree?:number, onDebut?:Function, onFin?:Function}} [opts]
+   */
+  function jouerAccord(notes, opts) {
+    opts = opts || {};
+    couper();
+    const monTour = generation;
+    const duree = opts.duree || 1.15;
+
+    return reveiller().then(function () {
+      if (monTour !== generation) return;
+      const c = contexte();
+      const t0 = c.currentTime + 0.04;
+      const amp = 1 / Math.sqrt(notes.length);
+      notes.forEach(function (n) {
+        programmerNote(n.freq, t0, duree, amp);
+      });
+      rappelFin = opts.onFin || null;
+      if (typeof opts.onDebut === 'function') {
+        opts.onDebut(notes);
+      }
+      window.setTimeout(function () {
+        if (monTour !== generation) return;
+        const fin = rappelFin;
+        rappelFin = null;
+        if (typeof fin === 'function') fin();
+      }, (duree + 0.08) * 1000);
+    });
+  }
+
+  const Audio = {
+    reveiller: reveiller,
+    couper: couper,
+    jouerGamme: jouerGamme,
+    jouerAccord: jouerAccord,
+    disponible: function () {
+      return !!(window.AudioContext || window.webkitAudioContext);
+    }
+  };
+
+  global.TEC = global.TEC || {};
+  global.TEC.Audio = Audio;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
