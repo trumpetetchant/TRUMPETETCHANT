@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="TRUMPET&amp;CHANT — page de projection (paroles, portée, couleur d’accord) pour HeavyM ou vidéoprojecteur.">
+  <title>TRUMPET&amp;CHANT — Projection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23000000' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/projection.css">
+</head>
+<body>
+  <div id="proj-attente" class="proj-attente">
+    <p class="proj-logo">TRUMPET&amp;CHANT</p>
+  </div>
+
+  <div id="proj-scene" class="proj-scene" hidden>
+    <div class="proj-paroles" id="proj-paroles">
+      <p class="proj-parole-courante" id="proj-parole-courante"></p>
+      <p class="proj-parole-suivante" id="proj-parole-suivante"></p>
+    </div>
+    <div class="proj-tonalite" id="proj-tonalite" hidden>
+      <p class="proj-tonalite-nom" id="proj-tonalite-nom"></p>
+      <p class="proj-tonalite-meta" id="proj-tonalite-meta"></p>
+    </div>
+    <div class="proj-portee-bandeau" id="proj-portee-bandeau">
+      <div class="proj-portee" id="proj-portee"></div>
+    </div>
+    <div class="proj-accord" id="proj-accord" hidden>
+      <span class="proj-accord-carre" id="proj-accord-carre" aria-hidden="true"></span>
+      <span class="proj-accord-nom" id="proj-accord-nom"></span>
+    </div>
+  </div>
+
+  <script src="vendor/vexflow/vexflow-bravura.js"></script>
+  <script src="js/couleurs.js"></script>
+  <script src="js/theorie.js"></script>
+  <script src="js/parcours.js"></script>
+  <script src="js/portee.js"></script>
+  <script src="data/partitions/la_the_nana.js"></script>
+  <script src="js/partition.js"></script>
+  <script src="js/projection.js"></script>
+</body>
+</html>

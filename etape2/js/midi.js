@@ -8,18 +8,18 @@
   const STOCK_CANAL = 'tec-heavym-canal';
   const STOCK_ACCORDS = 'tec-heavym-accords';
   const NOMS_PC = [
-    { fr: 'Do', en: 'C' },
-    { fr: 'Do♯', en: 'C♯' },
-    { fr: 'Ré', en: 'D' },
-    { fr: 'Ré♯', en: 'D♯' },
-    { fr: 'Mi', en: 'E' },
-    { fr: 'Fa', en: 'F' },
-    { fr: 'Fa♯', en: 'F♯' },
-    { fr: 'Sol', en: 'G' },
-    { fr: 'Sol♯', en: 'G♯' },
-    { fr: 'La', en: 'A' },
-    { fr: 'La♯', en: 'A♯' },
-    { fr: 'Si', en: 'B' }
+    { fr: 'Do', en: 'C', asciiFr: 'Do', asciiEn: 'C' },
+    { fr: 'Do♯', en: 'C♯', asciiFr: 'Dodiese', asciiEn: 'Cs' },
+    { fr: 'Ré', en: 'D', asciiFr: 'Re', asciiEn: 'D' },
+    { fr: 'Ré♯', en: 'D♯', asciiFr: 'Rediese', asciiEn: 'Ds' },
+    { fr: 'Mi', en: 'E', asciiFr: 'Mi', asciiEn: 'E' },
+    { fr: 'Fa', en: 'F', asciiFr: 'Fa', asciiEn: 'F' },
+    { fr: 'Fa♯', en: 'F♯', asciiFr: 'Fadiese', asciiEn: 'Fs' },
+    { fr: 'Sol', en: 'G', asciiFr: 'Sol', asciiEn: 'G' },
+    { fr: 'Sol♯', en: 'G♯', asciiFr: 'Soldiese', asciiEn: 'Gs' },
+    { fr: 'La', en: 'A', asciiFr: 'La', asciiEn: 'A' },
+    { fr: 'La♯', en: 'A♯', asciiFr: 'Ladiese', asciiEn: 'As' },
+    { fr: 'Si', en: 'B', asciiFr: 'Si', asciiEn: 'B' }
   ];
 
   const ecouteursAccord = [];
@@ -136,7 +136,21 @@
   function nomNote(note) {
     const pc = ((note % 12) + 12) % 12;
     const n = NOMS_PC[pc];
+    if (note >= 72 && note <= 83) return n.fr + ' m / ' + n.en + 'm (' + note + ')';
     return n.fr + ' / ' + n.en + ' (' + note + ')';
+  }
+
+  /**
+   * Qualité retenue pour la plage MIDI :
+   * mineur → 72–83 ; tout le reste (majeur, diminué, augmenté) → 60–71.
+   * Les diminués n’ont pas de MP4 dédié : on les envoie sur la plage majeure
+   * (même fondamentale), plus proche d’un accord de dominante que d’une triade mineure.
+   */
+  function estMineur(info) {
+    const acc = info && (info.accord || info);
+    const q = (acc && acc.qualite) || (info && info.qualite) || '';
+    const s = String(q).toLowerCase();
+    return s === 'min' || s === 'mineur' || s === 'm';
   }
 
   function classeFondamentale(info) {
@@ -150,7 +164,19 @@
 
   function notePourAccord(info) {
     const pc = classeFondamentale(info);
-    return pc == null ? null : 60 + pc;
+    if (pc == null) return null;
+    return (estMineur(info) ? 72 : 60) + pc;
+  }
+
+  function fichierMp4(note) {
+    const n = Number(note);
+    let pc, mineur;
+    if (n >= 60 && n <= 71) { pc = n - 60; mineur = false; }
+    else if (n >= 72 && n <= 83) { pc = n - 72; mineur = true; }
+    else return '';
+    const p = NOMS_PC[pc];
+    if (!mineur) return n + '_' + p.asciiFr + '_' + p.asciiEn + '_majeur.mp4';
+    return n + '_' + p.asciiFr + '_' + p.asciiEn + 'm_mineur.mp4';
   }
 
   function indexDegre(info) {
@@ -176,8 +202,12 @@
     }
     const note = notePourAccord(info);
     if (note == null) return;
-    if (noteTenue != null) noteOff(noteTenue);
     const deg = indexDegre(info);
+    if (noteTenue === note) {
+      if (deg != null) controlChange(20, deg);
+      return;
+    }
+    if (noteTenue != null) noteOff(noteTenue);
     if (deg != null) controlChange(20, deg);
     noteOn(note, 100);
     noteTenue = note;
@@ -254,16 +284,37 @@
   }
 
   function tableNotes() {
-    return NOMS_PC.map(function (n, pc) {
-      return { note: 60 + pc, fr: n.fr, en: n.en };
+    const lignes = [];
+    NOMS_PC.forEach(function (n, pc) {
+      const note = 60 + pc;
+      lignes.push({
+        note: note,
+        fr: n.fr,
+        en: n.en,
+        qualite: 'maj',
+        libelle: n.fr + ' majeur',
+        fichier: fichierMp4(note)
+      });
     });
+    NOMS_PC.forEach(function (n, pc) {
+      const note = 72 + pc;
+      lignes.push({
+        note: note,
+        fr: n.fr,
+        en: n.en + 'm',
+        qualite: 'min',
+        libelle: n.fr + ' mineur',
+        fichier: fichierMp4(note)
+      });
+    });
+    return lignes;
   }
 
   function rendreTable() {
     const tbody = $('#hm-table-notes');
     if (!tbody) return;
     tbody.innerHTML = tableNotes().map(function (r) {
-      return '<tr><td>' + r.note + '</td><td>' + r.fr + ' / ' + r.en + '</td><td>Accords dont la fondamentale est ' + r.fr + '</td></tr>';
+      return '<tr><td>' + r.note + '</td><td>' + r.fr + ' / ' + r.en + '</td><td>' + r.libelle + '</td><td><code>' + r.fichier + '</code></td></tr>';
     }).join('');
   }
 
@@ -381,6 +432,7 @@
     activerAccords: activerAccords,
     accordsActifs: function () { return envoiAccords; },
     notePourAccord: notePourAccord,
+    fichierMp4: fichierMp4,
     tableNotes: tableNotes,
     journal: function () { return journal.slice(); },
     viderJournal: function () { journal.length = 0; const ol = $('#hm-journal'); if (ol) ol.innerHTML = ''; },

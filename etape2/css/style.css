@@ -1150,3 +1150,6 @@ body.vue-live .panneau-droit { min-width: 0; }
 .hm-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .hm-table th, .hm-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--stroke); }
 .hm-table th { color: var(--text-dim); font-weight: 600; }
+
+.panneau-heavym a { color: var(--brass); font-weight: 600; text-decoration: none; }
+.panneau-heavym a:hover { text-decoration: underline; }

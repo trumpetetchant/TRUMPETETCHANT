@@ -515,6 +515,85 @@
     majCurseur();
   }
 
+
+  function extraireParoles() {
+    const cur = $('#live-parole-courante');
+    const suiv = $('#live-parole-suivante');
+    const refrain = cur && cur.querySelector('.live-refrain');
+    const suite = cur && cur.querySelector('.live-strophe-suite');
+    const vide = cur && cur.classList.contains('vide');
+    return {
+      paroleCourante: vide ? '' : (refrain ? (refrain.textContent || '') : (cur ? cur.textContent : '')),
+      paroleCouranteSuite: (!vide && suite) ? (suite.textContent || '') : '',
+      paroleSuivante: (suiv && !suiv.hidden) ? (suiv.textContent || '') : ''
+    };
+  }
+
+  function accordProjection() {
+    const liste = harmo().accords || [];
+    let acc = null;
+    liste.forEach(function (a) { if (a.mesure === mesureEnCours) acc = a; });
+    const aff = accordAffiche(acc);
+    const coul = (acc && acc.fondamentale) ? couleurAccord(aff) : null;
+    return {
+      symbole: aff.symbole,
+      degre: aff.degre,
+      qualite: aff.qualite,
+      couleur: coul,
+      mesure: mesureEnCours
+    };
+  }
+
+
+  function annoncerAccordLive() {
+    const Midi = global.TEC.Midi;
+    if (!Midi || !Midi.annoncerAccord) return;
+    if (!enCours || mesureEnCours == null) {
+      Midi.annoncerAccord(null);
+      return;
+    }
+    const liste = harmo().accords || [];
+    let acc = null;
+    liste.forEach(function (a) { if (a.mesure === mesureEnCours) acc = a; });
+    if (!acc || !acc.fondamentale) {
+      Midi.annoncerAccord(null);
+      return;
+    }
+    const aff = accordAffiche(acc);
+    Midi.annoncerAccord({
+      symbole: aff.symboleReel || aff.symbole,
+      accord: { fondamentale: acc.fondamentale, qualite: acc.qualite, degre: acc.degre },
+      mesure: mesureEnCours
+    });
+  }
+
+  function publierProjection() {
+    const P = global.TEC.ProjectionEmission;
+    if (!P) return;
+    if (!enCours) {
+      P.attente();
+      return;
+    }
+    const h = harmo();
+    const paroles = extraireParoles();
+    P.publier({
+      mode: 'morceau',
+      enCours: true,
+      morceauId: 'la-the-nana',
+      titre: morceau ? morceau.titre : 'La the nana',
+      tonaliteId: (h.tonalite && h.tonalite.id) || (morceau && morceau.tonalite) || 'C',
+      instrumentId: instrumentId(),
+      mesure: mesureEnCours,
+      tour: tourCourant,
+      ligne: ligneCourante,
+      tempo: (partition() && partition().tempo && partition().tempo.noire) || 80,
+      accord: accordProjection(),
+      paroleCourante: paroles.paroleCourante,
+      paroleCouranteSuite: paroles.paroleCouranteSuite,
+      paroleSuivante: paroles.paroleSuivante
+    });
+  }
+
   function surlignerMesure(n, tick, tour) {
     mesureEnCours = n;
     if (tour != null) tourCourant = tour;
@@ -530,6 +609,8 @@
     if (renduLive && renduLive.surligner) {
       renduLive.surligner(n == null ? null : n - 1, $('#live-portee-bandeau'));
     }
+    publierProjection();
+    annoncerAccordLive();
   }
 
   function appliquerParole(ev) {
@@ -541,6 +622,8 @@
     rendreParoleCourante();
     rendreApercu();
     majTour();
+    publierProjection();
+    annoncerAccordLive();
   }
 
   function boucle(now) {
@@ -582,6 +665,9 @@
     dernierHorloge = performance.now();
     majBoutonLancer();
     majTour();
+    if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
+      global.TEC.ProjectionEmission.nouveauDepart();
+    }
     surlignerMesure(debut, 0, 1);
     if (ram) cancelAnimationFrame(ram);
     ram = requestAnimationFrame(boucle);
@@ -632,6 +718,8 @@
     if (renduLive && renduLive.surlignerNote) renduLive.surlignerNote(null);
     majBoutonLancer();
     majChrono();
+    if (global.TEC.ProjectionEmission) global.TEC.ProjectionEmission.attente();
+    if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
   }
 
   function onClavier(ev) {

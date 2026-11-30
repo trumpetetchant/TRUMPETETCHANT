@@ -178,6 +178,41 @@
     if (api.majHash) api.majHash();
   }
 
+
+  function publierProjection(index) {
+    const P = global.TEC.ProjectionEmission;
+    if (!P) return;
+    if (!enCours || index == null || !realisationCourante) {
+      if (!enCours) P.attente();
+      return;
+    }
+    const e = etat();
+    const Th = global.TEC.Theorie;
+    const et = realisationCourante.etapes[index];
+    const t = realisationCourante.parcours && realisationCourante.parcours.tonalite;
+    const coul = et ? couleurPourIndex(et.couleurIndex, et.accordReel.qualite) : null;
+    P.publier({
+      mode: 'parcours',
+      enCours: true,
+      tempo: e.tempo,
+      tonaliteId: e.tonaliteId,
+      tonaliteNom: t && Th.nomCompletFr ? typo(Th.nomCompletFr(t)) : e.tonaliteId,
+      parcoursType: e.parcoursType,
+      parcoursSens: e.parcoursSens,
+      parcoursVariante: e.parcoursVariante,
+      parcoursLibelle: realisationCourante.parcours ? realisationCourante.parcours.libelleSens : '',
+      instrumentId: e.instrumentId,
+      etape: index,
+      accord: et ? {
+        symbole: typo(et.symboleEcrit || et.symboleReel),
+        symboleReel: typo(et.symboleReel),
+        degre: et.accordEcrit && et.accordEcrit.degre,
+        qualite: et.accordReel && et.accordReel.qualite,
+        couleur: coul
+      } : null
+    });
+  }
+
   function etaindreChips() {
     document.querySelectorAll('.chip-accord.en-cours').forEach(function (el) {
       el.classList.remove('en-cours');
@@ -190,6 +225,7 @@
       if (renduPortee) renduPortee.surligner(null);
       if (api.surlignerRoue) api.surlignerRoue(null);
       if (global.TEC.Midi && global.TEC.Midi.annoncerAccord) global.TEC.Midi.annoncerAccord(null);
+      publierProjection(null);
       return;
     }
     const chip = document.querySelector('.chip-accord[data-etape="' + index + '"]');
@@ -211,6 +247,7 @@
         accordEcrit: et.accordEcrit
       });
     }
+    publierProjection(index);
   }
 
   function majBoutonBoucle() {
@@ -252,6 +289,10 @@
     relancerApresFin = boucleActive;
     majBoutonLecture();
     if (api.onLecture) api.onLecture(true);
+    if (global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.nouveauDepart) {
+      global.TEC.ProjectionEmission.nouveauDepart();
+    }
+    publierProjection(0);
     if (global.TEC.Audio.reveiller) global.TEC.Audio.reveiller();
     global.TEC.Audio.jouerSequence(items, {
       onEtape: function (index) { surligner(index); },

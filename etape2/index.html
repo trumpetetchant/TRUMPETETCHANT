@@ -118,6 +118,7 @@
     <section class="panneau panneau-heavym" data-panneau="heavym" hidden>
       <h2>HeavyM</h2>
       <p class="fiche-aide">Envoi MIDI vers un port virtuel (loopMIDI, par exemple « WebHeavyM ») pour piloter HeavyM depuis cette page.</p>
+      <p class="fiche-aide"><a href="projection.html" target="_blank" rel="noopener">Ouvrir la page de projection</a></p>
       <p class="fiche-aide hm-alerte" id="hm-aide-midi" hidden></p>
       <div class="hm-ligne">
         <label class="hm-label" for="hm-port">Port MIDI de sortie
@@ -130,14 +131,14 @@
       </div>
       <label class="hm-check" for="hm-accords">
         <input type="checkbox" id="hm-accords">
-        Envoyer les accords du Parcours
+        Envoyer les accords (Parcours et Répertoire / Live)
       </label>
       <h3 class="parcours-titre">Journal des messages envoyés</h3>
       <ol class="hm-journal" id="hm-journal"></ol>
       <h3 class="parcours-titre">Table notes → accords</h3>
-      <p class="fiche-aide">Une note par classe de hauteur de la fondamentale (Do = 60 … Si = 71). La qualité (majeur, mineur, diminué) n’est pas distinguée. Option : le CC 20 envoie l’index du degré diatonique (I = 0 … vii = 6).</p>
+      <p class="fiche-aide">24 notes : accords majeurs de 60 à 71 (Do … Si), accords mineurs de 72 à 83 (Do m … Si m). Les accords diminués (et augmentés) sont envoyés sur la plage majeure, faute de visuel dédié. Option : le CC 20 envoie l’index du degré diatonique (I = 0 … vii = 6).</p>
       <table class="hm-table">
-        <thead><tr><th>Note MIDI</th><th>Hauteur</th><th>Correspondance</th></tr></thead>
+        <thead><tr><th>Note MIDI</th><th>Hauteur</th><th>Accord</th><th>Fichier MP4</th></tr></thead>
         <tbody id="hm-table-notes"></tbody>
       </table>
     </section>
@@ -226,6 +227,7 @@
   <script src="js/partition.js"></script>
   <script src="data/repertoire.js"></script>
   <script src="js/repertoire.js"></script>
+  <script src="js/projection-emission.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

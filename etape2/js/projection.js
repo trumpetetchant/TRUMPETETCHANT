@@ -1,0 +1,271 @@
+/**
+ * projection.js — Page plein écran pour HeavyM / vidéoprojecteur.
+ * Reçoit l’état de la page de commande via BroadcastChannel.
+ * Aucun son, aucun bouton.
+ */
+(function (global) {
+  'use strict';
+
+  const NOM = (global.TEC && global.TEC.ProjectionEmission && global.TEC.ProjectionEmission.NOM) || 'tec-projection';
+  const $ = function (s) { return document.querySelector(s); };
+
+  let canal = null;
+  let dernier = null;
+  let rendu = null;
+  let modePortee = null; // 'morceau' | 'parcours' | null
+  let clePortee = '';
+  let redimTimer = 0;
+
+  function typo(s) {
+    return String(s || '').replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
+  }
+
+  function montrerAttente(oui) {
+    const att = $('#proj-attente');
+    const scene = $('#proj-scene');
+    if (att) att.hidden = !oui;
+    if (scene) scene.hidden = !!oui;
+    if (oui) {
+      document.body.style.removeProperty('--proj-accord');
+      document.body.classList.remove('a-un-accord');
+    }
+  }
+
+  function appliquerCouleur(accord) {
+    const bande = $('#proj-accord');
+    const carre = $('#proj-accord-carre');
+    const nom = $('#proj-accord-nom');
+    const coul = accord && accord.couleur;
+    if (!coul) {
+      document.body.style.removeProperty('--proj-accord');
+      document.body.classList.remove('a-un-accord');
+      if (nom) nom.textContent = '';
+      if (bande) bande.hidden = true;
+      return;
+    }
+    document.body.style.setProperty('--proj-accord', coul);
+    document.body.classList.add('a-un-accord');
+    if (bande) bande.hidden = false;
+    if (carre) carre.style.background = coul;
+    if (nom) {
+      const degre = accord.degre ? typo(accord.degre) + '  ' : '';
+      nom.textContent = degre + typo(accord.symbole || '');
+    }
+  }
+
+  function rendreParoles(etat) {
+    const bloc = $('#proj-paroles');
+    const cur = $('#proj-parole-courante');
+    const suiv = $('#proj-parole-suivante');
+    const ton = $('#proj-tonalite');
+    if (etat.mode === 'parcours') {
+      if (bloc) bloc.hidden = true;
+      if (ton) {
+        ton.hidden = false;
+        const el = $('#proj-tonalite-nom');
+        if (el) el.textContent = typo(etat.tonaliteNom || etat.tonaliteId || '');
+        const meta = $('#proj-tonalite-meta');
+        if (meta) {
+          const bits = [etat.parcoursType, etat.parcoursLibelle].filter(Boolean);
+          meta.textContent = bits.join(' · ');
+        }
+      }
+      return;
+    }
+    if (ton) ton.hidden = true;
+    if (bloc) bloc.hidden = false;
+    if (!cur) return;
+    cur.textContent = '';
+    const t1 = etat.paroleCourante || '';
+    const t2 = etat.paroleCouranteSuite || '';
+    if (!t1) {
+      cur.classList.add('vide');
+    } else {
+      cur.classList.remove('vide');
+      if (t2) {
+        const s1 = document.createElement('span');
+        s1.className = 'proj-refrain';
+        s1.textContent = t1;
+        const s2 = document.createElement('span');
+        s2.className = 'proj-strophe-suite';
+        s2.textContent = t2;
+        cur.appendChild(s1);
+        cur.appendChild(s2);
+      } else {
+        cur.textContent = t1;
+      }
+    }
+    if (suiv) {
+      suiv.textContent = etat.paroleSuivante || '';
+      suiv.hidden = !suiv.textContent;
+    }
+  }
+
+  function accordPourMesure(n, instrumentId) {
+    const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS['la-the-nana'];
+    const Th = global.TEC.Theorie;
+    const Couleurs = global.TEC.Couleurs;
+    if (!p || !Th || !Couleurs) return null;
+    const liste = (p.harmonisation && p.harmonisation.accords) || [];
+    let acc = null;
+    liste.forEach(function (a) { if (a.mesure === n) acc = a; });
+    if (!acc || !acc.fondamentale) return null;
+    const instr = Th.INSTRUMENTS[instrumentId || 'trompette-c'] || Th.INSTRUMENTS['trompette-c'];
+    const demi = instr.transposition || 0;
+    let fond = acc.fondamentale;
+    let qualite = acc.qualite;
+    if (demi) {
+      try {
+        const tecr = Th.transposerTonalite(fond + (qualite === 'min' ? 'm' : ''), demi);
+        fond = tecr.tonique;
+        qualite = tecr.mode === 'mineur' ? 'min' : 'maj';
+      } catch (e) { /* garde le son réel */ }
+    }
+    const symbole = typo(Th.symboleAccord({ fondamentale: fond, qualite: qualite }));
+    const iq = Th.indexQuinteDeNote(fond);
+    const coul = Couleurs.couleurTonalite(iq, qualite === 'min' ? 'mineur' : 'majeur');
+    return {
+      symbole: symbole,
+      couleur: coul,
+      encre: Couleurs.couleurTexteSur(coul),
+      degre: acc.degre
+    };
+  }
+
+  function dessinerMorceau(etat) {
+    const hote = $('#proj-portee');
+    const UI = global.TEC.UIPartition;
+    if (!hote || !UI || !UI.dessinerScore) return;
+    const instrumentId = etat.instrumentId || 'trompette-c';
+    rendu = UI.dessinerScore(hote, {
+      cornetSib: instrumentId === 'cornet-sib',
+      reperesForme: false,
+      tempo: false,
+      accordPour: function (n) { return accordPourMesure(n, instrumentId); }
+    });
+    modePortee = 'morceau';
+    clePortee = 'morceau|' + instrumentId;
+    if (etat.mesure != null && rendu && rendu.surligner) {
+      rendu.surligner(etat.mesure - 1, $('#proj-portee-bandeau') || hote);
+    }
+    defilerPortee(etat);
+  }
+
+  function dessinerParcours(etat) {
+    const hote = $('#proj-portee');
+    const Portee = global.TEC.Portee;
+    const Parcours = global.TEC.Parcours;
+    const Couleurs = global.TEC.Couleurs;
+    if (!hote || !Portee || !Parcours) return;
+    try {
+      const calc = Parcours.calculer(etat.tonaliteId, etat.parcoursType, etat.parcoursSens, {
+        variante: etat.parcoursVariante
+      });
+      const real = Parcours.realiser(calc, etat.instrumentId || 'trompette-c');
+      rendu = Portee.dessiner(hote, real, {
+        couleurPourIndex: function (indexQuinte, qualite) {
+          return Couleurs.couleurTonalite(indexQuinte, qualite === 'min' ? 'mineur' : 'majeur');
+        }
+      });
+      modePortee = 'parcours';
+      clePortee = ['parcours', etat.tonaliteId, etat.parcoursType, etat.parcoursSens, etat.parcoursVariante, etat.instrumentId].join('|');
+      if (etat.etape != null && rendu && rendu.surligner) {
+        rendu.surligner(etat.etape);
+      }
+      defilerPortee(etat);
+    } catch (err) {
+      console.error(err);
+      hote.innerHTML = '';
+      rendu = null;
+    }
+  }
+
+
+  function defilerPortee(etat) {
+    const scroller = $('#proj-portee-bandeau');
+    if (!rendu || !scroller) return;
+    let m = null;
+    if (etat.mode === 'morceau' && rendu.boites && etat.mesure != null) {
+      m = rendu.boites[etat.mesure - 1];
+    } else if (etat.mode === 'parcours' && rendu.mesures && etat.etape != null) {
+      m = rendu.mesures[etat.etape];
+    }
+    if (!m) return;
+    if (scroller.scrollHeight > scroller.clientHeight + 8) {
+      const top = Math.max(0, (m.y || 0) - 12);
+      try { scroller.scrollTo({ top: top, behavior: 'smooth' }); }
+      catch (e) { scroller.scrollTop = top; }
+    }
+  }
+
+  function assurerPortee(etat) {
+    const hote = $('#proj-portee');
+    if (!hote) return;
+    let cle;
+    if (etat.mode === 'morceau') cle = 'morceau|' + (etat.instrumentId || 'trompette-c');
+    else cle = ['parcours', etat.tonaliteId, etat.parcoursType, etat.parcoursSens, etat.parcoursVariante, etat.instrumentId].join('|');
+
+    const go = function () {
+      if (modePortee !== etat.mode || clePortee !== cle || !rendu) {
+        if (etat.mode === 'morceau') dessinerMorceau(etat);
+        else dessinerParcours(etat);
+      } else if (rendu && rendu.surligner) {
+        if (etat.mode === 'morceau') {
+          rendu.surligner(etat.mesure == null ? null : etat.mesure - 1, $('#proj-portee-bandeau') || hote);
+        } else {
+          rendu.surligner(etat.etape == null ? null : etat.etape);
+        }
+        defilerPortee(etat);
+      }
+    };
+    const Portee = global.TEC.Portee;
+    if (Portee && Portee.attendrePolices) Portee.attendrePolices().then(go).catch(go);
+    else go();
+  }
+
+  function appliquer(etat) {
+    if (!etat || etat.type === 'demande') return;
+    dernier = etat;
+    if (!etat.enCours || etat.mode === 'attente') {
+      montrerAttente(true);
+      rendu = null;
+      modePortee = null;
+      clePortee = '';
+      return;
+    }
+    montrerAttente(false);
+    rendreParoles(etat);
+    appliquerCouleur(etat.accord);
+    assurerPortee(etat);
+  }
+
+  function onRedim() {
+    window.clearTimeout(redimTimer);
+    redimTimer = window.setTimeout(function () {
+      if (!dernier || !dernier.enCours) return;
+      rendu = null;
+      modePortee = null;
+      clePortee = '';
+      assurerPortee(dernier);
+    }, 200);
+  }
+
+  function init() {
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        canal = new BroadcastChannel(NOM);
+        canal.onmessage = function (ev) { appliquer(ev.data); };
+        canal.postMessage({ type: 'demande' });
+      } catch (e) {
+        canal = null;
+      }
+    }
+    window.addEventListener('resize', onRedim);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
