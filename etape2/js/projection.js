@@ -101,8 +101,9 @@
     }
   }
 
-  function accordPourMesure(n, instrumentId) {
-    const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS['la-the-nana'];
+  function accordPourMesure(n, instrumentId, morceauId) {
+    const id = morceauId || 'la-the-nana';
+    const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS[id];
     const Th = global.TEC.Theorie;
     const Couleurs = global.TEC.Couleurs;
     if (!p || !Th || !Couleurs) return null;
@@ -141,7 +142,8 @@
       cornetSib: instrumentId === 'cornet-sib',
       reperesForme: false,
       tempo: false,
-      accordPour: function (n) { return accordPourMesure(n, instrumentId); }
+      partition: (global.TEC.PARTITIONS && global.TEC.PARTITIONS[etat.morceauId || 'la-the-nana']) || null,
+      accordPour: function (n) { return accordPourMesure(n, instrumentId, etat.morceauId); }
     });
     modePortee = 'morceau';
     clePortee = 'morceau|' + instrumentId;

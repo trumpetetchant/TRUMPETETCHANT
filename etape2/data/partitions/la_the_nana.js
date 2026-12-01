@@ -36,14 +36,14 @@
     "mscTempo": 1.33333
   },
   "division": 480,
-  "nbMesures": 12,
+  "nbMesures": 11,
   "parolesDansScore": false,
   "accordsDansScore": false,
   "reprisesDansScore": false,
-  "layoutBreakApres": [4, 8, 12],
+  "layoutBreakApres": [4, 8, 11],
   "forme": {
     "origine": "consigne de Mathieu, 2026-11-30",
-    "description": "Strophe 1 : du début jusqu'à la mesure 6 (avant la levée). La strophe suivante commence par la levée en fin de mesure 6 (trois doubles-croches, levée de la mesure 7). Après la cadence écrite (mesure 11, puis silence mesure 12), retour au début, etc.",
+    "description": "Strophe 1 : du début jusqu'à la mesure 6 (avant la levée). La strophe suivante commence par la levée en fin de mesure 6 (trois doubles-croches, levée de la mesure 7). Après la cadence écrite (mesure 11), retour au début, etc. La mesure 12 (silence) a été retirée : un tour fait 11 mesures.",
     "strophe1": {
       "deMesure": 1,
       "aMesure": 6,
@@ -84,11 +84,10 @@
       { "mesure": 8, "fondamentale": "A", "qualite": "min", "degre": "vi", "confiance": "moyenne-haute", "note": "Mélodie autour de La. Alternative : F.", "alternative": "F" },
       { "mesure": 9, "fondamentale": "G", "qualite": "maj", "degre": "V", "confiance": "haute", "note": "Noire sur Sol." },
       { "mesure": 10, "fondamentale": "F", "qualite": "maj", "degre": "IV", "confiance": "haute", "note": "Noire sur Fa." },
-      { "mesure": 11, "fondamentale": "F", "qualite": "maj", "degre": "IV", "confiance": "haute", "note": "Fa long, cadence écrite." },
-      { "mesure": 12, "fondamentale": "", "qualite": "", "degre": "", "confiance": "haute", "note": "Silence (mesure de repose)." }
+      { "mesure": 11, "fondamentale": "F", "qualite": "maj", "degre": "IV", "confiance": "haute", "note": "Fa long, cadence écrite." }
     ],
     "parolesSync": {
-      "commentaire": "Découpage proposé (facile à corriger). Chaque strophe commence par la ligne autonome La « the nana ». Pour la strophe 1, cette ligne a été ajoutée en tête du texte (consigne de Mathieu), avant « C'est dans la voix… », et est synchronisée dès le début du tour 1 (mesure 1, tick 0) ; le premier vers part sur la levée (mesure 1, tick 1560). Les strophes 2 à 9 s'ouvrent par la ligne qui terminait l'ancienne strophe précédente, sur la note longue ou la levée. 9 strophes ; 2 par tour de 12 mesures ; 5 tours. Le 5e tour (strophe 9) occupe la 1re moitié puis cadence.",
+      "commentaire": "Découpage proposé (facile à corriger). Chaque strophe commence par la ligne autonome La « the nana ». Pour la strophe 1, cette ligne a été ajoutée en tête du texte (consigne de Mathieu), avant « C'est dans la voix… », et est synchronisée dès le début du tour 1 (mesure 1, tick 0) ; le premier vers part sur la levée (mesure 1, tick 1560). Les strophes 2 à 9 s'ouvrent par la ligne qui terminait l'ancienne strophe précédente, sur la note longue ou la levée. 9 strophes ; 2 par tour de 11 mesures ; 5 tours. Le 5e tour (strophe 9) occupe la 1re moitié puis cadence instrumentale (mesures 7–11). La mesure 12 (silence) a été retirée : enchaînement immédiat après la mesure 11.",
       "nbStrophes": 9,
       "strophesParTour": 2,
       "nbTours": 5,
@@ -114,7 +113,7 @@
         { "tour": 1, "strophe": 2, "ligne": 8, "mesure": 8, "tick": 0 },
         { "tour": 1, "strophe": 2, "ligne": 9, "mesure": 9, "tick": 0 },
         { "tour": 1, "strophe": 2, "ligne": 10, "mesure": 10, "tick": 0, "note": "Ligne plus courte." },
-        { "tour": 1, "strophe": 3, "ligne": 11, "mesure": 11, "tick": 0, "ouverture": true, "note": "La « the nana » sur le Fa long, ouvre la strophe 3 (versets au tour 2). Mesure 12 = silence." },
+        { "tour": 1, "strophe": 3, "ligne": 11, "mesure": 11, "tick": 0, "ouverture": true, "note": "La « the nana » sur le Fa long, ouvre la strophe 3 (versets au tour 2). Enchaînement immédiat au tour suivant (plus de mesure 12 silencieuse)." },
         { "tour": 2, "strophe": 3, "ligne": 12, "mesure": 1, "tick": 1560 },
         { "tour": 2, "strophe": 3, "ligne": 13, "mesure": 3, "tick": 0 },
         { "tour": 2, "strophe": 3, "ligne": 14, "mesure": 4, "tick": 0 },
@@ -149,7 +148,7 @@
         { "tour": 5, "strophe": 9, "ligne": 43, "mesure": 3, "tick": 0 },
         { "tour": 5, "strophe": 9, "ligne": 44, "mesure": 4, "tick": 0 },
         { "tour": 5, "strophe": 9, "ligne": 45, "mesure": 5, "tick": 0, "note": "C'est pas qu'c'est gagné." },
-        { "tour": 5, "strophe": 9, "ligne": 46, "mesure": 6, "tick": 0, "note": "Mais c'est bon, sur la blanche. Pas de nouvelle strophe ; mesures 7–12 = cadence instrumentale." }
+        { "tour": 5, "strophe": 9, "ligne": 46, "mesure": 6, "tick": 0, "note": "Mais c'est bon, sur la blanche. Pas de nouvelle strophe ; mesures 7–11 = cadence instrumentale." }
       ]
     }
   },
@@ -1274,19 +1273,6 @@
           "dur": "q",
           "ticks": 480,
           "tick": 1440
-        }
-      ]
-    },
-    {
-      "n": 12,
-      "ticks": 1920,
-      "evenements": [
-        {
-          "type": "rest",
-          "dur": "w",
-          "ticks": 1920,
-          "tick": 0,
-          "mesureEntiere": true
         }
       ]
     }

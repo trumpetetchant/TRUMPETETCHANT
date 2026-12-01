@@ -63,20 +63,34 @@
     return ev.type === 'rest' ? d + 'r' : d;
   }
 
+  function appliquerPoints(note, ev) {
+    const deja = /d+$/.test(String(ev.dur || ''));
+    if (deja || !ev.dots) return;
+    let n = ev.dots;
+    while (n-- > 0) {
+      if (typeof note.addDotToAll === 'function') note.addDotToAll();
+      else if (typeof note.addDot === 'function') note.addDot();
+    }
+  }
+
   function creerTickable(Vex, ev, cornet) {
     if (ev.type === 'rest') {
-      return new Vex.StaveNote({
+      const rest = new Vex.StaveNote({
         clef: 'treble',
         keys: ['b/4'],
         duration: dureeVex(ev)
       });
+      appliquerPoints(rest, ev);
+      return rest;
     }
     const n = transposer(ev, cornet);
-    return new Vex.StaveNote({
+    const note = new Vex.StaveNote({
       clef: 'treble',
       keys: [vexKey(n.nom, n.octave)],
       duration: dureeVex(ev)
     });
+    appliquerPoints(note, ev);
+    return note;
   }
 
   function beamsPour(Vex, tickables, evs) {
@@ -131,6 +145,43 @@
   }
 
 
+
+  function tonalitePartition(p) {
+    if (p && p.harmonisation && p.harmonisation.tonalite && p.harmonisation.tonalite.id) {
+      return p.harmonisation.tonalite.id;
+    }
+    if (p && p.armure && typeof p.armure.quintes === 'number') {
+      const q = p.armure.quintes;
+      const maj = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+      /* quintes de -6 à +6 → index 6+q dans un cycle centré sur C=0 */
+      const cycle = { 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#',
+                      '-1': 'F', '-2': 'Bb', '-3': 'Eb', '-4': 'Ab', '-5': 'Db', '-6': 'Gb' };
+      return cycle[String(q)] || 'C';
+    }
+    return 'C';
+  }
+
+  function armureVex(p, transpo) {
+    let id = tonalitePartition(p);
+    const Th = global.TEC.Theorie;
+    if (transpo && Th && Th.tonaliteEcrite) {
+      try { id = Th.tonaliteEcrite(id, 'cornet-sib').id; } catch (e) { id = 'D'; }
+    }
+    return id;
+  }
+
+  function nbAlterArmure(p, transpo) {
+    const Th = global.TEC.Theorie;
+    const id = armureVex(p, transpo);
+    if (Th && Th.getTonalite) {
+      try {
+        const t = Th.getTonalite(id);
+        return (t && t.n) ? t.n : 0;
+      } catch (e) { return 0; }
+    }
+    return 0;
+  }
+
   /**
    * Dessine la partition dans un hôte (onglet Partition ou vue Live).
    * @param {HTMLElement} portee
@@ -172,7 +223,10 @@
     ctx.setFillStyle('#1a1612');
     ctx.setStrokeStyle('#1a1612');
 
-    const armureId = transpo ? 'D' : 'C';
+    const armureId = armureVex(p, transpo);
+    const nAlter = nbAlterArmure(p, transpo);
+    const metriqueN = (p.metrique && p.metrique.n) || 4;
+    const metriqueD = (p.metrique && p.metrique.d) || 4;
     const largeurUtile = largeur - margeG * 2;
     const boites = [];
     const notesDessin = [];
@@ -198,8 +252,8 @@
           stave.setMeasure(mes.n);
           if (estPremier) {
             stave.addClef('treble');
-            if (transpo) stave.addKeySignature(armureId);
-            if (ligne === 0) stave.addTimeSignature('4/4');
+            if (nAlter || transpo) stave.addKeySignature(armureId);
+            if (ligne === 0) stave.addTimeSignature(metriqueN + '/' + metriqueD);
           }
           if (mes.n === p.mesures.length) {
             const finBarre = (Vex.BarlineType && Vex.BarlineType.END) ||
@@ -219,7 +273,7 @@
           const tickables = mes.evenements.map(function (ev) {
             return creerTickable(Vex, ev, transpo);
           });
-          const voice = new Vex.Voice({ numBeats: 4, beatValue: 4 });
+          const voice = new Vex.Voice({ numBeats: metriqueN, beatValue: metriqueD });
           if (voice.setMode && Vex.Voice.Mode) {
             voice.setMode(Vex.Voice.Mode.SOFT);
           }
@@ -238,14 +292,14 @@
               notesDessin.push({ mesure: mes.n, tick: ev.tick, tickable: tk });
             }
             if (ev.liaison === 'debut') liaisonOuverte = tk;
-            if (ev.liaison === 'fin' && liaisonOuverte) {
+            if ((ev.liaison === 'tenue' || ev.liaison === 'fin') && liaisonOuverte) {
               liaisons.push(new Vex.StaveTie({
                 firstNote: liaisonOuverte,
                 lastNote: tk,
                 firstIndexes: [0],
                 lastIndexes: [0]
               }));
-              liaisonOuverte = null;
+              liaisonOuverte = (ev.liaison === 'tenue') ? tk : null;
             }
             if (p.forme && p.forme.leveeStrophe2 &&
                 mes.n === p.forme.leveeStrophe2.mesure && ev.type === 'note' &&

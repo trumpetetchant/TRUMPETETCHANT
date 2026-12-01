@@ -151,9 +151,29 @@
     </section>
     <section class="panneau panneau-vide" data-panneau="session" hidden><h2>Session</h2><p>À venir</p></section>
     <section class="panneau panneau-repertoire" data-panneau="repertoire" hidden>
+      <div id="rep-sommaire">
+        <h2>Répertoire</h2>
+        <p class="rep-meta">Choisir un morceau pour ouvrir sa page Live.</p>
+        <div class="rep-table-wrap">
+          <table class="rep-table">
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Auteur</th>
+                <th>Tonalité</th>
+                <th>Tempo</th>
+                <th>Durée</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-corps"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="rep-page-morceau" hidden>
+      <p class="plus-retour"><a href="#repertoire" data-rep-sommaire>← Répertoire</a></p>
       <div class="live-entete">
         <div>
-          <h2 id="rep-titre-morceau">La the nana — Léo Ferré</h2>
+          <h2 id="rep-titre-morceau">Morceau</h2>
           <p class="live-meta" id="rep-meta"></p>
         </div>
         <p class="live-badge" id="live-badge">Accords proposés — à valider</p>
@@ -164,6 +184,26 @@
         <span class="rep-chrono" id="rep-chrono">0:00</span>
         <span class="live-tour" id="live-tour" hidden>Tour 1 / 5</span>
       </div>
+      <div class="live-lecture">
+        <div class="live-modes" role="radiogroup" aria-label="Mode de lecture">
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-lecture-mode="melodie">
+            Mélodie
+            <span class="instrument-hint">ligne existante</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-lecture-mode="backtrack">
+            Backtrack
+            <span class="instrument-hint">accords seuls</span>
+          </button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-lecture-mode="les-deux">
+            Les deux
+            <span class="instrument-hint">mélodie + accords</span>
+          </button>
+        </div>
+        <div class="live-opts" id="rep-opts-backtrack" hidden>
+          <label class="live-opt"><input type="checkbox" id="rep-opt-basse"> Basse</label>
+          <label class="live-opt"><input type="checkbox" id="rep-opt-clic"> Clic</label>
+        </div>
+      </div>
       <div class="live-paroles" id="live-paroles" aria-live="polite">
         <p class="live-parole-courante" id="live-parole-courante"></p>
         <p class="live-parole-suivante" id="live-parole-suivante"></p>
@@ -172,11 +212,13 @@
         <div class="live-portee" id="live-portee"></div>
       </div>
       <p class="live-plus-lien">
-        <a href="#repertoire/plus" id="rep-lien-plus">Partition, paroles et structure</a>
+        <a href="#repertoire/la-the-nana/plus" id="rep-lien-plus">Partition, paroles et structure</a>
       </p>
+      </div>
     </section>
     <section class="panneau panneau-repertoire-plus" data-panneau="repertoire-plus" hidden>
-      <p class="plus-retour"><a href="#repertoire" id="rep-lien-live">← Retour au Live</a></p>
+      <p class="plus-retour"><a href="#repertoire" data-rep-sommaire>← Répertoire</a>
+        · <a href="#repertoire/la-the-nana" id="rep-lien-live">← Retour au Live</a></p>
       <h2>Partition, paroles et structure</h2>
       <p class="rep-meta">Page complémentaire — l’essentiel pour le live est dans l’onglet Répertoire / Live.</p>
       <h3 class="parcours-titre">Partition</h3>
@@ -230,6 +272,7 @@
   <script src="js/roue.js"></script>
   <script src="js/ui-parcours.js"></script>
   <script src="data/partitions/la_the_nana.js"></script>
+  <script src="data/partitions/syracuse.js"></script>
   <script src="js/lecture-morceau.js"></script>
   <script src="js/partition.js"></script>
   <script src="data/repertoire.js"></script>

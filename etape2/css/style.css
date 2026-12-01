@@ -1182,3 +1182,16 @@ body.vue-live .panneau-droit { min-width: 0; }
   color: #1a1612;
   border-color: var(--brass);
 }
+
+.rep-table-wrap { overflow: auto; margin: 0 0 1rem; }
+.rep-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rep-table th, .rep-table td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--stroke); }
+.rep-table th { color: var(--text-dim); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.rep-table tbody tr:hover { background: var(--bg-elev); }
+.rep-lien-morceau { color: var(--brass); font-weight: 700; text-decoration: none; }
+.rep-lien-morceau:hover { text-decoration: underline; }
+.live-lecture { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.2rem; margin: 0 0 1rem; }
+.live-modes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.live-opts { display: flex; flex-wrap: wrap; gap: .8rem 1.1rem; color: var(--text-dim); font-size: .92rem; }
+.live-opt { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+.plus-retour { margin: 0 0 .8rem; }

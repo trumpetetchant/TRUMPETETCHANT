@@ -3,11 +3,11 @@
 Projet de **Mathieu LARUE**, trompettiste (trompette en C et cornet en Sib) et chanteur.
 
 **Interface en ligne :**
-- [Étape 2 : Parcours (24 tonalités), Répertoire / Live (« La the nana »)](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/) — [page de projection](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html)
+- [Étape 2 : Parcours (24 tonalités), Répertoire / Live (« La the nana », « Syracuse »)](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/) — [page de projection](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html)
 - [Étape 1 : 6 onglets et Parcours (Do, La m, Fa, Ré m)](https://trumpetetchant.github.io/TRUMPETETCHANT/etape1/)
 - [Première roue des quintes](https://trumpetetchant.github.io/TRUMPETETCHANT/web/)
 
-Cliquer une tonalité sur la roue (majeures à l’extérieur, relatives mineures à l’intérieur) et choisir l’instrument : trompette en C (son réel), cornet en Sib (écrit un ton au-dessus) ou voix. La page affiche la tonalité écrite, la gamme, les accords diatoniques et les tonalités voisines, et peut jouer la gamme et l’accord. L’onglet Parcours propose les 24 tonalités (2nds / 3rds / 4ths, aller-retour, portée et audio). L’onglet Répertoire / Live joue « La the nana » (Léo Ferré) avec paroles, portée trompette et reprises. L’onglet HeavyM envoie des notes MIDI vers un port virtuel (loopMIDI) pour piloter HeavyM.
+Cliquer une tonalité sur la roue (majeures à l’extérieur, relatives mineures à l’intérieur) et choisir l’instrument : trompette en C (son réel), cornet en Sib (écrit un ton au-dessus) ou voix. La page affiche la tonalité écrite, la gamme, les accords diatoniques et les tonalités voisines, et peut jouer la gamme et l’accord. L’onglet Parcours propose les 24 tonalités (2nds / 3rds / 4ths, aller-retour, portée et audio). L’onglet Répertoire / Live ouvre une table des matières, puis une page par morceau : « La the nana » (Léo Ferré) et « Syracuse » (Henri Salvador), avec paroles, portée trompette, mélodie ou backtrack. L’onglet HeavyM envoie des notes MIDI vers un port virtuel (loopMIDI) pour piloter HeavyM.
 
 Raccourcis : flèches pour tourner, `M` pour la relative, `1`/`2`/`3` pour l’instrument, Espace pour jouer.
 
@@ -24,7 +24,11 @@ Table notes → accords (24 visuels) :
 - Mineur : Do m = 72 … Si m = 83 (fichiers `72_Do_Cm_mineur.mp4` … `83_Si_Bm_mineur.mp4`)
 - Diminué (et augmenté) : même note que l’accord majeur de même fondamentale (60–71), faute de visuel dédié.
 
-Le CC 20 porte l’index du degré diatonique (I = 0 … vii = 6). La case de l’onglet HeavyM envoie aussi les accords de « La the nana » pendant la lecture Live.
+Le CC 20 porte l’index du degré diatonique (I = 0 … vii = 6). La case de l’onglet HeavyM envoie aussi les accords du morceau en lecture Live.
+
+## Répertoire / Live
+
+Table des matières : [etape2/#repertoire](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#repertoire). Pages : [La the nana](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#repertoire/la-the-nana), [Syracuse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#repertoire/syracuse).
 
 ## Page de projection
 

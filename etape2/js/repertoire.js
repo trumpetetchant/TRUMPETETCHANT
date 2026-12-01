@@ -7,8 +7,10 @@
 (function (global) {
   'use strict';
 
-  const STOCKAGE = 'tec-repertoire-la-the-nana';
+  const STOCK_OPTS = 'tec-lecture-opts';
+  let catalogue = [];
   let morceau = null;
+  let page = 'sommaire'; /* sommaire | live | plus */
   let lignes = [];
   let ligneCourante = null;
   let temps = 0;
@@ -20,6 +22,9 @@
   let renduLive = null;
   let tourCourant = 1;
   let entreeCourante = null;
+  let modeLecture = 'melodie';
+  let avecBasse = false;
+  let avecClic = false;
   let getEtat = function () { return { instrumentId: 'trompette-c' }; };
 
   const $ = function (s) { return document.querySelector(s); };
@@ -42,7 +47,12 @@
   }
 
   function partition() {
-    return global.TEC.PARTITIONS && global.TEC.PARTITIONS['la-the-nana'];
+    const id = morceau && morceau.id;
+    return (id && global.TEC.PARTITIONS && global.TEC.PARTITIONS[id]) || null;
+  }
+
+  function stockageCle() {
+    return 'tec-repertoire-' + ((morceau && morceau.id) || 'sans-id');
   }
 
   function harmo() {
@@ -51,11 +61,27 @@
   }
 
   function dureeTotale(points, nLignes) {
-    let max = nLignes * 4;
-    (points || []).forEach(function (p) {
-      if (p.temps > max) max = p.temps;
+    const score = dureeLecture(1);
+    if (score) return score;
+    let max = nLignes ? nLignes * 3 : 0;
+    (points || []).forEach(function (pt) {
+      if (pt.temps > max) max = pt.temps;
     });
     return Math.max(max, 1);
+  }
+
+  function dureeEntree(entree) {
+    if (!entree) return 0;
+    const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS[entree.id];
+    const bpm = (p && p.tempo && p.tempo.noire) || entree.tempo || 80;
+    const beats = (p && p.metrique && p.metrique.n) || 4;
+    const mes = p ? (p.nbMesures || (p.mesures && p.mesures.length) || 0) : 0;
+    const tours = (p && p.harmonisation && p.harmonisation.parolesSync && p.harmonisation.parolesSync.nbTours) || 1;
+    if (mes) return mes * beats * 60 / bpm * tours;
+    const pts = entree.points || [];
+    let max = 0;
+    pts.forEach(function (pt) { if (pt.temps > max) max = pt.temps; });
+    return max;
   }
 
   function dureeScore() {
@@ -68,16 +94,33 @@
 
   function chargerStockage() {
     try {
-      const brut = localStorage.getItem(STOCKAGE);
+      const brut = localStorage.getItem(stockageCle());
       return brut ? JSON.parse(brut) : null;
     } catch (e) { return null; }
   }
 
   function sauver() {
+    if (!morceau) return;
     try {
-      localStorage.setItem(STOCKAGE, JSON.stringify({
-        paroles: morceau.paroles,
-        points: morceau.points
+      localStorage.setItem(stockageCle(), JSON.stringify({
+        paroles: morceau.paroles
+      }));
+    } catch (e) { /* quota / mode privé */ }
+  }
+
+  function chargerOpts() {
+    try {
+      const brut = localStorage.getItem(STOCK_OPTS);
+      return brut ? JSON.parse(brut) : null;
+    } catch (e) { return null; }
+  }
+
+  function sauverOpts() {
+    try {
+      localStorage.setItem(STOCK_OPTS, JSON.stringify({
+        mode: modeLecture,
+        basse: !!avecBasse,
+        clic: !!avecClic
       }));
     } catch (e) { /* quota / mode privé */ }
   }
@@ -382,6 +425,7 @@
     if (!hote || !UI || !UI.dessinerScore) return;
     const go = function () {
       renduLive = UI.dessinerScore(hote, {
+        partition: partition(),
         cornetSib: instrumentId() === 'cornet-sib',
         reperesForme: false,
         tempo: false,
@@ -434,7 +478,14 @@
       } catch (e) { /* ignore */ }
     }
     if (meta) {
-      meta.textContent = nomTon + ' · noire = ' + tempo + ' · ' + hint;
+      const nMes = p && (p.nbMesures || (p.mesures && p.mesures.length));
+      const tours = nbTours();
+      const dur = dureeLecture(1);
+      let morceauMeta = nomTon + ' · noire = ' + tempo + ' · ' + hint;
+      if (nMes) morceauMeta += ' · ' + nMes + ' mesures';
+      if (tours > 1) morceauMeta += ' · ' + tours + ' tours';
+      if (dur) morceauMeta += ' · ' + formaterTemps(dur);
+      meta.textContent = morceauMeta;
     }
     if (badge) badge.textContent = (h.libelle) || 'Accords proposés — à valider';
   }
@@ -582,8 +633,8 @@
     P.publier({
       mode: 'morceau',
       enCours: true,
-      morceauId: 'la-the-nana',
-      titre: morceau ? morceau.titre : 'La the nana',
+      morceauId: morceau ? morceau.id : '',
+      titre: morceau ? morceau.titre : '',
       tonaliteId: (h.tonalite && h.tonalite.id) || (morceau && morceau.tonalite) || 'C',
       instrumentId: instrumentId(),
       mesure: mesureEnCours,
@@ -671,6 +722,10 @@
           rendreParoleCourante();
         } catch (err) { console.error(err); }
         return Lecture.jouer({
+          id: morceau && morceau.id,
+          mode: modeLecture,
+          basse: avecBasse,
+          clic: avecClic,
           depuisMesure: debut,
           nbTours: nbTours(),
           marquesParoles: marquesParolesDepuis(debut),
@@ -751,7 +806,8 @@
       } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
         const n = (mesureEnCours == null ? 1 : mesureEnCours + 1);
-        const max = (harmo().accords || []).length || 12;
+        const p = partition();
+        const max = (p && p.nbMesures) || (harmo().accords || []).length || 1;
         surlignerMesure(Math.min(max, n));
       } else if (ev.key === 'ArrowLeft') {
         ev.preventDefault();
@@ -856,6 +912,7 @@
 
   function optionsScore(avecForme) {
     return {
+      partition: partition(),
       cornetSib: instrumentId() === 'cornet-sib',
       reperesForme: !!avecForme,
       tempo: !!avecForme,
@@ -889,37 +946,146 @@
     else go();
   }
 
+  function nomTonalite(entree) {
+    const p = global.TEC.PARTITIONS && entree && global.TEC.PARTITIONS[entree.id];
+    const h = p && p.harmonisation;
+    if (h && h.tonalite && h.tonalite.nom) return h.tonalite.nom;
+    const id = (h && h.tonalite && h.tonalite.id) || (entree && entree.tonalite) || '';
+    const Th = global.TEC.Theorie;
+    if (id && Th && Th.getTonalite) {
+      try {
+        const t = Th.getTonalite(id);
+        if (t && Th.nomCompletFr) return Th.nomCompletFr(t);
+      } catch (e) { /* ignore */ }
+    }
+    return id;
+  }
+
+  function rendreSommaire() {
+    const corps = $('#rep-table-corps');
+    if (!corps) return;
+    corps.innerHTML = catalogue.map(function (m) {
+      const dur = dureeEntree(m);
+      const tempo = m.tempo || ((global.TEC.PARTITIONS[m.id] && global.TEC.PARTITIONS[m.id].tempo) || {}).noire || '';
+      return '<tr>' +
+        '<td><a class="rep-lien-morceau" href="#repertoire/' + echapper(m.id) + '" data-morceau="' + echapper(m.id) + '">' +
+          echapper(m.titre) + '</a></td>' +
+        '<td>' + echapper(m.auteur || '') + '</td>' +
+        '<td>' + echapper(nomTonalite(m)) + '</td>' +
+        '<td>' + (tempo ? ('noire = ' + tempo) : '') + '</td>' +
+        '<td>' + (dur ? formaterTemps(dur) : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function chargerMorceau(id) {
+    const brut = catalogue.filter(function (m) { return m.id === id; })[0];
+    if (!brut) return false;
+    if (global.TEC.LectureMorceau && global.TEC.LectureMorceau.setId) {
+      global.TEC.LectureMorceau.setId(id);
+    }
+    morceau = JSON.parse(JSON.stringify(brut));
+    const sauve = chargerStockage();
+    if (sauve && typeof sauve.paroles === 'string' && sauve.paroles.trim()) {
+      morceau.paroles = sauve.paroles;
+    }
+    lignes = lignesDe(morceau.paroles || '');
+    duree = dureeLecture(1);
+    tourCourant = 1;
+    ligneCourante = null;
+    entreeCourante = null;
+    mesureEnCours = null;
+    const ta = $('#rep-paroles');
+    if (ta) ta.value = morceau.paroles || '';
+    return true;
+  }
+
+  function majModeUI() {
+    document.querySelectorAll('[data-lecture-mode]').forEach(function (btn) {
+      const actif = btn.getAttribute('data-lecture-mode') === modeLecture;
+      btn.classList.toggle('actif', actif);
+      btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+    });
+    const b = $('#rep-opt-basse');
+    const c = $('#rep-opt-clic');
+    if (b) b.checked = !!avecBasse;
+    if (c) c.checked = !!avecClic;
+    const opts = $('#rep-opts-backtrack');
+    if (opts) opts.hidden = modeLecture === 'melodie';
+  }
+
+  function choisirMode(mode) {
+    if (mode !== 'melodie' && mode !== 'backtrack' && mode !== 'les-deux') return;
+    modeLecture = mode;
+    sauverOpts();
+    majModeUI();
+  }
+
+  /**
+   * @param {{page?:string, id?:string|null}} [opts]
+   */
+  function afficher(opts) {
+    opts = opts || {};
+    const nouvelle = opts.page || 'sommaire';
+    const id = opts.id || null;
+    if (nouvelle !== page || (id && morceau && morceau.id !== id) || (nouvelle !== 'sommaire' && id && !morceau)) {
+      if (enCours) arreter();
+    }
+    page = nouvelle;
+    if (page === 'sommaire') {
+      morceau = null;
+    } else if (id && (!morceau || morceau.id !== id)) {
+      if (!chargerMorceau(id)) {
+        page = 'sommaire';
+        morceau = null;
+      }
+    } else if (page !== 'sommaire' && !morceau && catalogue[0]) {
+      chargerMorceau(catalogue[0].id);
+    }
+    const som = $('#rep-sommaire');
+    const live = $('#rep-page-morceau');
+    if (som) som.hidden = page !== 'sommaire';
+    if (live) live.hidden = page !== 'live';
+    const lienPlus = $('#rep-lien-plus');
+    if (lienPlus && morceau) lienPlus.setAttribute('href', '#repertoire/' + morceau.id + '/plus');
+    const lienLive = $('#rep-lien-live');
+    if (lienLive && morceau) lienLive.setAttribute('href', '#repertoire/' + morceau.id);
+    rafraichir();
+  }
+
   function rafraichir() {
+    rendreSommaire();
+    majModeUI();
+    if (page === 'sommaire') return;
+    if (!morceau) return;
     rendreEntete();
-    dessinerPorteeLive();
-    dessinerPorteePlus();
     rendreParoleCourante();
     majTour();
+    if (page === 'live') dessinerPorteeLive();
+    if (page === 'plus') {
+      dessinerPorteePlus();
+      rendreApercu();
+      rendreTimeline();
+    }
+    majChrono();
   }
 
   function init(opts) {
     opts = opts || {};
     if (opts.getEtat) getEtat = opts.getEtat;
     const data = global.TEC.RepertoireData;
-    if (!data || !data.morceaux || !data.morceaux[0]) return;
-    morceau = JSON.parse(JSON.stringify(data.morceaux[0]));
-    const sauve = chargerStockage();
-    if (sauve && typeof sauve.paroles === 'string' && sauve.paroles.trim()) {
-      morceau.paroles = sauve.paroles;
+    catalogue = (data && data.morceaux) ? data.morceaux.slice() : [];
+    const optsLect = chargerOpts();
+    if (optsLect) {
+      if (optsLect.mode) modeLecture = optsLect.mode;
+      avecBasse = !!optsLect.basse;
+      avecClic = !!optsLect.clic;
     }
-    if (sauve && Array.isArray(sauve.points) && sauve.points.length) {
-      morceau.points = sauve.points;
-    }
-    lignes = lignesDe(morceau.paroles);
-    duree = dureeLecture(1);
-    tourCourant = 1;
+    page = 'sommaire';
+    morceau = null;
 
     const ta = $('#rep-paroles');
-    if (ta) ta.value = morceau.paroles;
     rafraichir();
-    rendreApercu();
-    rendreTimeline();
-    majChrono();
 
     const lancerBtn = $('#rep-lancer');
     const arreterBtn = $('#rep-arreter');
@@ -945,16 +1111,46 @@
     if (lienPlus) {
       lienPlus.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (global.TEC.afficherVue) global.TEC.afficherVue('repertoire-plus');
+        if (global.TEC.afficherVue) {
+          global.TEC.afficherVue('repertoire-plus', { morceauId: morceau && morceau.id });
+        }
       });
     }
     const lienLive = $('#rep-lien-live');
     if (lienLive) {
       lienLive.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (global.TEC.afficherVue) global.TEC.afficherVue('repertoire');
+        if (global.TEC.afficherVue) {
+          global.TEC.afficherVue('repertoire', { morceauId: morceau && morceau.id });
+        }
       });
     }
+    document.querySelectorAll('[data-rep-sommaire]').forEach(function (lien) {
+      lien.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (global.TEC.afficherVue) global.TEC.afficherVue('repertoire', { morceauId: null });
+      });
+    });
+    const corps = $('#rep-table-corps');
+    if (corps) {
+      corps.addEventListener('click', function (ev) {
+        const a = ev.target.closest('[data-morceau]');
+        if (!a) return;
+        ev.preventDefault();
+        if (global.TEC.afficherVue) {
+          global.TEC.afficherVue('repertoire', { morceauId: a.getAttribute('data-morceau') });
+        }
+      });
+    }
+    document.querySelectorAll('[data-lecture-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        choisirMode(btn.getAttribute('data-lecture-mode'));
+      });
+    });
+    const b = $('#rep-opt-basse');
+    const c = $('#rep-opt-clic');
+    if (b) b.addEventListener('change', function () { avecBasse = !!b.checked; sauverOpts(); });
+    if (c) c.addEventListener('change', function () { avecClic = !!c.checked; sauverOpts(); });
     if (ta) {
       ta.addEventListener('input', function () {
         appliquerTexte(ta.value, false);
@@ -1024,6 +1220,10 @@
     init: init,
     arreter: arreter,
     rafraichir: rafraichir,
-    lancer: function (n) { lancer(n); }
+    afficher: afficher,
+    lancer: function (n) { lancer(n); },
+    mode: function () { return modeLecture; },
+    morceauId: function () { return morceau && morceau.id; },
+    page: function () { return page; }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

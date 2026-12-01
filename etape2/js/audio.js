@@ -229,6 +229,130 @@
     });
   }
 
+
+  /**
+   * Accord doux type pad / orgue, registre médium-grave.
+   */
+  function programmerPad(freq, quand, duree, amplitude) {
+    const c = contexte();
+    const amp = amplitude == null ? 0.32 : amplitude;
+    const osc1 = c.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, quand);
+    const osc2 = c.createOscillator();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 1.003, quand);
+    const filtre = c.createBiquadFilter();
+    filtre.type = 'lowpass';
+    filtre.frequency.setValueAtTime(820, quand);
+    filtre.Q.value = 0.5;
+    const gain = c.createGain();
+    const attaque = Math.min(0.12, Math.max(0.05, duree * 0.12));
+    const relache = Math.min(0.3, duree * 0.22);
+    const pic = 0.38 * amp;
+    gain.gain.setValueAtTime(0.0001, quand);
+    gain.gain.exponentialRampToValueAtTime(pic, quand + attaque);
+    gain.gain.setValueAtTime(pic * 0.82, Math.max(quand + attaque, quand + duree - relache));
+    gain.gain.exponentialRampToValueAtTime(0.0001, quand + duree);
+    osc1.connect(filtre);
+    osc2.connect(filtre);
+    filtre.connect(gain);
+    gain.connect(volumeMaitre);
+    journal.push({
+      freq: freq, quand: quand, duree: duree, amplitude: amp, type: 'pad',
+      tContexte: c.currentTime,
+      graphe: {
+        oscVersFiltre: true, filtreVersGain: true, gainVersMaitre: true,
+        maitreVersDestination: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : 0,
+        etat: c.state
+      }
+    });
+    osc1.start(quand);
+    osc2.start(quand);
+    osc1.stop(quand + duree + 0.02);
+    osc2.stop(quand + duree + 0.02);
+    sourcesActives.push(osc1, osc2);
+    osc1.onended = function () {
+      const i = sourcesActives.indexOf(osc1);
+      if (i >= 0) sourcesActives.splice(i, 1);
+    };
+    osc2.onended = function () {
+      const i = sourcesActives.indexOf(osc2);
+      if (i >= 0) sourcesActives.splice(i, 1);
+    };
+  }
+
+  function programmerBasse(freq, quand, duree, amplitude) {
+    const c = contexte();
+    const amp = amplitude == null ? 0.4 : amplitude;
+    const osc = c.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, quand);
+    const filtre = c.createBiquadFilter();
+    filtre.type = 'lowpass';
+    filtre.frequency.setValueAtTime(280, quand);
+    const gain = c.createGain();
+    const attaque = 0.06;
+    const relache = Math.min(0.25, duree * 0.2);
+    const pic = 0.5 * amp;
+    gain.gain.setValueAtTime(0.0001, quand);
+    gain.gain.exponentialRampToValueAtTime(pic, quand + attaque);
+    gain.gain.setValueAtTime(pic * 0.85, Math.max(quand + attaque, quand + duree - relache));
+    gain.gain.exponentialRampToValueAtTime(0.0001, quand + duree);
+    osc.connect(filtre);
+    filtre.connect(gain);
+    gain.connect(volumeMaitre);
+    journal.push({
+      freq: freq, quand: quand, duree: duree, amplitude: amp, type: 'basse',
+      tContexte: c.currentTime,
+      graphe: {
+        oscVersFiltre: true, filtreVersGain: true, gainVersMaitre: true,
+        maitreVersDestination: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : 0,
+        etat: c.state
+      }
+    });
+    osc.start(quand);
+    osc.stop(quand + duree + 0.02);
+    sourcesActives.push(osc);
+    osc.onended = function () {
+      const i = sourcesActives.indexOf(osc);
+      if (i >= 0) sourcesActives.splice(i, 1);
+    };
+  }
+
+  /** Clic de métronome discret (attaques courtes). */
+  function programmerClic(quand, accent) {
+    const c = contexte();
+    const osc = c.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(accent ? 1320 : 980, quand);
+    const gain = c.createGain();
+    const pic = accent ? 0.055 : 0.028;
+    gain.gain.setValueAtTime(pic, quand);
+    gain.gain.exponentialRampToValueAtTime(0.0001, quand + 0.03);
+    osc.connect(gain);
+    gain.connect(volumeMaitre);
+    journal.push({
+      freq: accent ? 1320 : 980, quand: quand, duree: 0.03, amplitude: pic, type: 'clic',
+      tContexte: c.currentTime,
+      graphe: {
+        oscVersFiltre: false, filtreVersGain: false, gainVersMaitre: true,
+        maitreVersDestination: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : 0,
+        etat: c.state
+      }
+    });
+    osc.start(quand);
+    osc.stop(quand + 0.04);
+    sourcesActives.push(osc);
+    osc.onended = function () {
+      const i = sourcesActives.indexOf(osc);
+      if (i >= 0) sourcesActives.splice(i, 1);
+    };
+  }
+
   /**
    * Joue une mélodie (et éventuellement des accords d'accompagnement).
    * @param {{freq:number, duree:number, t:number, mesure?:number}[]} notes
@@ -254,9 +378,19 @@
       (opts.pads || []).forEach(function (pad) {
         const freqs = pad.freqs || [];
         const amp = ampPad / Math.sqrt(Math.max(freqs.length, 1));
+        const typ = pad.type || 'pad';
         freqs.forEach(function (f) {
-          programmerNote(f, t0 + pad.t, pad.duree, amp);
+          if (typ === 'note') programmerNote(f, t0 + pad.t, pad.duree, amp);
+          else programmerPad(f, t0 + pad.t, pad.duree, amp);
         });
+      });
+      (opts.basses || []).forEach(function (b) {
+        if (!b || !b.freq || b.duree <= 0) return;
+        programmerBasse(b.freq, t0 + b.t, b.duree, opts.ampBasse == null ? 0.55 : opts.ampBasse);
+      });
+      (opts.clics || []).forEach(function (cl) {
+        if (!cl) return;
+        programmerClic(t0 + cl.t, !!cl.accent);
       });
       const evenementsMesure = (opts.marquesMesure && opts.marquesMesure.length)
         ? opts.marquesMesure.slice()
@@ -285,6 +419,12 @@
       });
       (opts.pads || []).forEach(function (n) {
         if (n) fin = Math.max(fin, 0.05 + n.t + (n.duree || 0));
+      });
+      (opts.basses || []).forEach(function (n) {
+        if (n) fin = Math.max(fin, 0.05 + n.t + (n.duree || 0));
+      });
+      (opts.clics || []).forEach(function (n) {
+        if (n) fin = Math.max(fin, 0.05 + n.t);
       });
       rappelFin = opts.onFin || null;
       window.setTimeout(function () {
