@@ -8,8 +8,11 @@
   'use strict';
 
   const STOCK_OPTS = 'tec-lecture-opts';
+  const TEMPO_MIN = 50;
+  const TEMPO_MAX = 140;
   let catalogue = [];
   let morceau = null;
+  let tempoChoisi = null;
   let page = 'sommaire'; /* sommaire | live | plus */
   let lignes = [];
   let ligneCourante = null;
@@ -55,6 +58,29 @@
     return 'tec-repertoire-' + ((morceau && morceau.id) || 'sans-id');
   }
 
+  function bornesTempo(v) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    if (!isFinite(n)) return null;
+    return Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, Math.round(n)));
+  }
+
+  function tempoDefaut() {
+    const p = partition();
+    if (p && p.tempo && p.tempo.noire) return p.tempo.noire;
+    if (morceau && morceau.tempo) return morceau.tempo;
+    return 120;
+  }
+
+  function tempoEffectif() {
+    const borne = bornesTempo(tempoChoisi);
+    return borne != null ? borne : tempoDefaut();
+  }
+
+  function appliquerTempoLecture() {
+    const L = global.TEC.LectureMorceau;
+    if (L && L.setTempo) L.setTempo(tempoEffectif());
+  }
+
   function harmo() {
     const p = partition();
     return (p && p.harmonisation) || {};
@@ -73,7 +99,7 @@
   function dureeEntree(entree) {
     if (!entree) return 0;
     const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS[entree.id];
-    const bpm = (p && p.tempo && p.tempo.noire) || entree.tempo || 80;
+    const bpm = (p && p.tempo && p.tempo.noire) || entree.tempo || 120;
     const beats = (p && p.metrique && p.metrique.n) || 4;
     const mes = p ? (p.nbMesures || (p.mesures && p.mesures.length) || 0) : 0;
     const tours = (p && p.harmonisation && p.harmonisation.parolesSync && p.harmonisation.parolesSync.nbTours) || 1;
@@ -87,7 +113,7 @@
   function dureeScore() {
     const p = partition();
     if (!p) return 36;
-    const bpm = (p.tempo && p.tempo.noire) || 80;
+    const bpm = tempoEffectif();
     const beats = (p.metrique && p.metrique.n) || 4;
     return p.nbMesures * beats * 60 / bpm;
   }
@@ -103,7 +129,8 @@
     if (!morceau) return;
     try {
       localStorage.setItem(stockageCle(), JSON.stringify({
-        paroles: morceau.paroles
+        paroles: morceau.paroles,
+        tempo: tempoEffectif()
       }));
     } catch (e) { /* quota / mode privé */ }
   }
@@ -361,7 +388,7 @@
   }
 
   function tempsLocal(p, mesure, tick) {
-    const bpm = (p.tempo && p.tempo.noire) || 80;
+    const bpm = tempoEffectif();
     const div = p.division || 480;
     const spt = (60 / bpm) / div;
     let ticks = 0;
@@ -375,8 +402,9 @@
   function dureeLecture(depuis) {
     const L = global.TEC.LectureMorceau;
     const tours = nbTours();
+    appliquerTempoLecture();
     if (L && L.construire) {
-      const prep = L.construire(depuis || 1, { nbTours: tours });
+      const prep = L.construire(depuis || 1, { nbTours: tours, tempo: tempoEffectif() });
       if (prep && prep.duree) return prep.duree;
     }
     return dureeScore() * tours;
@@ -385,9 +413,11 @@
   function marquesParolesDepuis(debut) {
     const p = partition();
     if (!p) return [];
+    appliquerTempoLecture();
     const L = global.TEC.LectureMorceau;
-    const dureeTour = (L && L.dureeEcriture) ? L.dureeEcriture(1) : dureeScore();
-    const dureeT1 = (L && L.dureeEcriture) ? L.dureeEcriture(debut) : (dureeTour - tempsLocal(p, debut, 0));
+    const optsT = { tempo: tempoEffectif() };
+    const dureeTour = (L && L.dureeEcriture) ? L.dureeEcriture(1, null, optsT) : dureeScore();
+    const dureeT1 = (L && L.dureeEcriture) ? L.dureeEcriture(debut, null, optsT) : (dureeTour - tempsLocal(p, debut, 0));
     const t0abs = tempsLocal(p, debut, 0);
     const out = [];
     parolesSync().forEach(function (e) {
@@ -467,7 +497,8 @@
     const badge = $('#live-badge');
     const instr = Th.INSTRUMENTS[instrumentId()];
     const tonId = (h.tonalite && h.tonalite.id) || (morceau && morceau.tonalite) || 'C';
-    const tempo = (p && p.tempo && p.tempo.noire) || (morceau && morceau.tempo) || 80;
+    const tempo = tempoEffectif();
+    const tempoOrigine = tempoDefaut();
     let nomTon = (h.tonalite && h.tonalite.nom) || tonId;
     let hint = 'son réel';
     if (instr && !instr.sonReel) {
@@ -481,7 +512,9 @@
       const nMes = p && (p.nbMesures || (p.mesures && p.mesures.length));
       const tours = nbTours();
       const dur = dureeLecture(1);
-      let morceauMeta = nomTon + ' · noire = ' + tempo + ' · ' + hint;
+      let morceauMeta = nomTon + ' · noire = ' + tempo;
+      if (tempo !== tempoOrigine) morceauMeta += ' (défaut ' + tempoOrigine + ')';
+      morceauMeta += ' · ' + hint;
       if (nMes) morceauMeta += ' · ' + nMes + ' mesures';
       if (tours > 1) morceauMeta += ' · ' + tours + ' tours';
       if (dur) morceauMeta += ' · ' + formaterTemps(dur);
@@ -547,20 +580,30 @@
     });
   }
 
+  function facteurTempo() {
+    const orig = tempoDefaut();
+    return orig ? (orig / tempoEffectif()) : 1;
+  }
+
+  function tempsPoint(p) {
+    return (p && p.temps ? p.temps : 0) * facteurTempo();
+  }
+
   function rendreTimeline() {
     const piste = $('#rep-piste');
     const liste = $('#rep-points');
     if (!piste || !liste || !morceau) return;
     const durStruct = dureeTotale(morceau.points, lignes.length);
     const jalons = morceau.points.map(function (p) {
-      const pct = (p.temps / durStruct) * 100;
-      return '<button type="button" class="rep-jalon" data-id="' + echapper(p.id) + '" data-temps="' + p.temps + '" style="left:' + pct + '%" title="' + echapper(p.nom) + ' — ' + formaterTemps(p.temps) + '"><span>' + echapper(p.nom) + '</span></button>';
+      const tEff = tempsPoint(p);
+      const pct = durStruct ? (tEff / durStruct) * 100 : 0;
+      return '<button type="button" class="rep-jalon" data-id="' + echapper(p.id) + '" data-temps="' + tEff + '" style="left:' + pct + '%" title="' + echapper(p.nom) + ' — ' + formaterTemps(tEff) + '"><span>' + echapper(p.nom) + '</span></button>';
     }).join('');
     piste.innerHTML = '<div id="rep-curseur" class="rep-curseur"></div>' + jalons;
     liste.innerHTML = morceau.points.map(function (p, i) {
       return '<label class="rep-point-edit">' +
         '<input type="text" data-pt-nom="' + i + '" value="' + echapper(p.nom) + '">' +
-        '<input type="number" data-pt-temps="' + i + '" min="0" step="1" value="' + p.temps + '"> s' +
+        '<input type="number" data-pt-temps="' + i + '" min="0" step="1" value="' + Math.round(tempsPoint(p)) + '"> s' +
         '</label>';
     }).join('');
     majCurseur();
@@ -640,7 +683,7 @@
       mesure: mesureEnCours,
       tour: tourCourant,
       ligne: ligneCourante,
-      tempo: (partition() && partition().tempo && partition().tempo.noire) || 80,
+      tempo: tempoEffectif(),
       accord: accordProjection(),
       paroleCourante: paroles.paroleCourante,
       paroleCouranteSuite: paroles.paroleCouranteSuite,
@@ -721,6 +764,7 @@
           ligneCourante = entreeCourante ? entreeCourante.ligne : null;
           rendreParoleCourante();
         } catch (err) { console.error(err); }
+        appliquerTempoLecture();
         return Lecture.jouer({
           id: morceau && morceau.id,
           mode: modeLecture,
@@ -728,6 +772,7 @@
           clic: avecClic,
           depuisMesure: debut,
           nbTours: nbTours(),
+          tempo: tempoEffectif(),
           marquesParoles: marquesParolesDepuis(debut),
           onTour: function (t, n) {
             try { tourCourant = t; majTour(); } catch (err) { console.error(err); }
@@ -759,7 +804,7 @@
     try {
       tourCourant = 1;
       duree = dureeLecture(1);
-      const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure() : 3;
+      const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure(null, { tempo: tempoEffectif() }) : 3;
       temps = (Math.max(1, debut) - 1) * durMes;
       enCours = true;
       dernierHorloge = performance.now();
@@ -986,9 +1031,14 @@
     }
     morceau = JSON.parse(JSON.stringify(brut));
     const sauve = chargerStockage();
+    tempoChoisi = null;
     if (sauve && typeof sauve.paroles === 'string' && sauve.paroles.trim()) {
       morceau.paroles = sauve.paroles;
     }
+    if (sauve && bornesTempo(sauve.tempo) != null) {
+      tempoChoisi = bornesTempo(sauve.tempo);
+    }
+    appliquerTempoLecture();
     lignes = lignesDe(morceau.paroles || '');
     duree = dureeLecture(1);
     tourCourant = 1;
@@ -1034,6 +1084,10 @@
     page = nouvelle;
     if (page === 'sommaire') {
       morceau = null;
+      tempoChoisi = null;
+      if (global.TEC.LectureMorceau && global.TEC.LectureMorceau.setTempo) {
+        global.TEC.LectureMorceau.setTempo(null);
+      }
     } else if (id && (!morceau || morceau.id !== id)) {
       if (!chargerMorceau(id)) {
         page = 'sommaire';
@@ -1059,6 +1113,7 @@
     if (page === 'sommaire') return;
     if (!morceau) return;
     rendreEntete();
+    majTempoUI();
     rendreParoleCourante();
     majTour();
     if (page === 'live') dessinerPorteeLive();
@@ -1068,6 +1123,40 @@
       rendreTimeline();
     }
     majChrono();
+  }
+
+  function majTempoUI() {
+    const val = tempoEffectif();
+    const range = $('#rep-tempo');
+    const champ = $('#rep-tempo-champ');
+    if (range && String(range.value) !== String(val)) range.value = String(val);
+    if (champ && String(champ.value) !== String(val)) champ.value = String(val);
+  }
+
+  function onTempoChange(valeur) {
+    const borne = bornesTempo(valeur);
+    if (borne == null) {
+      majTempoUI();
+      return;
+    }
+    const precedent = tempoEffectif();
+    tempoChoisi = borne;
+    if (borne === precedent) {
+      majTempoUI();
+      return;
+    }
+    sauver();
+    appliquerTempoLecture();
+    majTempoUI();
+    rendreEntete();
+    duree = dureeLecture(1);
+    if (temps > duree) temps = duree;
+    majChrono();
+    if (page === 'plus') rendreTimeline();
+    if (enCours) {
+      const reprise = mesureEnCours || 1;
+      lancer(reprise);
+    }
   }
 
   function init(opts) {
@@ -1151,6 +1240,15 @@
     const c = $('#rep-opt-clic');
     if (b) b.addEventListener('change', function () { avecBasse = !!b.checked; sauverOpts(); });
     if (c) c.addEventListener('change', function () { avecClic = !!c.checked; sauverOpts(); });
+    const tempoRange = $('#rep-tempo');
+    const tempoChamp = $('#rep-tempo-champ');
+    if (tempoRange) {
+      tempoRange.addEventListener('input', function () { onTempoChange(tempoRange.value); });
+    }
+    if (tempoChamp) {
+      tempoChamp.addEventListener('input', function () { onTempoChange(tempoChamp.value); });
+      tempoChamp.addEventListener('change', function () { onTempoChange(tempoChamp.value); });
+    }
     if (ta) {
       ta.addEventListener('input', function () {
         appliquerTexte(ta.value, false);
@@ -1185,7 +1283,11 @@
         const nom = ev.target.getAttribute('data-pt-nom');
         const tmp = ev.target.getAttribute('data-pt-temps');
         if (nom != null) morceau.points[parseInt(nom, 10)].nom = ev.target.value;
-        if (tmp != null) morceau.points[parseInt(tmp, 10)].temps = Math.max(0, parseFloat(ev.target.value) || 0);
+        if (tmp != null) {
+          const brut = Math.max(0, parseFloat(ev.target.value) || 0);
+          const fac = facteurTempo() || 1;
+          morceau.points[parseInt(tmp, 10)].temps = brut / fac;
+        }
         sauver();
         rendreTimeline();
       });
@@ -1224,6 +1326,8 @@
     lancer: function (n) { lancer(n); },
     mode: function () { return modeLecture; },
     morceauId: function () { return morceau && morceau.id; },
-    page: function () { return page; }
+    page: function () { return page; },
+    tempo: function () { return tempoEffectif(); },
+    setTempo: onTempoChange
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -9,14 +9,25 @@
   let idCourant = 'la-the-nana';
   let enCours = false;
   let monAppel = 0;
+  let tempoOverride = null;
+
+  function tempoDe(p, opts) {
+    if (opts && typeof opts.tempo === 'number' && isFinite(opts.tempo) && opts.tempo > 0) {
+      return opts.tempo;
+    }
+    if (typeof tempoOverride === 'number' && isFinite(tempoOverride) && tempoOverride > 0) {
+      return tempoOverride;
+    }
+    return (p && p.tempo && p.tempo.noire) || 80;
+  }
 
   function partition(id) {
     const cle = id || idCourant;
     return global.TEC.PARTITIONS && global.TEC.PARTITIONS[cle];
   }
 
-  function secParTick(p) {
-    const bpm = (p.tempo && p.tempo.noire) || 80;
+  function secParTick(p, opts) {
+    const bpm = tempoDe(p, opts);
     const div = p.division || 480;
     return (60 / bpm) / div;
   }
@@ -29,10 +40,10 @@
     return acc;
   }
 
-  function dureeEcriture(p, depuis) {
+  function dureeEcriture(p, depuis, opts) {
     depuis = depuis || 1;
     const fin = (p.nbMesures || (p.mesures && p.mesures.length) || 0) + 1;
-    return ticksEntre(p, depuis, fin) * secParTick(p);
+    return ticksEntre(p, depuis, fin) * secParTick(p, opts);
   }
 
   function nbToursDefaut(p) {
@@ -51,9 +62,9 @@
   /**
    * Construit un fragment (t relatif à 0) à partir d’une mesure de départ (1-based).
    */
-  function construireFragment(p, depuis) {
+  function construireFragment(p, depuis, opts) {
     const debut = Math.max(1, depuis || 1);
-    const spt = secParTick(p);
+    const spt = secParTick(p, opts);
     const notes = [];
     const pads = [];
     const basses = [];
@@ -156,7 +167,7 @@
       basses: basses,
       clics: clics,
       marquesMesure: marquesMesure,
-      duree: dureeEcriture(p, debut)
+      duree: dureeEcriture(p, debut, opts)
     };
   }
 
@@ -179,7 +190,7 @@
     let tOff = 0;
     for (let tour = 1; tour <= tours; tour++) {
       const d = (tour === 1) ? debut : 1;
-      const frag = construireFragment(p, d);
+      const frag = construireFragment(p, d, opts);
       function decaler(src, dest) {
         src.forEach(function (n) {
           const c = {};
@@ -293,21 +304,28 @@
   const LectureMorceau = {
     get id() { return idCourant; },
     setId: function (id) { if (id) idCourant = id; },
+    setTempo: function (bpm) {
+      if (typeof bpm === 'number' && isFinite(bpm) && bpm > 0) tempoOverride = bpm;
+      else tempoOverride = null;
+    },
+    getTempo: function (id) {
+      return tempoDe(partition(id), null);
+    },
     construire: construire,
     jouer: jouer,
     arreter: arreter,
     enCours: function () { return enCours; },
-    dureeMesure: function (id) {
+    dureeMesure: function (id, opts) {
       const p = partition(id);
       if (!p) return 3;
-      const bpm = (p.tempo && p.tempo.noire) || 80;
+      const bpm = tempoDe(p, opts);
       const beats = (p.metrique && p.metrique.n) || 4;
       return (beats * 60) / bpm;
     },
-    dureeEcriture: function (depuis, id) {
+    dureeEcriture: function (depuis, id, opts) {
       const p = partition(id);
       if (!p) return 0;
-      return dureeEcriture(p, depuis || 1);
+      return dureeEcriture(p, depuis || 1, opts);
     },
     nbTours: function (id) {
       return nbToursDefaut(partition(id));

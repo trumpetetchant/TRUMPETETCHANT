@@ -802,6 +802,8 @@ body {
   margin-top: 0.35rem;
 }
 
+#rep-opts-backtrack[hidden] { display: none !important; }
+
 .bandeau-portee {
   margin: 0 var(--gutter) 1.5rem;
   padding: 1rem 1.1rem 1.15rem;
