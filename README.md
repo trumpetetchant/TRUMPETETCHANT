@@ -32,7 +32,7 @@ Table des matières : [etape2/#repertoire](https://trumpetetchant.github.io/TRUM
 
 ## Page de projection
 
-[projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Dans l’onglet HeavyM, cliquer **Ouvrir la page de projection**. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
+[projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Le bouton **Ouvrir la projection**, dans l’en-tête (et le lien de l’onglet HeavyM), ouvre cette page dans une nouvelle fenêtre 1920 × 1080, à glisser sur le projecteur (F11 pour le plein écran). La projection suit Parcours et Répertoire. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
 
 Fond de la projection (noir, transparent, ou vert chroma `#00FF00` pour l’incrustation) : sélecteur dans l’onglet HeavyM, touche **B** sur la page de projection, ou `?fond=noir|transparent|vert`. Un bouton minuscule n’apparaît que lorsque la souris survole la page. Le choix est mémorisé. En transparent, la portée reste sur une carte claire.
 

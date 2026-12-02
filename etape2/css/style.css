@@ -99,6 +99,22 @@ body {
   letter-spacing: 0.04em;
 }
 
+.en-tete-droite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+}
+
+.btn-projection {
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
 .instruments {
   display: flex;
   flex-wrap: wrap;

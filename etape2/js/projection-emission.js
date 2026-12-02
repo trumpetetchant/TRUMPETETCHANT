@@ -26,12 +26,57 @@
     try { localStorage.setItem(STOCK_FOND, v); } catch (e) { /* privé / quota */ }
   }
 
+  function urlProjection() {
+    const v = fondValide(fond) || lireStockFond() || 'noir';
+    return 'projection.html?fond=' + encodeURIComponent(v);
+  }
+
+  function majLiensProjection() {
+    if (typeof document === 'undefined') return;
+    const url = urlProjection();
+    document.querySelectorAll('[data-ouvrir-projection]').forEach(function (el) {
+      if (el.tagName === 'A') el.setAttribute('href', url);
+    });
+  }
+
+  function ouvrirProjection(ev) {
+    const url = urlProjection();
+    majLiensProjection();
+    let fenetre = null;
+    try {
+      if (typeof window !== 'undefined' && typeof window.open === 'function') {
+        fenetre = window.open(url, NOM, 'popup,width=1920,height=1080');
+      }
+    } catch (e) {
+      fenetre = null;
+    }
+    if (fenetre && !fenetre.closed) {
+      if (ev) ev.preventDefault();
+      try { fenetre.focus(); } catch (e) { /* ignore */ }
+      return fenetre;
+    }
+    // Popup bloquée : laisser le lien <a target="tec-projection"> faire son travail.
+    if (ev && ev.currentTarget && ev.currentTarget.tagName === 'A') return null;
+    if (ev) ev.preventDefault();
+    if (typeof document === 'undefined') return null;
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = NOM;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return null;
+  }
+
   function majBoutonsFond() {
+    if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-proj-fond]').forEach(function (btn) {
       const actif = btn.getAttribute('data-proj-fond') === fond;
       btn.classList.toggle('actif', actif);
       btn.setAttribute('aria-pressed', actif ? 'true' : 'false');
     });
+    majLiensProjection();
   }
 
   function posterFond() {
@@ -122,6 +167,9 @@
           setFond(btn.getAttribute('data-proj-fond'));
         });
       });
+      document.querySelectorAll('[data-ouvrir-projection]').forEach(function (el) {
+        el.addEventListener('click', ouvrirProjection);
+      });
       majBoutonsFond();
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
@@ -138,6 +186,8 @@
     attente: attente,
     nouveauDepart: nouveauDepart,
     setFond: setFond,
-    fond: function () { return fond; }
+    fond: function () { return fond; },
+    urlProjection: urlProjection,
+    ouvrirProjection: ouvrirProjection
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

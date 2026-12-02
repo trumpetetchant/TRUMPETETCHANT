@@ -19,7 +19,9 @@
       <p class="marque-sous">Roue des quintes · Parcours d’accords · Mathieu LARUE</p>
     </div>
 
-    <div class="instruments" role="radiogroup" aria-label="Instrument">
+    <div class="en-tete-droite">
+      <a class="btn-principal btn-projection" id="btn-ouvrir-projection" data-ouvrir-projection href="projection.html" target="tec-projection" title="Glisser la fenêtre sur le projecteur, F11 pour le plein écran. La projection suit Parcours et Répertoire de cette page.">Ouvrir la projection</a>
+      <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
         <span class="instrument-hint">son réel</span>
@@ -32,6 +34,7 @@
         Voix
         <span class="instrument-hint">son réel</span>
       </button>
+      </div>
     </div>
   </header>
 
@@ -194,7 +197,7 @@
     <section class="panneau panneau-heavym" data-panneau="heavym" hidden>
       <h2>HeavyM</h2>
       <p class="fiche-aide">Envoi MIDI vers un port virtuel (loopMIDI, par exemple « WebHeavyM ») pour piloter HeavyM depuis cette page.</p>
-      <p class="fiche-aide"><a href="projection.html" target="_blank" rel="noopener">Ouvrir la page de projection</a></p>
+      <p class="fiche-aide"><a href="projection.html" target="tec-projection" data-ouvrir-projection title="Glisser la fenêtre sur le projecteur, F11 pour le plein écran. La projection suit Parcours et Répertoire de cette page.">Ouvrir la page de projection</a></p>
       <div class="hm-fond" role="group" aria-label="Fond de la projection">
         <span class="hm-fond-libelle">Fond de la projection</span>
         <button type="button" class="btn-principal btn-secondaire" data-proj-fond="noir" aria-pressed="true">Noir</button>
