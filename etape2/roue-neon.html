@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="TRUMPET&amp;CHANT — Roue néon : la roue des quintes s’allume avec l’accord joué, des traits lumineux dessinent le chemin parcouru et réagissent au son de la trompette.">
+  <title>TRUMPET&amp;CHANT — Roue néon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23000000' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/ambiance.css">
+  <link rel="stylesheet" href="css/roue-neon.css">
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      if (p.get('embed') === '1') document.documentElement.classList.add('amb-embed');
+    })();
+  </script>
+</head>
+<body class="rn-page">
+  <div class="amb-scene rn-scene" id="rn-scene">
+    <canvas class="rn-canvas" id="rn-canvas" aria-label="Roue des quintes en néon"></canvas>
+    <p class="amb-attente" id="rn-attente">Lance un parcours ou un morceau, ou choisis une tonalité : la roue s’allume.</p>
+  </div>
+
+  <form class="amb-ui" id="amb-ui" onsubmit="return false" aria-label="Commandes de la roue néon">
+    <div class="amb-ligne">
+      <button type="button" class="amb-btn amb-btn-principal" id="rn-micro" aria-pressed="false">Démarrer le micro</button>
+      <label class="amb-champ">Entrée
+        <select id="rn-entree"><option value="">Entrée par défaut</option></select>
+      </label>
+      <label class="amb-champ">Sensibilité
+        <input type="range" id="rn-sens" min="0" max="100" value="50" step="1">
+      </label>
+      <button type="button" class="amb-btn" id="rn-plein" title="Plein écran (touche F)">Plein écran</button>
+    </div>
+    <div class="amb-ligne">
+      <label class="amb-champ">Tonalité
+        <select id="rn-source">
+          <option value="suivre">Suivre la lecture (Parcours / Répertoire)</option>
+        </select>
+      </label>
+      <label class="amb-champ">Couleur
+        <select id="rn-suit" title="En mode accord, le pétale allumé change à chaque mesure (parcours) ou à chaque accord (répertoire).">
+          <option value="accord">de l’accord</option>
+          <option value="tonalite">de la tonalité</option>
+        </select>
+      </label>
+      <label class="amb-champ">Persistance
+        <input type="range" id="rn-persist" min="1" max="30" value="8" step="1">
+        <output id="rn-persist-val" for="rn-persist">8 s</output>
+      </label>
+      <label class="amb-case"><input type="checkbox" id="rn-gresil" checked> Grésillement néon</label>
+      <span class="amb-etat" id="rn-etat" role="status" aria-live="polite"></span>
+    </div>
+    <p class="amb-alerte" id="rn-alerte" hidden></p>
+    <p class="amb-aide">Touches : F plein écran · C masquer/afficher les commandes · M micro · X effacer les traits. En tonalité manuelle, cliquer un pétale l’allume. Le son reste dans le navigateur, rien n’est envoyé.</p>
+  </form>
+
+  <script src="js/couleurs.js"></script>
+  <script src="js/theorie.js"></script>
+  <script src="js/justesse.js"></script>
+  <script src="js/ambiance.js"></script>
+  <script src="js/micro-analyse.js"></script>
+  <script src="js/roue-neon.js"></script>
+</body>
+</html>

@@ -30,6 +30,7 @@
       <a class="btn-principal btn-projection" id="btn-ouvrir-projection" data-ouvrir-projection href="projection.html" target="tec-projection" title="Glisser la fenêtre sur le projecteur, F11 pour le plein écran. La projection suit Parcours et Répertoire de cette page.">Ouvrir la projection</a>
       <a class="btn-principal btn-secondaire btn-justesse" id="btn-ouvrir-justesse" data-ouvrir-justesse href="index.html?vue=justesse#justesse" target="tec-justesse" title="Ouvre la justesse dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la justesse</a>
       <a class="btn-principal btn-secondaire btn-ambiance" id="btn-ouvrir-ambiance" data-ouvrir-ambiance href="ambiance.html" target="tec-ambiance" title="Ouvre l’ambiance (halo et vidéo) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir l’ambiance</a>
+      <a class="btn-principal btn-secondaire btn-roue-neon" id="btn-ouvrir-roue-neon" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon" title="Ouvre la roue néon dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Allumer la roue</a>
       <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
@@ -51,6 +52,7 @@
     <button type="button" class="vue-btn actif" role="tab" data-vue="parcours">Parcours</button>
     <button type="button" class="vue-btn" role="tab" data-vue="justesse">Justesse &amp; Son</button>
     <button type="button" class="vue-btn" role="tab" data-vue="ambiance">Ambiance</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="roue-neon">Roue néon</button>
     <button type="button" class="vue-btn" role="tab" data-vue="heavym">HeavyM</button>
     <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
   </nav>
@@ -131,6 +133,13 @@
       <p class="rep-meta">Un halo qui réagit à la trompette (volume, hauteur, justesse) sur une vidéo de fond liée à la tonalité ou à l’accord en cours. Le micro exige https (ou http://localhost). Changer d’onglet ne coupe ni la lecture ni la projection ; seul le micro de cet onglet est mis en pause quand on le quitte.</p>
       <p class="rep-meta"><a class="btn-principal btn-secondaire" data-ouvrir-ambiance href="ambiance.html" target="tec-ambiance">Ouvrir l’ambiance dans une fenêtre séparée</a> pour la projeter (glisser la fenêtre sur le projecteur, F11 ou bouton Plein écran).</p>
       <div class="amb-hote-cadre" id="amb-hote-cadre"></div>
+    </section>
+
+    <section class="panneau panneau-roue-neon" data-panneau="roue-neon" hidden>
+      <h2>Roue néon</h2>
+      <p class="rep-meta">La roue des quintes en néon : la case de l’accord joué s’allume, et des traits lumineux relient les accords successifs dans la couleur de la tonalité. Ils suivent le son de la trompette (volume, justesse, attaques) et s’effacent lentement. Le micro exige https (ou http://localhost). Changer d’onglet ne coupe ni la lecture ni la projection ; seul le micro de cet onglet est mis en pause quand on le quitte.</p>
+      <p class="rep-meta"><a class="btn-principal btn-secondaire" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon">Allumer la roue dans une fenêtre séparée</a> pour la projeter (glisser la fenêtre sur le projecteur, F11 ou bouton Plein écran).</p>
+      <div class="amb-hote-cadre" id="rn-hote-cadre"></div>
     </section>
 
     <section class="panneau panneau-justesse" data-panneau="justesse" hidden>
@@ -385,6 +394,7 @@
   <script src="js/projection-emission.js"></script>
   <script src="js/justesse.js"></script>
   <script src="js/ambiance-onglet.js"></script>
+  <script src="js/roue-neon-onglet.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
