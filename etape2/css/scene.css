@@ -47,3 +47,10 @@ body.sc-repos, body.sc-repos * { cursor: none; }
 @media (max-width: 700px) {
   .sc-grille { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
 }
+
+.sc-toast {
+  position: fixed; left: 50%; bottom: 3.2rem; transform: translateX(-50%);
+  z-index: 40; margin: 0; padding: .45rem .8rem; border-radius: 6px;
+  background: rgba(80, 24, 16, .92); color: #ffd0c0; font-size: .85rem;
+  border: 1px solid rgba(201,163,106,.45); max-width: 90%;
+}

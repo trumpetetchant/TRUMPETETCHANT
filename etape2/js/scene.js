@@ -2,15 +2,16 @@
  * scene.js — Page « Scène » : mosaïque 2×2 de vues synchronisées
  * ------------------------------------------------------------
  * - 4 cellules, chacune avec un menu discret (visible au survol) :
- *   Roue néon, Ambiance, Paroles, Portée, ou vide. Composition mémorisée (localStorage « tec-scene »).
- * - Chaque cellule est un cadre (iframe) vers une page existante : roue-neon.html, ambiance.html
- *   ou scene-vue.html (paroles / portée). Elles reçoivent toutes l’état de la lecture par le
- *   BroadcastChannel « tec-projection » (cette page n’émet rien : elle ne joue ni MIDI ni son).
- * - Cellule plein écran : bouton ⤢ ou double-clic sur sa barre ; Échap ou même geste pour revenir.
- *   Pendant ce temps, les vues lourdes des autres cellules (roue, ambiance) sont mises en pause.
- * - Touches : F plein écran de la page · 1-4 agrandit la cellule · Échap revient à la mosaïque.
- * - Micro : chaque vue gère son propre getUserMedia ; le bouton « Micro » l’active dans les deux
- *   vues qui l’utilisent (roue néon, ambiance).
+ *   Roue néon, Ambiance, Paroles, Portée, Analyse du son, ou vide.
+ *   Composition mémorisée (localStorage « tec-scene »).
+ * - Chaque cellule est un cadre (iframe) vers une page existante. Elles reçoivent l’état de la
+ *   lecture par le BroadcastChannel « tec-projection » (cette page n’émet rien).
+ * - Détacher : bouton ⧉, double-clic sur la barre, ou touches 1 à 4 ouvre une fenêtre autonome
+ *   (window.open, nom unique par type de vue pour la réutiliser). La petite case continue à défiler.
+ *   Maj+clic ou Maj+double-clic agrandit encore la case dans la mosaïque (optionnel).
+ * - Touche F : plein écran de la page Scène.
+ * - Micro : chaque vue ouvre son propre getUserMedia (Chrome l’autorise en parallèle) ;
+ *   le bouton « Micro » l’active dans la roue, l’ambiance et l’analyse du son.
  */
 (function () {
   'use strict';
@@ -18,11 +19,12 @@
   const CLE = 'tec-scene';
   const DEFAUT = ['roue', 'ambiance', 'paroles', 'portee'];
   const TYPES = {
-    roue:     { nom: 'Roue néon', url: 'roue-neon.html?cellule=1', msg: 'roue-neon' },
-    ambiance: { nom: 'Ambiance',  url: 'ambiance.html?cellule=1',  msg: 'ambiance' },
-    paroles:  { nom: 'Paroles',   url: 'scene-vue.html?vue=paroles' },
-    portee:   { nom: 'Portée',    url: 'scene-vue.html?vue=portee' },
-    vide:     { nom: 'Vide',      url: null }
+    roue:     { nom: 'Roue néon',      url: 'roue-neon.html?cellule=1',        libre: 'roue-neon.html',              fenetre: 'tec-scene-roue',     msg: 'roue-neon' },
+    ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1',         libre: 'ambiance.html',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
+    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles',      libre: 'scene-vue.html?vue=paroles',  fenetre: 'tec-scene-paroles' },
+    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee',       libre: 'scene-vue.html?vue=portee',   fenetre: 'tec-scene-portee' },
+    analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
+    vide:     { nom: 'Vide',           url: null }
   };
 
   const grille = document.getElementById('sc-grille');
@@ -89,8 +91,33 @@
 
   function agrandir(i) {
     zoom = (zoom === i) ? null : i;
-    cellules.forEach(function (c, k) { c.el.classList.toggle('sc-zoom', zoom === k); c.plein.textContent = (zoom === k) ? '⤡' : '⤢'; });
+    cellules.forEach(function (c, k) { c.el.classList.toggle('sc-zoom', zoom === k); });
     appliquerPauses();
+  }
+
+  function toast(msg) {
+    let el = document.getElementById('sc-toast');
+    if (!el) {
+      el = document.createElement('p'); el.id = 'sc-toast'; el.className = 'sc-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.hidden = true; }, 4200);
+  }
+
+  /* Ouvre (ou réutilise) une fenêtre autonome de cette vue. La case reste vivante. */
+  function detacher(i) {
+    const c = cellules[i];
+    const t = TYPES[c.type];
+    if (!t || !t.libre) return;
+    let w = null;
+    try { w = window.open(t.libre, t.fenetre, 'popup,width=1280,height=720'); } catch (e) { w = null; }
+    if (w && !w.closed) {
+      try { w.focus(); } catch (e) { /* ignore */ }
+    } else {
+      toast('Autorisez les fenêtres contextuelles pour détacher la vue « ' + t.nom + ' ».');
+    }
   }
 
   function pleinEcranPage() {
@@ -121,17 +148,20 @@
         const o = document.createElement('option'); o.value = k; o.textContent = TYPES[k].nom; select.appendChild(o);
       });
       const plein = document.createElement('button');
-      plein.type = 'button'; plein.textContent = '⤢';
-      plein.title = 'Agrandir la cellule (double-clic sur la barre, touche ' + (i + 1) + ')';
-      plein.setAttribute('aria-label', 'Agrandir ou réduire la cellule ' + (i + 1));
+      plein.type = 'button'; plein.textContent = '⧉';
+      plein.title = 'Détacher dans une fenêtre (touche ' + (i + 1) + ' ou double-clic). Maj+clic : agrandir dans la mosaïque.';
+      plein.setAttribute('aria-label', 'Détacher la cellule ' + (i + 1) + ' dans une fenêtre');
       barre.append(titre, select, plein);
       el.appendChild(barre);
       grille.appendChild(el);
       const c = { el: el, barre: barre, titre: titre, select: select, plein: plein, type: type, frame: null, pause: false, microEnvoye: false };
       cellules.push(c);
       select.addEventListener('change', function () { c.type = select.value; ecrire(); charger(c); appliquerPauses(); });
-      plein.addEventListener('click', function () { agrandir(i); });
-      barre.addEventListener('dblclick', function (ev) { if (ev.target === barre || ev.target === titre) agrandir(i); });
+      plein.addEventListener('click', function (ev) { if (ev.shiftKey) agrandir(i); else detacher(i); });
+      barre.addEventListener('dblclick', function (ev) {
+        if (ev.target !== barre && ev.target !== titre) return;
+        if (ev.shiftKey) agrandir(i); else detacher(i);
+      });
       charger(c);
     });
   }
@@ -140,7 +170,11 @@
     const tag = ev.target && ev.target.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); pleinEcranPage(); }
-    else if (ev.key >= '1' && ev.key <= '4') { ev.preventDefault(); agrandir(Number(ev.key) - 1); }
+    else if (ev.key >= '1' && ev.key <= '4') {
+      ev.preventDefault();
+      const i = Number(ev.key) - 1;
+      if (ev.shiftKey) agrandir(i); else detacher(i);
+    }
     else if (ev.key === 'Escape' && zoom !== null) { agrandir(zoom); }
   });
 

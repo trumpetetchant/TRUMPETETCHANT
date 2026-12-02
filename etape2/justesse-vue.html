@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050508">
+  <meta name="description" content="TRUMPET&amp;CHANT — Analyse du son : hauteur, accordeur et volume, en style néon, pour une cellule de la Scène ou une fenêtre autonome.">
+  <title>TRUMPET&amp;CHANT — Analyse du son</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23050508' stroke='%23c9a36a' stroke-width='3'/%3E%3Cpath d='M32 10 L34 32 L32 54 L30 32 Z' fill='%236fbf73'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/justesse-vue.css">
+</head>
+<body>
+  <main class="jv-scene" id="jv-scene">
+    <p class="jv-note" id="jv-note">—</p>
+    <p class="jv-detail" id="jv-detail">Micro coupé</p>
+    <div class="jv-cadran" id="jv-cadran" aria-hidden="true">
+      <span class="jv-tube"></span>
+      <span class="jv-grad" style="--p:0%">−50</span>
+      <span class="jv-grad" style="--p:25%">−25</span>
+      <span class="jv-grad jv-grad-0" style="--p:50%">0</span>
+      <span class="jv-grad" style="--p:75%">+25</span>
+      <span class="jv-grad" style="--p:100%">+50</span>
+      <span class="jv-aiguille" id="jv-aiguille"></span>
+    </div>
+    <p class="jv-cents" id="jv-cents" aria-live="polite"></p>
+    <div class="jv-volume" title="Volume">
+      <span class="jv-volume-tube"><span class="jv-volume-fill" id="jv-volume"></span></span>
+      <span class="jv-volume-lib">vol.</span>
+    </div>
+    <canvas class="jv-courbe" id="jv-courbe" width="1200" height="200" aria-label="Courbe de hauteur (cents)"></canvas>
+  </main>
+
+  <form class="jv-ui" id="jv-ui" onsubmit="return false" aria-label="Commandes de l’analyse du son">
+    <button type="button" class="jv-btn jv-btn-principal" id="jv-micro" aria-pressed="false">Démarrer le micro</button>
+    <label class="jv-champ">Entrée
+      <select id="jv-entree"><option value="">Entrée par défaut</option></select>
+    </label>
+    <label class="jv-champ">La (Hz)
+      <input type="number" id="jv-la" min="415" max="466" step="1" value="440">
+    </label>
+    <span class="jv-instr" id="jv-instr" title="Suit l’instrument de la page de commande">Trompette en C</span>
+  </form>
+  <p class="jv-alerte" id="jv-alerte" hidden></p>
+
+  <script src="js/couleurs.js"></script>
+  <script src="js/justesse.js"></script>
+  <script src="js/justesse-vue.js"></script>
+</body>
+</html>
