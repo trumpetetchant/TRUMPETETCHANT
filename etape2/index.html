@@ -31,7 +31,8 @@
       <a class="btn-principal btn-secondaire btn-justesse" id="btn-ouvrir-justesse" data-ouvrir-justesse href="index.html?vue=justesse#justesse" target="tec-justesse" title="Ouvre la justesse dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la justesse</a>
       <a class="btn-principal btn-secondaire btn-ambiance" id="btn-ouvrir-ambiance" data-ouvrir-ambiance href="ambiance.html" target="tec-ambiance" title="Ouvre l’ambiance (halo et vidéo) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir l’ambiance</a>
       <a class="btn-principal btn-secondaire btn-roue-neon" id="btn-ouvrir-roue-neon" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon" title="Ouvre la roue néon dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Allumer la roue</a>
-      <a class="btn-principal btn-secondaire btn-scene" id="btn-ouvrir-scene" data-ouvrir-scene href="scene.html" target="tec-scene" title="Ouvre la scène (mosaïque roue néon, ambiance, paroles, portée, analyse du son) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la scène</a>
+      <a class="btn-principal btn-secondaire btn-scene" id="btn-ouvrir-scene" data-ouvrir-scene href="scene.html" target="tec-scene" title="Ouvre la scène (mosaïque roue néon, ambiance, paroles, portée, analyse du son, grille d’accords) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la scène</a>
+      <a class="btn-principal btn-secondaire btn-grille" id="btn-ouvrir-grille" data-ouvrir-grille href="grille.html" target="tec-grille" title="Ouvre la grille d’accords dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la grille</a>
       <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
@@ -146,7 +147,7 @@
 
     <section class="panneau panneau-scene" data-panneau="scene" hidden>
       <h2>Scène</h2>
-      <p class="rep-meta">Mosaïque 2×2 : roue néon, ambiance, paroles, portée ou analyse du son, synchronisées avec la lecture de Parcours / Répertoire. Au survol d’une cellule, un menu change son contenu (mémorisé). Le bouton ⧉, un double-clic sur la barre ou les touches 1 à 4 ouvrent la vue dans une fenêtre autonome (la petite case continue à défiler). Maj+clic l’agrandit encore dans la mosaïque. Le bouton « Micro » de la scène l’active dans la roue, l’ambiance et l’analyse (chaque vue ouvre son propre flux).</p>
+      <p class="rep-meta">Mosaïque 2×2 : roue néon, ambiance, paroles, portée, analyse du son ou grille d’accords, synchronisées avec la lecture de Parcours / Répertoire. Au survol d’une cellule, un menu change son contenu (mémorisé). Le bouton ⧉, un double-clic sur la barre ou les touches 1 à 4 ouvrent la vue dans une fenêtre autonome (la petite case continue à défiler). Maj+clic l’agrandit encore dans la mosaïque. Le bouton « Micro » de la scène l’active dans la roue, l’ambiance et l’analyse (chaque vue ouvre son propre flux).</p>
       <p class="rep-meta"><a class="btn-principal btn-secondaire" data-ouvrir-scene href="scene.html" target="tec-scene">Ouvrir la scène dans une fenêtre séparée</a> pour la projeter (touche F ou bouton Plein écran).</p>
       <div class="amb-hote-cadre" id="sc-hote-cadre"></div>
     </section>
@@ -405,6 +406,7 @@
   <script src="js/ambiance-onglet.js"></script>
   <script src="js/roue-neon-onglet.js"></script>
   <script src="js/scene-onglet.js"></script>
+  <script src="js/grille-onglet.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

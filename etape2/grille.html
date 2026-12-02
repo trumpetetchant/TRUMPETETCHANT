@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050508">
+  <meta name="description" content="TRUMPET&amp;CHANT — Grille d’accords des parcours et du répertoire, en style néon, synchronisée avec la lecture.">
+  <title>TRUMPET&amp;CHANT — Grille d’accords</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23050508' stroke='%23c9a36a' stroke-width='3'/%3E%3Crect x='14' y='22' width='10' height='20' fill='%23c45c28'/%3E%3Crect x='27' y='22' width='10' height='20' fill='%23c9a36a'/%3E%3Crect x='40' y='22' width='10' height='20' fill='%236fbf73'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/grille.css">
+  <script>
+    (function () {
+      if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('gr-embed');
+    })();
+  </script>
+</head>
+<body>
+  <header class="gr-entete" id="gr-entete">
+    <h1 class="gr-titre" id="gr-titre">Grille d’accords</h1>
+    <p class="gr-meta" id="gr-meta">Choisissez un parcours ou un morceau, ou lancez une lecture.</p>
+  </header>
+
+  <form class="gr-ui" id="gr-ui" onsubmit="return false" aria-label="Choix de la grille">
+    <label class="gr-champ">Source
+      <select id="gr-source">
+        <option value="parcours">Parcours</option>
+        <option value="morceau">Répertoire</option>
+      </select>
+    </label>
+    <label class="gr-champ" id="gr-champ-morceau" hidden>Morceau
+      <select id="gr-morceau"></select>
+    </label>
+    <label class="gr-champ" id="gr-champ-ton">Tonalité
+      <select id="gr-tonalite"></select>
+    </label>
+    <label class="gr-champ" id="gr-champ-type">Parcours
+      <select id="gr-type">
+        <option value="2nds">Secondes</option>
+        <option value="3rds">Tierces</option>
+        <option value="4ths">Quartes / quintes</option>
+      </select>
+    </label>
+    <label class="gr-champ" id="gr-champ-sens">Sens
+      <select id="gr-sens">
+        <option value="aller">Aller</option>
+        <option value="retour">Retour</option>
+      </select>
+    </label>
+    <label class="gr-champ" id="gr-champ-variante" hidden>Variante
+      <select id="gr-variante">
+        <option value="naturel">Naturel</option>
+        <option value="harmonique">Harmonique</option>
+      </select>
+    </label>
+    <button type="button" class="gr-btn" id="gr-imprimer">Imprimer</button>
+    <span class="gr-suivi" id="gr-suivi" hidden>Suit la lecture</span>
+  </form>
+
+  <main class="gr-scene" id="gr-scene">
+    <div class="gr-lignes" id="gr-lignes"></div>
+    <p class="gr-vide" id="gr-vide">Lancez un parcours ou un morceau, ou choisissez-en un ci-dessus pour l’étudier.</p>
+  </main>
+
+  <script src="js/couleurs.js"></script>
+  <script src="js/theorie.js"></script>
+  <script src="js/parcours.js"></script>
+  <script src="data/partitions/la_the_nana.js"></script>
+  <script src="data/partitions/syracuse.js"></script>
+  <script src="data/partitions/est_ce_ainsi_que_les_hommes_vivent.js"></script>
+  <script src="data/partitions/les_feuilles_mortes.js"></script>
+  <script src="data/partitions/les_passantes.js"></script>
+  <script src="js/grille.js"></script>
+</body>
+</html>

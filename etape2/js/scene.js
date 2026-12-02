@@ -2,7 +2,7 @@
  * scene.js — Page « Scène » : mosaïque 2×2 de vues synchronisées
  * ------------------------------------------------------------
  * - 4 cellules, chacune avec un menu discret (visible au survol) :
- *   Roue néon, Ambiance, Paroles, Portée, Analyse du son, ou vide.
+ *   Roue néon, Ambiance, Paroles, Portée, Analyse du son, Grille d’accords, ou vide.
  *   Composition mémorisée (localStorage « tec-scene »).
  * - Chaque cellule est un cadre (iframe) vers une page existante. Elles reçoivent l’état de la
  *   lecture par le BroadcastChannel « tec-projection » (cette page n’émet rien).
@@ -24,6 +24,7 @@
     paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles',      libre: 'scene-vue.html?vue=paroles',  fenetre: 'tec-scene-paroles' },
     portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee',       libre: 'scene-vue.html?vue=portee',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
+    grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
     vide:     { nom: 'Vide',           url: null }
   };
 

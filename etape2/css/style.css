@@ -1338,3 +1338,6 @@ body.vue-live .panneau-droit { min-width: 0; }
 .panneau-scene h2 { margin: 0 0 .4rem; font-family: var(--font-serif); font-size: 1.5rem; }
 .panneau-scene .btn-secondaire { text-decoration: none; display: inline-flex; }
 .sc-cadre { display: block; width: 100%; height: clamp(460px, calc(100vh - 19rem), 800px); border: 0; background: #000; }
+
+/* Bouton « Ouvrir la grille » — ajout */
+.btn-grille { text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
