@@ -265,7 +265,9 @@
         url.hash = ETAT.morceauId ? ('repertoire/' + ETAT.morceauId + '/plus') : 'repertoire/plus';
       } else if (ETAT.vue === 'repertoire') {
         url.hash = ETAT.morceauId ? ('repertoire/' + ETAT.morceauId) : 'repertoire';
-      } else if (ETAT.vue === 'parcours') {
+      } else if (ETAT.vue === 'justesse') {
+        url.hash = 'justesse';
+    } else if (ETAT.vue === 'parcours') {
         url.hash = 'parcours/' + ETAT.tonaliteId + '/' + ETAT.parcoursType + '/' + ETAT.parcoursSens + '/' + ETAT.instrumentId;
       } else {
         url.hash = ETAT.tonaliteId;
@@ -295,12 +297,13 @@
       /* Table des matières. */
     }
     if (ETAT.vue !== vue && global.TEC.UIParcours) global.TEC.UIParcours.arreter();
+    if (ETAT.vue !== vue && ETAT.vue === 'justesse' && global.TEC.UIJustesse) global.TEC.UIJustesse.arreter();
     if (ETAT.vue !== vue && global.TEC.UIRepertoire) global.TEC.UIRepertoire.arreter();
     if (ETAT.vue !== vue && global.TEC.UIPartition) global.TEC.UIPartition.arreter();
     ETAT.vue = vue;
     const vueOnglet = (vue === 'repertoire-plus') ? 'repertoire' : vue;
-    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus');
-    document.body.classList.toggle('vue-live', vue === 'repertoire' || vue === 'repertoire-plus');
+    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse');
+    document.body.classList.toggle('vue-live', vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse');
     const panP = $('#panneau-parcours');
     const bandeau = $('#bandeau-portee');
     const panRoue = document.querySelector('.panneau-roue');
@@ -383,7 +386,7 @@
   function onClavier(ev) {
     const tag = ev.target && ev.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus') return;
+    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus' || ETAT.vue === 'justesse') return;
     const t = Theorie.getTonalite(ETAT.tonaliteId);
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
       ev.preventDefault();
@@ -426,6 +429,9 @@
           sens: parts[3] === 'retour' ? 'retour' : 'aller',
           instrumentId: Theorie.INSTRUMENTS[parts[4]] ? parts[4] : null
         };
+      }
+      if (parts[0] === 'justesse' || parts[0] === 'session') {
+        return { vue: 'justesse', tonaliteId: 'C', type: null, sens: null, instrumentId: null };
       }
       if (parts[0] === 'partition' || h === 'partition') {
         return { vue: 'repertoire-plus', tonaliteId: 'C', type: null, sens: null, instrumentId: null, morceauId: 'la-the-nana' };
@@ -535,6 +541,7 @@
     choisirInstrument(ETAT.instrumentId);
     selectionner(Theorie.TONALITES[init.tonaliteId] ? init.tonaliteId : 'C');
     var vueInit = 'parcours';
+    if (init.vue === 'justesse') vueInit = 'justesse';
     if (init.vue === 'repertoire' || init.vue === 'repertoire-plus') {
       vueInit = init.vue;
       ETAT.morceauId = init.morceauId || null;
@@ -545,6 +552,8 @@
       const lu = lireHash();
       if (lu.vue === 'repertoire' || lu.vue === 'repertoire-plus') {
         afficherVue(lu.vue, { morceauId: lu.morceauId || null });
+      } else if (lu.vue === 'justesse') {
+        afficherVue('justesse');
       } else if (lu.vue === 'parcours') {
         if (lu.type) ETAT.parcoursType = lu.type;
         if (lu.sens) ETAT.parcoursSens = lu.sens;

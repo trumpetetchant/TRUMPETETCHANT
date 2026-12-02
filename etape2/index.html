@@ -39,7 +39,6 @@
     <button type="button" class="vue-btn actif" role="tab" data-vue="parcours">Parcours</button>
     <button type="button" class="vue-btn" role="tab" data-vue="justesse">Justesse &amp; Son</button>
     <button type="button" class="vue-btn" role="tab" data-vue="heavym">HeavyM</button>
-    <button type="button" class="vue-btn" role="tab" data-vue="session">Session</button>
     <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
   </nav>
 
@@ -114,7 +113,48 @@
       </div>
     </section>
 
-    <section class="panneau panneau-vide" data-panneau="justesse" hidden><h2>Justesse &amp; Son</h2><p>À venir</p></section>
+    <section class="panneau panneau-justesse" data-panneau="justesse" hidden>
+      <h2>Justesse &amp; Son</h2>
+      <p class="rep-meta">Accordeur, enregistrement et analyse de justesse. Tout reste dans le navigateur : rien n’est envoyé. Le micro exige https (ou http://localhost).</p>
+      <p class="hm-alerte" id="js-alerte" hidden></p>
+      <h3 class="parcours-titre">Accordeur</h3>
+      <div class="js-ligne">
+        <div class="live-modes" role="radiogroup" aria-label="Instrument de l’accordeur">
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-js-instrument="trompette-c">Trompette en Do<span class="instrument-hint">son réel</span></button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-js-instrument="cornet-sib">Cornet en Si♭<span class="instrument-hint">note écrite (+ 1 ton)</span></button>
+        </div>
+        <label class="hm-label">La de référence (Hz)<input type="number" id="js-la" min="415" max="466" step="1" value="440"></label>
+        <button type="button" class="btn-principal" id="js-micro" aria-pressed="false">Activer le micro</button>
+      </div>
+      <div class="js-accordeur">
+        <p class="js-note"><span id="js-note-nom">—</span><span class="js-note-detail" id="js-note-detail">Micro coupé</span></p>
+        <div class="js-cadran" id="js-cadran" aria-hidden="true">
+          <span class="js-zone"></span>
+          <span class="js-repere" style="left:0%">−50</span><span class="js-repere" style="left:25%">−25</span><span class="js-repere js-repere-0" style="left:50%">0</span><span class="js-repere" style="left:75%">+25</span><span class="js-repere" style="left:100%">+50</span>
+          <span class="js-aiguille" id="js-aiguille"></span>
+        </div>
+        <p class="js-cents" id="js-cents" aria-live="polite"></p>
+      </div>
+      <h3 class="parcours-titre">Enregistrement</h3>
+      <div class="js-ligne">
+        <label class="hm-check"><input type="checkbox" id="js-avec-backtrack"> Lancer en même temps le backtrack de</label>
+        <label class="hm-label"><select id="js-morceau" aria-label="Morceau du backtrack"></select></label>
+      </div>
+      <p class="js-conseil">Avec le backtrack, mettez un casque : sinon le haut-parleur repasse dans le micro et fausse l’analyse.</p>
+      <div class="rep-actions">
+        <button type="button" class="btn-principal" id="js-rec">Enregistrer</button>
+        <button type="button" class="btn-principal btn-secondaire" id="js-stop" disabled>Stop</button>
+        <button type="button" class="btn-principal btn-secondaire" id="js-play" disabled>Réécouter</button>
+        <a class="btn-principal btn-secondaire" id="js-dl" href="#" download hidden>Télécharger</a>
+        <span class="rep-chrono" id="js-chrono">0:00</span>
+      </div>
+      <audio id="js-audio" controls hidden></audio>
+      <h3 class="parcours-titre">Analyse de la prise</h3>
+      <p class="js-resume" id="js-resume">Enregistrez une prise puis Stop : la courbe de justesse (en cents) apparaît ici.</p>
+      <canvas class="js-courbe" id="js-courbe" height="260"></canvas>
+      <ol class="js-notes" id="js-notes"></ol>
+      <p class="js-legende"><span class="js-l juste">juste (±10 cents)</span> <span class="js-l haut">trop haut</span> <span class="js-l bas">trop bas</span></p>
+    </section>
     <section class="panneau panneau-heavym" data-panneau="heavym" hidden>
       <h2>HeavyM</h2>
       <p class="fiche-aide">Envoi MIDI vers un port virtuel (loopMIDI, par exemple « WebHeavyM ») pour piloter HeavyM depuis cette page.</p>
@@ -149,7 +189,6 @@
         <tbody id="hm-table-notes"></tbody>
       </table>
     </section>
-    <section class="panneau panneau-vide" data-panneau="session" hidden><h2>Session</h2><p>À venir</p></section>
     <section class="panneau panneau-repertoire" data-panneau="repertoire" hidden>
       <div id="rep-sommaire">
         <h2>Répertoire</h2>
@@ -278,6 +317,7 @@
   <script src="data/repertoire.js"></script>
   <script src="js/repertoire.js"></script>
   <script src="js/projection-emission.js"></script>
+  <script src="js/justesse.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

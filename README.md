@@ -35,3 +35,13 @@ Table des matières : [etape2/#repertoire](https://trumpetetchant.github.io/TRUM
 [projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Dans l’onglet HeavyM, cliquer **Ouvrir la page de projection**. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
 
 Fond de la projection (noir, transparent, ou vert chroma `#00FF00` pour l’incrustation) : sélecteur dans l’onglet HeavyM, touche **B** sur la page de projection, ou `?fond=noir|transparent|vert`. Un bouton minuscule n’apparaît que lorsque la souris survole la page. Le choix est mémorisé. En transparent, la portée reste sur une carte claire.
+
+## Justesse & Son
+
+Onglet **Justesse & Son** (remplace l’ancien onglet Session), adresse directe [etape2/#justesse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#justesse) :
+
+- Accordeur micro (détection YIN, Web Audio) : note, écart en cents avec aiguille, vert à ±10 cents. Trompette en Do (son réel) ou cornet en Si♭ (note écrite, + 1 ton). La de référence réglable (415–466 Hz).
+- Enregistrement (MediaRecorder, webm/ogg) : Enregistrer, Stop, Réécouter, Télécharger. Option : lancer en même temps le backtrack d’un morceau du répertoire. Mettre un casque, sinon le haut-parleur repasse dans le micro.
+- Analyse après Stop : courbe de justesse en cents, notes segmentées, % de notes justes, trop haut / trop bas.
+
+Tout reste dans le navigateur. Le micro exige https (GitHub Pages) ou http://localhost.
