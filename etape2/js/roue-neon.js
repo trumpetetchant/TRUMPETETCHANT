@@ -24,9 +24,10 @@
   const STOCK_AMBIANCE = 'tec-ambiance';
   const STOCK_JUSTESSE = 'tec-justesse';
   const NOMS = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
-  const LUM_ETEINT = 0.18;
+  const LUM_ETEINT = 0.07;
   const MAX_LIENS = 80;
-  const PERSIST_DEFAUT = 12;
+  const PERSIST_DEFAUT = 8;
+  const PERSIST_MS_PAR_ACCORD = 2000; /* 8 accords · 16 s : entre les 8 s de la V1 et la fenêtre longue de la V2 */
   const FATIGUES = [3, 8, 16, 21];
   const clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
 
@@ -52,32 +53,46 @@
     return (-90 + 30 * k) * Math.PI / 180;
   }
 
-  /**
-   * Énergie d’un lien : dépend de l’âge en nombre de changements d’accord
-   * (generation - lien.gen) et du nombre de passages. 0 une fois sorti de la fenêtre.
-   */
-  function energieLien(lien, generation, persistN) {
-    const n = Math.max(1, persistN || PERSIST_DEFAUT);
-    const age = generation - lien.gen;
-    if (age < 0 || age >= n) return 0;
-    return (1 - age / n) * Math.min(2.2, 0.85 + 0.35 * ((lien.n || 1) - 1));
+  function dureePersistMs(persistN) {
+    return Math.max(1, persistN || PERSIST_DEFAUT) * PERSIST_MS_PAR_ACCORD;
   }
 
-  function ajouterLien(liens, a, b, generation, persistN, teinte) {
+  /**
+   * Énergie d’un lien : le plus restrictif entre l’âge en nombre de changements
+   * et l’âge en durée. 0 une fois sorti de l’une des deux fenêtres.
+   */
+  function energieLien(lien, generation, persistN, maintenant, persistMs) {
+    const n = Math.max(1, persistN || PERSIST_DEFAUT);
+    const ms = persistMs != null ? persistMs : dureePersistMs(n);
+    const ageN = generation - lien.gen;
+    if (ageN < 0 || ageN >= n) return 0;
+    const eN = 1 - ageN / n;
+    let eT = 1;
+    if (maintenant != null && lien.t0 != null) {
+      const ageT = maintenant - lien.t0;
+      if (ageT >= ms) return 0;
+      if (ageT > 0) eT = 1 - ageT / ms;
+    }
+    const e = Math.min(eN, eT);
+    return e * Math.min(2.2, 0.85 + 0.35 * ((lien.n || 1) - 1));
+  }
+
+  function ajouterLien(liens, a, b, generation, persistN, teinte, t, persistMs) {
     if (a === b || a == null || b == null) return null;
     const cle = a < b ? a + '-' + b : b + '-' + a;
     let l = null;
     for (let i = 0; i < liens.length; i++) if (liens[i].cle === cle) { l = liens[i]; break; }
     if (l) {
       l.gen = generation; l.n = (l.n || 1) + 1; l.teinte = teinte; l.a = a; l.b = b;
+      if (t != null) l.t0 = t;
     } else {
-      l = { cle: cle, a: a, b: b, gen: generation, n: 1, teinte: teinte, phase: hachage(a * 13 + b * 7) * 6.28 };
+      l = { cle: cle, a: a, b: b, gen: generation, t0: t || 0, n: 1, teinte: teinte, phase: hachage(a * 13 + b * 7) * 6.28 };
       liens.push(l);
     }
     /* On ne garde que les liens encore dans la fenêtre, plus une petite marge. */
     const restants = [];
     for (let i = 0; i < liens.length; i++) {
-      if (liens[i] === l || energieLien(liens[i], generation, persistN) > 0) restants.push(liens[i]);
+      if (liens[i] === l || energieLien(liens[i], generation, persistN, t, persistMs) > 0) restants.push(liens[i]);
     }
     if (restants.length > MAX_LIENS) restants.splice(0, restants.length - MAX_LIENS);
     liens.length = 0;
@@ -120,7 +135,8 @@
   const RoueNeon = {
     caseDeAccord: caseDeAccord, angleDePosition: angleDePosition, hachage: hachage,
     energieLien: energieLien, ajouterLien: ajouterLien, indexQuinteDePc: indexQuinteDePc,
-    liensDepuisFigure: liensDepuisFigure, compacterFigure: compacterFigure
+    liensDepuisFigure: liensDepuisFigure, compacterFigure: compacterFigure,
+    dureePersistMs: dureePersistMs, PERSIST_DEFAUT: PERSIST_DEFAUT, PERSIST_MS_PAR_ACCORD: PERSIST_MS_PAR_ACCORD
   };
   TEC.RoueNeon = RoueNeon;
   if (typeof document === 'undefined' || !document.getElementById('rn-scene')) {
@@ -142,6 +158,7 @@
   let police = 'neon', figureOn = false;
   let dernierEtat = null, figureSeq = [];
   let tonalite = { pc: 0, mineur: false };
+  let lumiereH = 28, lumiereI = 0;
   let accord = null;
   let caseAvant = null, generation = 0;
   let enPause = false, microVoulu = false, ram = 0, tPrec = 0;
@@ -170,8 +187,9 @@
         if (s.sensibilite >= 0 && s.sensibilite <= 100) sensibilite = s.sensibilite;
         if (typeof s.source === 'string') sourceMode = s.source;
         if (s.suit === 'tonalite' || s.suit === 'accord') suit = s.suit;
-        if (s.persistN >= 4 && s.persistN <= 24) persistN = s.persistN;
-        else if (s.persistance >= 4 && s.persistance <= 24) persistN = s.persistance;
+        if (s.persistVersion >= 3 && s.persistN >= 4 && s.persistN <= 24) persistN = s.persistN;
+        else if (s.persistVersion >= 3 && s.persistance >= 4 && s.persistance <= 24) persistN = s.persistance;
+        /* V2 enregistrait 12 par défaut : on passe à la valeur intermédiaire, sauf choix explicite déjà versionné. */
         if (typeof s.gresil === 'boolean') gresil = s.gresil;
         if (s.police === 'neon' || s.police === 'matrix') police = s.police;
         if (typeof s.figureOn === 'boolean') figureOn = s.figureOn;
@@ -192,7 +210,7 @@
     try {
       localStorage.setItem(STOCK, JSON.stringify({
         deviceId: micro.getDevice(), sensibilite: sensibilite, source: sourceMode, suit: suit,
-        persistN: persistN, gresil: gresil, police: police, figureOn: figureOn
+        persistN: persistN, persistVersion: 3, gresil: gresil, police: police, figureOn: figureOn
       }));
     } catch (e) { /* ignore */ }
   }
@@ -202,69 +220,122 @@
     majHauteurUi();
   }
 
-  /* ----- Géométrie des tubes (jitter fixe par segment, coins cintrés) ----- */
-  function pointPol(cx, cy, r, a, seed, k, amp) {
-    const jR = (hachage(seed + k * 3.17) - 0.5) * amp;
-    const jA = (hachage(seed + k * 7.91) - 0.5) * 0.014;
-    return { x: cx + Math.cos(a + jA) * (r + jR), y: cy + Math.sin(a + jA) * (r + jR) };
+  /* ----- Géométrie des tubes : épaisseur constante, coins en vrais arcs, rayon de cintrage minimal ----- */
+  function pol(cx, cy, r, a) {
+    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+  }
+  function angVers(from, to) {
+    return Math.atan2(to.y - from.y, to.x - from.x);
   }
 
-  function cheminTube(cx, cy, rInt, rExt, a0, a1, seed, amp) {
-    const rCoin = Math.min((rExt - rInt) * 0.32, rExt * 0.07);
-    const dExt = rCoin / rExt, dInt = rCoin / Math.max(8, rInt);
-    const pts = [];
-    const n = 9;
-    for (let i = 0; i <= n; i++) pts.push(pointPol(cx, cy, rExt, a0 + dExt + (a1 - a0 - 2 * dExt) * (i / n), seed, i, amp));
-    for (let i = 1; i <= 4; i++) pts.push(pointPol(cx, cy, rExt - (rExt - rInt) * (i / 5), a1, seed, 20 + i, amp * 0.8));
-    for (let i = 0; i <= n; i++) pts.push(pointPol(cx, cy, rInt, a1 - dInt - (a1 - a0 - 2 * dInt) * (i / n), seed, 40 + i, amp * 0.85));
-    for (let i = 1; i <= 4; i++) pts.push(pointPol(cx, cy, rInt + (rExt - rInt) * (i / 5), a0, seed, 60 + i, amp * 0.8));
+  function cheminTube(cx, cy, rInt, rExt, a0, a1) {
+    const largeur = rExt - rInt;
+    const rCoin = Math.min(largeur * 0.30, rExt * 0.085);
+    const dExt = Math.asin(clamp(rCoin / Math.max(rCoin + 1, rExt - rCoin), 0, 0.95));
+    const dInt = Math.asin(clamp(rCoin / Math.max(rCoin + 1, rInt + rCoin), 0, 0.95));
+    const cOR = pol(cx, cy, rExt - rCoin, a1 - dExt);
+    const cIR = pol(cx, cy, rInt + rCoin, a1 - dInt);
+    const cIL = pol(cx, cy, rInt + rCoin, a0 + dInt);
+    const cOL = pol(cx, cy, rExt - rCoin, a0 + dExt);
+    const tOR_o = pol(cx, cy, rExt, a1 - dExt);
+    const tOR_r = pol(cx, cy, (rExt - rCoin) * Math.cos(dExt), a1);
+    const tIR_r = pol(cx, cy, (rInt + rCoin) * Math.cos(dInt), a1);
+    const tIR_i = pol(cx, cy, rInt, a1 - dInt);
+    const tIL_i = pol(cx, cy, rInt, a0 + dInt);
+    const tIL_r = pol(cx, cy, (rInt + rCoin) * Math.cos(dInt), a0);
+    const tOL_r = pol(cx, cy, (rExt - rCoin) * Math.cos(dExt), a0);
+    const tOL_o = pol(cx, cy, rExt, a0 + dExt);
     const p = new Path2D();
-    p.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) p.lineTo(pts[i].x, pts[i].y);
+    p.moveTo(tOL_o.x, tOL_o.y);
+    p.arc(cx, cy, rExt, a0 + dExt, a1 - dExt, false);
+    p.arc(cOR.x, cOR.y, rCoin, angVers(cOR, tOR_o), angVers(cOR, tOR_r), false);
+    p.arc(cIR.x, cIR.y, rCoin, angVers(cIR, tIR_r), angVers(cIR, tIR_i), false);
+    p.arc(cx, cy, rInt, a1 - dInt, a0 + dInt, true);
+    p.arc(cIL.x, cIL.y, rCoin, angVers(cIL, tIL_i), angVers(cIL, tIL_r), false);
+    p.arc(cOL.x, cOL.y, rCoin, angVers(cOL, tOL_r), angVers(cOL, tOL_o), false);
     p.closePath();
     const am = (a0 + a1) / 2, rm = (rInt + rExt) / 2;
     return {
       path: p,
-      pts: pts,
       centre: { x: cx + Math.cos(am) * rm, y: cy + Math.sin(am) * rm, rm: rm, a: am },
-      attacheExt: pointPol(cx, cy, rExt, am, seed, 80, amp * 0.3),
-      attacheInt: pointPol(cx, cy, rInt, am, seed, 81, amp * 0.3),
+      attacheExt: pol(cx, cy, rExt, am),
+      attacheInt: pol(cx, cy, rInt, am),
       a0: a0, a1: a1, rInt: rInt, rExt: rExt
     };
   }
 
-  function dessinerMurSur(ctx, w, h) {
-    ctx.fillStyle = '#0b0a09';
+  /* Ruelle sombre pré-rendue (sans éclairage) : murs en perspective, sol mouillé à peine visible. */
+  function dessinerRuelleSur(ctx, w, h, horizon, vpX, vpY) {
+    ctx.fillStyle = '#040406';
     ctx.fillRect(0, 0, w, h);
-    const bw = Math.max(22, Math.round(Math.min(w, h) * 0.036));
-    const bh = Math.round(bw * 0.48);
-    for (let y = 0, row = 0; y < h + bh; y += bh, row++) {
-      const ox = (row % 2) * (bw / 2);
-      for (let x = -bw; x < w + bw; x += bw) {
-        const n = hachage(x * 0.017 + y * 0.13 + 2.2);
-        const l = 9 + n * 8;
-        ctx.fillStyle = 'rgb(' + Math.round(l + 5) + ',' + Math.round(l + 1) + ',' + Math.round(l - 1) + ')';
-        const jx = (hachage(x + y * 0.3) - 0.5) * 1.4;
-        const jy = (hachage(y + x * 0.2) - 0.5) * 1.1;
-        ctx.fillRect(x + ox + 1 + jx, y + 1 + jy, bw - 2.2, bh - 2.2);
+    /* ciel / fond de ruelle */
+    const ciel = ctx.createLinearGradient(0, 0, 0, horizon);
+    ciel.addColorStop(0, '#07070c');
+    ciel.addColorStop(1, '#050508');
+    ctx.fillStyle = ciel;
+    ctx.fillRect(0, 0, w, horizon);
+    /* sol */
+    const sol = ctx.createLinearGradient(0, horizon, 0, h);
+    sol.addColorStop(0, '#06060a');
+    sol.addColorStop(1, '#08080c');
+    ctx.fillStyle = sol;
+    ctx.fillRect(0, horizon, w, h - horizon);
+    /* murs qui fuient vers le point de fuite */
+    ctx.fillStyle = '#09090e';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, h); ctx.lineTo(vpX, vpY); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#08080d';
+    ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(vpX, vpY); ctx.closePath(); ctx.fill();
+    /* arêtes des immeubles (lignes vers le point de fuite) */
+    ctx.strokeStyle = 'rgba(255,255,255,0.028)';
+    ctx.lineWidth = 1;
+    function arete(xBas, yBas) {
+      ctx.beginPath(); ctx.moveTo(xBas, yBas); ctx.lineTo(vpX, vpY); ctx.stroke();
+    }
+    for (let i = 1; i <= 6; i++) {
+      arete(0, h * (0.08 + i * 0.13));
+      arete(w, h * (0.08 + i * 0.13));
+    }
+    /* lignes de perspective au sol (pavés mouillés, à peine visibles) */
+    ctx.strokeStyle = 'rgba(180,190,210,0.035)';
+    for (let i = -7; i <= 7; i++) {
+      if (i === 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(vpX + i * w * 0.12, h);
+      ctx.lineTo(vpX, vpY);
+      ctx.stroke();
+    }
+    for (let i = 1; i <= 10; i++) {
+      const t = i / 10;
+      const y = horizon + (h - horizon) * (t * t);
+      const larg = (y - vpY) / (h - vpY) * w;
+      ctx.beginPath();
+      ctx.moveTo(vpX - larg / 2, y);
+      ctx.lineTo(vpX + larg / 2, y);
+      ctx.stroke();
+    }
+    /* fenêtres éteintes, tout juste présentes pour le relief */
+    function fenetre(murGauche, k, rang) {
+      const t = 0.18 + rang * 0.14;
+      const lelong = murGauche ? 0 : w;
+      const x0 = lelong * (1 - t) + vpX * t;
+      const y0 = (h * (0.12 + k * 0.1)) * (1 - t) + vpY * t;
+      const echelle = (1 - t) * 0.55 + 0.08;
+      const fw = 18 * echelle, fh = 26 * echelle;
+      ctx.fillStyle = 'rgba(12,14,20,0.7)';
+      ctx.fillRect(x0 - (murGauche ? -4 : fw + 4) * (murGauche ? -1 : 1) - (murGauche ? 0 : 0), y0, murGauche ? fw : -fw, fh);
+    }
+    for (let rang = 0; rang < 4; rang++) {
+      for (let k = 0; k < 4; k++) {
+        fenetre(true, k, rang);
+        fenetre(false, k, rang);
       }
     }
-    /* taches d’humidité, très discrètes */
-    for (let i = 0; i < 18; i++) {
-      const x = hachage(i * 9.1) * w, y = hachage(i * 4.7 + 3) * h;
-      const r = 20 + hachage(i * 2.2) * 70;
-      const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, 'rgba(0,0,0,' + (0.08 + hachage(i) * 0.12) + ')');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gr;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    /* joints à peine visibles */
-    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-    ctx.lineWidth = 1;
-    for (let y = 0, row = 0; y < h + bh; y += bh, row++) {
-      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
-    }
+    /* vignette */
+    const vig = ctx.createRadialGradient(vpX, horizon, h * 0.15, vpX, horizon, h * 0.95);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
   }
 
   function dimensionner() {
@@ -275,21 +346,21 @@
     if (w === largeur && h === hauteur && geo) return;
     largeur = w; hauteur = h;
     canvas.width = w; canvas.height = h;
+    const horizon = Math.round(h * 0.62);
+    const cx = w / 2, cy = Math.round(h * 0.40);
     mur = document.createElement('canvas');
     mur.width = w; mur.height = h;
-    dessinerMurSur(mur.getContext('2d'), w, h);
-    const R = Math.min(w, h) * 0.46;
-    const amp = R * 0.012;
-    geo = { cx: w / 2, cy: h / 2, R: R, tubes: [], cables: [] };
+    dessinerRuelleSur(mur.getContext('2d'), w, h, horizon, cx, horizon);
+    const R = Math.min(w, h) * 0.40;
+    geo = { cx: cx, cy: cy, R: R, horizon: horizon, tubes: [], cables: [] };
     const rayons = [[R * 0.64, R * 0.985], [R * 0.30, R * 0.61]];
     const interstice = 0.028;
     for (let ring = 0; ring < 2; ring++) {
       for (let k = 0; k < 12; k++) {
         const a = angleDePosition(k);
         const demi = (15 * Math.PI / 180) - interstice;
-        const tube = cheminTube(geo.cx, geo.cy, rayons[ring][0], rayons[ring][1], a - demi, a + demi, 100 + ring * 50 + k, amp);
-        tube.epaisseur = 0.85 + 0.25 * hachage(k + 20 * ring);
-        if (FATIGUES.indexOf(ring * 12 + k) >= 0) tube.epaisseur *= 0.78;
+        const tube = cheminTube(geo.cx, geo.cy, rayons[ring][0], rayons[ring][1], a - demi, a + demi);
+        tube.epaisseur = 1;
         geo.tubes[ring * 12 + k] = tube;
       }
     }
@@ -325,7 +396,7 @@
     const c = nouveau ? caseDeAccord(nouveau.pc, nouveau.mineur) : null;
     if (c != null && caseAvant != null && c !== caseAvant) {
       generation += 1;
-      ajouterLien(liens, caseAvant, c, generation, persistN, teinteTonalite());
+      ajouterLien(liens, caseAvant, c, generation, persistN, teinteTonalite(), performance.now(), dureePersistMs(persistN));
     }
     if (c != null) caseAvant = c;
     accord = nouveau;
@@ -433,29 +504,35 @@
 
   function tracerTube(path, teinte, intensite, ep, m) {
     const v = clamp(intensite, 0, 1);
-    const w = Math.max(1.2, m * 0.007 * ep);
+    const w = Math.max(1.2, m * 0.007 * (ep || 1));
     g.lineJoin = 'round'; g.lineCap = 'round';
+    /* verre éteint, à peine visible dans la pénombre */
+    g.strokeStyle = 'hsla(220, 8%, 62%, 0.16)';
+    g.lineWidth = w * 1.05;
+    g.stroke(path);
+    g.strokeStyle = 'hsla(220, 6%, 78%, 0.07)';
+    g.lineWidth = Math.max(0.7, w * 0.32);
+    g.stroke(path);
+    if (v < 0.06) return;
     g.strokeStyle = hsla(teinte, 95, 50, 0.10 * v); g.lineWidth = w * 5.5; g.stroke(path);
     g.strokeStyle = hsla(teinte, 95, 55, 0.28 * v); g.lineWidth = w * 2.6; g.stroke(path);
     g.strokeStyle = hsla(teinte, 90, 62, 0.85 * v); g.lineWidth = w * 1.15; g.stroke(path);
     g.strokeStyle = hsla(teinte, 40, 94, 0.55 * v + 0.15); g.lineWidth = Math.max(0.8, w * 0.38); g.stroke(path);
   }
 
-  function tracerTrait(p0, p1, teinte, intensite, ep, m, seed) {
-    /* Trait « tube » un peu gauchi, pas une droite parfaite. */
+  function tracerTrait(p0, p1, teinte, intensite, ep, m) {
+    /* Courbe douce vers le centre de la roue, sans zigzag. */
     const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
-    const dx = p1.x - p0.x, dy = p1.y - p0.y;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    const j = (hachage(seed) - 0.5) * Math.min(18, len * 0.08);
-    const cx = mx - dy / len * j, cy = my + dx / len * j;
-    const p = new Path2D();
-    p.moveTo(p0.x, p0.y); p.quadraticCurveTo(cx, cy, p1.x, p1.y);
+    const k = 0.22;
+    const cpx = mx * (1 - k) + geo.cx * k, cpy = my * (1 - k) + geo.cy * k;
+    const pth = new Path2D();
+    pth.moveTo(p0.x, p0.y); pth.quadraticCurveTo(cpx, cpy, p1.x, p1.y);
     const v = clamp(intensite, 0, 1);
-    const w = Math.max(1.2, m * 0.0055 * ep);
+    const w = Math.max(1.2, m * 0.0055 * (ep || 1));
     g.lineCap = 'round'; g.lineJoin = 'round';
-    g.strokeStyle = hsla(teinte, 95, 50, 0.10 * v); g.lineWidth = w * 6; g.stroke(p);
-    g.strokeStyle = hsla(teinte, 95, 55, 0.28 * v); g.lineWidth = w * 2.8; g.stroke(p);
-    g.strokeStyle = hsla(teinte, 80, 88, 0.9 * v); g.lineWidth = w * 0.85; g.stroke(p);
+    g.strokeStyle = hsla(teinte, 95, 50, 0.10 * v); g.lineWidth = w * 6; g.stroke(pth);
+    g.strokeStyle = hsla(teinte, 95, 55, 0.28 * v); g.lineWidth = w * 2.8; g.stroke(pth);
+    g.strokeStyle = hsla(teinte, 80, 88, 0.9 * v); g.lineWidth = w * 0.85; g.stroke(pth);
   }
 
   function lumiereCase(c, v, t, allumee) {
@@ -473,11 +550,59 @@
   function dessiner(t, dt) {
     dimensionner();
     const W = largeur, H = hauteur, m = Math.min(W, H);
+    const allumee = caseAllumee();
+    const cibleH = allumee != null ? teinteCase(allumee) : lumiereH;
+    const cibleI = allumee != null ? 1 : 0;
+    if (Amb && Amb.approcherTeinte) lumiereH = Amb.approcherTeinte(lumiereH, cibleH, 1 - Math.exp(-dt * 5));
+    else lumiereH = cibleH;
+    lumiereI += (cibleI - lumiereI) * (1 - Math.exp(-dt * 4));
+
     g.globalCompositeOperation = 'source-over';
     g.drawImage(mur, 0, 0);
-    /* légère teinte de la tonalité sur le mur, très sobre */
-    g.fillStyle = hsla(teinteTonalite(), 40, 8, 0.16);
-    g.fillRect(0, 0, W, H);
+
+    /* La couleur de l’accord éclaire la ruelle (fond, reflets, brume). */
+    if (lumiereI > 0.01) {
+      const lx = allumee != null ? geo.tubes[allumee].centre.x : geo.cx;
+      const ly = allumee != null ? geo.tubes[allumee].centre.y : geo.cy;
+      g.globalCompositeOperation = 'lighter';
+      const Rlum = Math.hypot(W, H) * 0.72;
+      const gr = g.createRadialGradient(lx, ly, geo.R * 0.15, lx, ly, Rlum);
+      gr.addColorStop(0, hsla(lumiereH, 90, 55, 0.32 * lumiereI));
+      gr.addColorStop(0.28, hsla(lumiereH, 80, 42, 0.14 * lumiereI));
+      gr.addColorStop(0.7, hsla(lumiereH, 70, 30, 0.04 * lumiereI));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      /* reflet mouillé au sol */
+      g.save();
+      g.beginPath();
+      g.rect(0, geo.horizon, W, H - geo.horizon);
+      g.clip();
+      const ry = geo.horizon + Math.max(12, (geo.horizon - ly) * 0.25);
+      const gr2 = g.createRadialGradient(lx, ry, 0, lx, ry, geo.R * 1.8);
+      gr2.addColorStop(0, hsla(lumiereH, 90, 60, 0.34 * lumiereI));
+      gr2.addColorStop(0.4, hsla(lumiereH, 80, 45, 0.12 * lumiereI));
+      gr2.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr2;
+      g.fillRect(0, geo.horizon, W, H - geo.horizon);
+      g.translate(lx, geo.horizon);
+      g.scale(1.08, -0.34);
+      const gr3 = g.createRadialGradient(0, -(geo.horizon - ly), 0, 0, -(geo.horizon - ly), geo.R * 1.15);
+      gr3.addColorStop(0, hsla(lumiereH, 90, 58, 0.22 * lumiereI));
+      gr3.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr3;
+      g.beginPath(); g.arc(0, -(geo.horizon - ly), geo.R * 1.15, 0, Math.PI * 2); g.fill();
+      g.restore();
+      /* brume légère, colorée par l’accord */
+      g.globalCompositeOperation = 'source-over';
+      const brume = g.createLinearGradient(0, geo.horizon - H * 0.12, 0, geo.horizon + H * 0.10);
+      brume.addColorStop(0, hsla(lumiereH, 25, 70, 0));
+      brume.addColorStop(0.5, hsla(lumiereH, 30, 72, 0.06 * lumiereI));
+      brume.addColorStop(1, hsla(lumiereH, 25, 70, 0));
+      g.fillStyle = brume;
+      g.fillRect(0, geo.horizon - H * 0.12, W, H * 0.22);
+    }
+
     dessinerPluie(t, W, H);
 
     /* câbles et attaches, sous les tubes */
@@ -502,7 +627,6 @@
       });
     });
 
-    const allumee = caseAllumee();
     for (let c = 0; c < 24; c++) {
       const cible = c === allumee ? 1 : LUM_ETEINT;
       const tau = cible > lum[c] ? 0.08 : 0.32;
@@ -538,22 +662,24 @@
       fig.forEach(function (l) {
         const p0 = geo.tubes[l.a].centre, p1 = geo.tubes[l.b].centre;
         const ep = 0.7 + 0.45 * Math.min(3, l.n - 1);
-        tracerTrait(p0, p1, l.teinte, 0.38 + 0.12 * Math.min(2, l.n - 1), ep, m, l.a * 50 + l.b);
+        tracerTrait(p0, p1, l.teinte, 0.38 + 0.12 * Math.min(2, l.n - 1), ep, m);
       });
     }
 
     /* tracé live */
     const nv = micro.actif() ? S.niveau : 0.35;
     const f = 0.7 + 1.0 * nv + 0.9 * pulsation;
-    liens = liens.filter(function (l) { return energieLien(l, generation, persistN) > 0; });
+    const maintenant = (typeof performance !== 'undefined' && performance.now) ? performance.now() : t;
+    const persistMs = dureePersistMs(persistN);
+    liens = liens.filter(function (l) { return energieLien(l, generation, persistN, maintenant, persistMs) > 0; });
     liens.forEach(function (l) {
-      let e = energieLien(l, generation, persistN);
+      let e = energieLien(l, generation, persistN, maintenant, persistMs);
       if (S.faux > 0.05 && micro.actif()) {
         const scint = 0.5 + 0.5 * Math.sin(t / 21 + l.phase * 5) * Math.sin(t / 47 + l.phase);
         e *= 1 - S.faux * 0.65 * (1 - scint);
       }
       const p0 = geo.tubes[l.a].centre, p1 = geo.tubes[l.b].centre;
-      tracerTrait(p0, p1, l.teinte, clamp(e, 0, 1.4) * (0.55 + 0.45 * Math.min(1, f)), f * (0.8 + 0.25 * ((l.n || 1) - 1)), m, l.a * 50 + l.b + 9);
+      tracerTrait(p0, p1, l.teinte, clamp(e, 0, 1.4) * (0.55 + 0.45 * Math.min(1, f)), f * (0.8 + 0.25 * ((l.n || 1) - 1)), m);
     });
 
     /* écritures */
@@ -572,18 +698,20 @@
           g.fillStyle = 'rgba(80,255,140,0.35)';
           g.fillText(txt, p.x + 1.5, p.y - 1);
         }
-        g.fillStyle = hsla(h, 70, 72 + 16 * v, 0.45 + 0.55 * v);
-        g.shadowColor = hsla(h, 90, 60, 0.4 * v);
+        const allum = clamp((v - LUM_ETEINT) / (1 - LUM_ETEINT), 0, 1);
+        g.fillStyle = hsla(h, 40 + 30 * allum, 62 + 16 * allum, 0.12 + 0.80 * allum);
+        g.shadowColor = hsla(h, 90, 60, 0.4 * allum);
         g.shadowBlur = 6 * v;
         g.fillText(txt, p.x, p.y);
         g.shadowBlur = 0;
       } else {
-        g.shadowColor = hsla(h, 95, 60, 0.55 * v);
-        g.shadowBlur = 8 + 10 * v;
-        g.fillStyle = hsla(h, 80, 78 + 14 * v, 0.4 + 0.6 * v);
+        const allum = clamp((v - LUM_ETEINT) / (1 - LUM_ETEINT), 0, 1);
+        g.shadowColor = hsla(h, 95, 60, 0.55 * allum);
+        g.shadowBlur = (8 + 10 * allum) * allum;
+        g.fillStyle = hsla(h, 30 + 50 * allum, 70 + 14 * allum, 0.12 + 0.80 * allum);
         g.fillText(txt, p.x, p.y);
         g.shadowBlur = 0;
-        g.fillStyle = hsla(h, 40, 94, 0.35 + 0.5 * v);
+        g.fillStyle = hsla(h, 40, 94, 0.08 + 0.70 * allum);
         g.fillText(txt, p.x, p.y);
       }
     }
@@ -714,7 +842,7 @@
     $('#rn-suit').value = suit;
     $('#rn-sens').value = String(sensibilite);
     $('#rn-persist').value = String(persistN);
-    $('#rn-persist-val').textContent = persistN + ' accords';
+    $('#rn-persist-val').textContent = persistN + ' accords · ' + Math.round(dureePersistMs(persistN) / 1000) + ' s';
     $('#rn-gresil').checked = gresil;
     $('#rn-police').value = police;
     majBoutonFigure();
@@ -743,7 +871,9 @@
     });
     $('#rn-suit').addEventListener('change', function (ev) { suit = ev.target.value; sauver(); majEtat(); });
     $('#rn-persist').addEventListener('input', function (ev) {
-      persistN = +ev.target.value; $('#rn-persist-val').textContent = persistN + ' accords'; sauver();
+      persistN = +ev.target.value;
+      $('#rn-persist-val').textContent = persistN + ' accords · ' + Math.round(dureePersistMs(persistN) / 1000) + ' s';
+      sauver();
     });
     $('#rn-police').addEventListener('change', function (ev) {
       police = ev.target.value; if (police === 'matrix') initPluie(); sauver();
@@ -806,7 +936,7 @@
         return {
           micro: micro.actif(), niveau: S.niveau, faux: S.faux, tonalite: tonalite, accord: accord,
           allumee: caseAllumee(), liens: liens.length, enPause: enPause, source: sourceMode, suit: suit,
-          lum: lum.slice(), persistance: persistN, police: police, figureOn: figureOn,
+          lum: lum.slice(), persistance: persistN, persistMs: dureePersistMs(persistN), police: police, figureOn: figureOn, lumiere: lumiereI,
           figure: figureSeq.length, figureLiens: figureOn ? liensDepuisFigure(figureSeq, 0).length : 0,
           vis: liens.map(function (l) { return { cle: l.cle, n: l.n, e: +energieLien(l, generation, persistN).toFixed(2) }; })
         };
