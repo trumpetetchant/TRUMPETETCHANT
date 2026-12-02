@@ -679,6 +679,17 @@
     }
     const h = harmo();
     const paroles = extraireParoles();
+    const figure = [];
+    (h.accords || []).forEach(function (acc) {
+      if (!acc || !acc.fondamentale) return;
+      const aff = accordAffiche(acc);
+      if (aff.qualite == null || aff.iq == null) return;
+      const Th = global.TEC.Theorie;
+      if (!Th || !Th.pitchClass || !aff.fondamentale) return;
+      const item = { pc: Th.pitchClass(aff.fondamentale), mineur: aff.qualite === 'min' };
+      const last = figure[figure.length - 1];
+      if (!last || last.pc !== item.pc || last.mineur !== item.mineur) figure.push(item);
+    });
     P.publier({
       mode: 'morceau',
       enCours: true,
@@ -693,7 +704,8 @@
       accord: accordProjection(),
       paroleCourante: paroles.paroleCourante,
       paroleCouranteSuite: paroles.paroleCouranteSuite,
-      paroleSuivante: paroles.paroleSuivante
+      paroleSuivante: paroles.paroleSuivante,
+      figure: figure
     });
     } catch (err) { console.error(err); }
   }

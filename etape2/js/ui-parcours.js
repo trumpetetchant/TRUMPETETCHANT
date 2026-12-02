@@ -196,6 +196,14 @@
     const et = realisationCourante.etapes[index];
     const t = realisationCourante.parcours && realisationCourante.parcours.tonalite;
     const coul = et ? couleurPourIndex(et.couleurIndex, et.accordReel.qualite) : null;
+    const figure = [];
+    realisationCourante.etapes.forEach(function (etp) {
+      const acc = etp.accordReel;
+      if (!acc || !acc.fondamentale || !Th.pitchClass) return;
+      const item = { pc: Th.pitchClass(acc.fondamentale), mineur: acc.qualite === 'min' };
+      const last = figure[figure.length - 1];
+      if (!last || last.pc !== item.pc || last.mineur !== item.mineur) figure.push(item);
+    });
     P.publier({
       mode: 'parcours',
       enCours: true,
@@ -215,7 +223,8 @@
         qualite: et.accordReel && et.accordReel.qualite,
         fondamentale: et.accordReel && et.accordReel.fondamentale,
         couleur: coul
-      } : null
+      } : null,
+      figure: figure
     });
     } catch (err) { console.error(err); }
   }

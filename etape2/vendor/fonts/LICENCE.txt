@@ -1,0 +1,4 @@
+Neonderthaw (Copyright 2021 The Neonderthaw Project Authors, https://github.com/googlefonts/neonderthaw)
+VT323 (Copyright 2011, Peter Hull)
+Both fonts are licensed under the SIL Open Font License, Version 1.1.
+https://scripts.sil.org/OFL
