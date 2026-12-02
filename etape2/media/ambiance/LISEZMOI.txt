@@ -1,0 +1,4 @@
+Vidéos de fond de l'onglet « Ambiance » : une par accord/tonalité.
+Le numéro est la note MIDI HeavyM du site : 60-71 = Do à Si majeurs, 72-83 = Do à Si mineurs.
+Source : les 24 MP4 générés pour HeavyM (couleurs unies de la roue des quintes).
+Remplaçable à tout moment par des vidéos plus animées, en gardant les mêmes noms (60.mp4 … 83.mp4).

@@ -1,0 +1,84 @@
+/* ambiance.css — onglet / fenêtre « Ambiance » (halo + vidéo de fond) */
+:root {
+  --bg: #050403;
+  --text: #f3efe6;
+  --text-dim: #b3ab9c;
+  --brass: #c9a36a;
+  --stroke: rgba(243, 239, 230, 0.22);
+  --panel: rgba(12, 10, 8, 0.78);
+  --font-sans: "Segoe UI", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.4; overflow: hidden;
+}
+body { position: relative; }
+
+.amb-scene {
+  position: fixed; inset: 0; overflow: hidden;
+  background-color: #14100c; transition: background-color 1.4s ease;
+}
+.amb-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 1.4s ease; pointer-events: none;
+}
+.amb-video.visible { opacity: 1; }
+.amb-scene.sans-video .amb-video { opacity: 0; }
+.amb-halo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  mix-blend-mode: screen; pointer-events: none;
+}
+.amb-etiquette {
+  position: absolute; left: 1.2rem; bottom: 1rem; margin: 0;
+  font-size: 1.1rem; letter-spacing: .04em; color: rgba(255,255,255,.55);
+  text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none;
+}
+.amb-attente {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+  color: rgba(255,255,255,.7); font-size: 1.15rem; text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  transition: opacity .6s ease; pointer-events: none; text-align: center; padding: 0 1rem;
+}
+.amb-attente.cache { opacity: 0; }
+
+/* Commandes */
+.amb-ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: .7rem 1rem .8rem; background: var(--panel);
+  backdrop-filter: blur(6px); border-top: 1px solid var(--stroke);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.amb-ligne { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-bottom: .45rem; }
+.amb-champ { display: flex; align-items: center; gap: .45rem; color: var(--text-dim); font-size: .9rem; }
+.amb-case { display: flex; align-items: center; gap: .4rem; color: var(--text-dim); font-size: .9rem; }
+.amb-ui select, .amb-ui input[type=range] { accent-color: var(--brass); }
+.amb-ui select {
+  background: #17130f; color: var(--text); border: 1px solid var(--stroke);
+  border-radius: 8px; padding: .4rem .5rem; max-width: 22rem; font: inherit;
+}
+.amb-btn {
+  font: inherit; color: var(--text); background: #1c1813; border: 1px solid var(--stroke);
+  border-radius: 999px; padding: .5rem 1rem; min-height: 40px; cursor: pointer;
+}
+.amb-btn:hover { border-color: var(--brass); }
+.amb-btn-principal { background: var(--brass); color: #1a1612; border-color: var(--brass); font-weight: 600; }
+.amb-btn-principal[aria-pressed="true"] { background: #7c2f1a; color: #fff; border-color: #c45c28; }
+.amb-btn:focus-visible, .amb-ui select:focus-visible, .amb-ui input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.amb-etat { color: var(--text-dim); font-variant-numeric: tabular-nums; min-width: 12rem; }
+.amb-alerte { margin: .2rem 0; padding: .4rem .7rem; border-radius: 8px; background: rgba(150, 40, 20, .55); color: #fff; }
+.amb-aide { margin: 0; color: var(--text-dim); font-size: .8rem; }
+
+/* Commandes masquées (projection : inactivité) */
+body.ui-cachee .amb-ui { opacity: 0; transform: translateY(100%); pointer-events: none; }
+body.ui-cachee { cursor: none; }
+
+/* Intégré dans l'onglet du site : commandes en haut, pas de masquage auto */
+html.amb-embed .amb-ui { position: fixed; top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--stroke); }
+html.amb-embed .amb-scene { top: var(--amb-ui-h, 0px); }
+html.amb-embed .amb-aide { display: none; }
+html.amb-embed body.ui-cachee .amb-ui { opacity: 1; transform: none; pointer-events: auto; }
+html.amb-embed body.ui-cachee { cursor: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .amb-video, .amb-scene, .amb-ui { transition-duration: .01s; }
+}
