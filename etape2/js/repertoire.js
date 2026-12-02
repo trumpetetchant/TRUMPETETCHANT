@@ -755,6 +755,9 @@
     if (enCours) {
       try { arreter(); } catch (err) { console.error(err); }
     }
+    if (global.TEC.cederAudio) {
+      try { global.TEC.cederAudio('repertoire'); } catch (err) { console.error(err); }
+    }
     /* Réveiller l'AudioContext tout de suite, dans le geste utilisateur,
        et enchaîner Lecture.jouer avant tout rendu / MIDI / projection :
        une exception dans ces étapes ne doit plus empêcher de planifier le son. */
@@ -1081,6 +1084,14 @@
     opts = opts || {};
     const nouvelle = opts.page || 'sommaire';
     const id = opts.id || null;
+    const memePage = nouvelle === page && (nouvelle === 'sommaire' || !id || (morceau && morceau.id === id));
+    if (enCours && memePage) {
+      const som = $('#rep-sommaire');
+      const live = $('#rep-page-morceau');
+      if (som) som.hidden = page !== 'sommaire';
+      if (live) live.hidden = page !== 'live';
+      return;
+    }
     if (nouvelle !== page || (id && morceau && morceau.id !== id) || (nouvelle !== 'sommaire' && id && !morceau)) {
       if (enCours) arreter();
     }
@@ -1327,6 +1338,7 @@
     rafraichir: rafraichir,
     afficher: afficher,
     lancer: function (n) { lancer(n); },
+    estEnCours: function () { return enCours; },
     mode: function () { return modeLecture; },
     morceauId: function () { return morceau && morceau.id; },
     page: function () { return page; },

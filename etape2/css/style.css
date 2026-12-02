@@ -106,13 +106,42 @@ body {
   gap: 0.85rem 1.25rem;
 }
 
-.btn-projection {
+.btn-projection,
+.btn-justesse {
   text-decoration: none;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+}
+
+/* Fenêtre dédiée Justesse (?vue=justesse) : uniquement l’onglet, sans commande de projection. */
+html.mode-justesse .saut-contenu,
+html.mode-justesse .barre-vues,
+html.mode-justesse .panneau-roue,
+html.mode-justesse .panneau-parcours,
+html.mode-justesse .bandeau-portee,
+html.mode-justesse [data-panneau]:not([data-panneau="justesse"]),
+html.mode-justesse .en-tete-droite,
+html.mode-justesse .pied {
+  display: none !important;
+}
+html.mode-justesse .panneau-justesse {
+  display: block !important;
+}
+html.mode-justesse .scene,
+html.mode-justesse body.vue-live .scene {
+  display: block;
+  grid-template-columns: none;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+html.mode-justesse .panneau-droit {
+  min-width: 0;
+}
+html.mode-justesse .marque-sous::after {
+  content: " · Justesse & Son";
 }
 
 .instruments {

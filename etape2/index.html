@@ -9,6 +9,13 @@
   <title>TRUMPET&amp;CHANT — Roue des quintes</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f0e0c' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    window.TEC = window.TEC || {};
+    try {
+      TEC.roleFenetre = (new URLSearchParams(location.search).get('vue') === 'justesse') ? 'justesse' : 'commande';
+    } catch (e) { TEC.roleFenetre = 'commande'; }
+    if (TEC.roleFenetre === 'justesse') document.documentElement.classList.add('mode-justesse');
+  </script>
 </head>
 <body>
   <a class="saut-contenu" href="#panneau-parcours">Aller au parcours</a>
@@ -21,6 +28,7 @@
 
     <div class="en-tete-droite">
       <a class="btn-principal btn-projection" id="btn-ouvrir-projection" data-ouvrir-projection href="projection.html" target="tec-projection" title="Glisser la fenêtre sur le projecteur, F11 pour le plein écran. La projection suit Parcours et Répertoire de cette page.">Ouvrir la projection</a>
+      <a class="btn-principal btn-secondaire btn-justesse" id="btn-ouvrir-justesse" data-ouvrir-justesse href="index.html?vue=justesse#justesse" target="tec-justesse" title="Ouvre la justesse dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la justesse</a>
       <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
@@ -119,6 +127,7 @@
     <section class="panneau panneau-justesse" data-panneau="justesse" hidden>
       <h2>Justesse &amp; Son</h2>
       <p class="rep-meta">Accordeur, enregistrement et analyse de justesse. Tout reste dans le navigateur : rien n’est envoyé. Le micro exige https (ou http://localhost).</p>
+      <p class="rep-meta">Changer d’onglet n’arrête plus la lecture d’un parcours ou d’un morceau, ni la projection : seul un Stop explicite le fait. Quitter cet onglet coupe le micro. Si vous lancez un backtrack ici, la lecture de l’autre onglet s’arrête (et inversement), pour éviter deux sons en même temps. Le bouton « Ouvrir la justesse » ouvre une fenêtre dédiée qui n’envoie ni MIDI ni synchro de projection.</p>
       <p class="hm-alerte" id="js-alerte" hidden></p>
       <h3 class="parcours-titre">Accordeur</h3>
       <div class="js-ligne">

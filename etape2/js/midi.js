@@ -37,6 +37,17 @@
 
   function $(sel) { return document.querySelector(sel); }
 
+  function fenetreJustesse() {
+    if (global.TEC && global.TEC.roleFenetre === 'justesse') return true;
+    try {
+      if (typeof location !== 'undefined' && location.search &&
+          new URLSearchParams(location.search).get('vue') === 'justesse') {
+        return true;
+      }
+    } catch (e) { /* hors navigateur */ }
+    return false;
+  }
+
   function lireStock(cle, def) {
     try {
       const v = localStorage.getItem(cle);
@@ -105,6 +116,7 @@
   }
 
   function envoyer(octets, libelle) {
+    if (fenetreJustesse()) return false;
     const p = portCourant();
     if (!p || typeof p.send !== 'function') {
       ajouterJournal(octets, (libelle || '') + ' (aucun port sélectionné)');
@@ -352,6 +364,12 @@
   }
 
   function initialiser() {
+    if (fenetreJustesse()) {
+      etat = 'inactif';
+      messageEtat = 'Cette fenêtre Justesse n’envoie pas de MIDI (réservé à la fenêtre de commande).';
+      majAide();
+      return Promise.resolve();
+    }
     envoiAccords = lireStock(STOCK_ACCORDS, '0') === '1';
     if (!disponible()) {
       etat = 'indisponible';

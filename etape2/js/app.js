@@ -276,6 +276,51 @@
     } catch (e) { /* fichier local sans URL manipulable */ }
   }
 
+  function modeFenetreJustesse() {
+    return !!(global.TEC && global.TEC.roleFenetre === 'justesse');
+  }
+
+  let canalAudio = null;
+  function canalExclusivite() {
+    if (canalAudio) return canalAudio;
+    if (typeof BroadcastChannel === 'undefined') return null;
+    try {
+      canalAudio = new BroadcastChannel('tec-audio-exclusif');
+      canalAudio.onmessage = function (ev) {
+        const d = ev.data || {};
+        if (d.type === 'ceder' && d.source) cederAudio(d.source, { silencieux: true });
+      };
+    } catch (e) {
+      canalAudio = null;
+    }
+    return canalAudio;
+  }
+
+  /**
+   * Un seul flux de lecture à la fois (parcours, morceau du répertoire,
+   * ou backtrack de Justesse). Le micro / accordeur n’est pas coupé.
+   */
+  function cederAudio(source, opts) {
+    opts = opts || {};
+    if (source !== 'parcours' && global.TEC.UIParcours && global.TEC.UIParcours.estEnCours &&
+        global.TEC.UIParcours.estEnCours()) {
+      try { global.TEC.UIParcours.arreter(); } catch (e) { /* ignore */ }
+    }
+    if (source !== 'repertoire' && global.TEC.UIRepertoire && global.TEC.UIRepertoire.estEnCours &&
+        global.TEC.UIRepertoire.estEnCours()) {
+      try { global.TEC.UIRepertoire.arreter(); } catch (e) { /* ignore */ }
+    }
+    if (source !== 'justesse-backtrack' && global.TEC.UIJustesse && global.TEC.UIJustesse.arreterBacktrack) {
+      try { global.TEC.UIJustesse.arreterBacktrack(); } catch (e) { /* ignore */ }
+    }
+    if (!opts.silencieux) {
+      const c = canalExclusivite();
+      if (c) {
+        try { c.postMessage({ type: 'ceder', source: source }); } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
   function rafraichirParcours() {
     if (ETAT.vue === 'parcours' && global.TEC.UIParcours) {
       global.TEC.UIParcours.rafraichir();
@@ -288,18 +333,23 @@
     opts = opts || {};
     if (!vue) vue = 'parcours';
     if (vue === 'partition') vue = 'repertoire-plus';
-    if (vue !== 'repertoire' && vue !== 'repertoire-plus') {
-      ETAT.morceauId = null;
-    } else if (Object.prototype.hasOwnProperty.call(opts, 'morceauId')) {
+    if (modeFenetreJustesse()) vue = 'justesse';
+    /* On conserve le morceau en cours en changeant d’onglet, pour que la
+       lecture et le retour au Live restent possibles. */
+    if ((vue === 'repertoire' || vue === 'repertoire-plus') &&
+        Object.prototype.hasOwnProperty.call(opts, 'morceauId')) {
       ETAT.morceauId = opts.morceauId || null;
     }
     if (vue === 'repertoire' && !ETAT.morceauId) {
       /* Table des matières. */
     }
-    if (ETAT.vue !== vue && global.TEC.UIParcours) global.TEC.UIParcours.arreter();
-    if (ETAT.vue !== vue && ETAT.vue === 'justesse' && global.TEC.UIJustesse) global.TEC.UIJustesse.arreter();
-    if (ETAT.vue !== vue && global.TEC.UIRepertoire) global.TEC.UIRepertoire.arreter();
-    if (ETAT.vue !== vue && global.TEC.UIPartition) global.TEC.UIPartition.arreter();
+    /* Ne plus arrêter parcours / répertoire au changement d’onglet :
+       seul un Stop explicite (ou le lancement d’un backtrack Justesse)
+       interrompt la lecture et la projection. On coupe seulement le micro
+       en quittant Justesse. */
+    if (ETAT.vue !== vue && ETAT.vue === 'justesse' && global.TEC.UIJustesse) {
+      global.TEC.UIJustesse.arreter();
+    }
     ETAT.vue = vue;
     const vueOnglet = (vue === 'repertoire-plus') ? 'repertoire' : vue;
     const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse');
@@ -496,8 +546,10 @@
     document.querySelectorAll('.vue-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const vue = btn.getAttribute('data-vue');
-        if (vue === 'repertoire') afficherVue('repertoire', { morceauId: null });
-        else afficherVue(vue);
+        if (vue === 'repertoire') {
+          const cible = (ETAT.vue === 'repertoire-plus') ? 'repertoire-plus' : 'repertoire';
+          afficherVue(cible, { morceauId: ETAT.morceauId });
+        } else afficherVue(vue);
       });
     });
 
@@ -538,10 +590,16 @@
       document.removeEventListener('pointerdown', uneFois);
     });
 
+    canalExclusivite();
+    if (modeFenetreJustesse()) {
+      document.body.classList.add('mode-justesse');
+      document.documentElement.classList.add('mode-justesse');
+    }
+
     choisirInstrument(ETAT.instrumentId);
     selectionner(Theorie.TONALITES[init.tonaliteId] ? init.tonaliteId : 'C');
     var vueInit = 'parcours';
-    if (init.vue === 'justesse') vueInit = 'justesse';
+    if (init.vue === 'justesse' || modeFenetreJustesse()) vueInit = 'justesse';
     if (init.vue === 'repertoire' || init.vue === 'repertoire-plus') {
       vueInit = init.vue;
       ETAT.morceauId = init.morceauId || null;
@@ -565,6 +623,7 @@
   }
 
   global.TEC.afficherVue = afficherVue;
+  global.TEC.cederAudio = cederAudio;
 
 
   if (document.readyState === 'loading') {

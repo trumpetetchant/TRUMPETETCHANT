@@ -32,13 +32,16 @@ Table des matières : [etape2/#repertoire](https://trumpetetchant.github.io/TRUM
 
 ## Page de projection
 
-[projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Le bouton **Ouvrir la projection**, dans l’en-tête (et le lien de l’onglet HeavyM), ouvre cette page dans une nouvelle fenêtre 1920 × 1080, à glisser sur le projecteur (F11 pour le plein écran). La projection suit Parcours et Répertoire. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
+[projection.html](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/projection.html) est une page plein écran, sans boutons, à capturer dans HeavyM ou à envoyer au vidéoprojecteur. Elle se synchronise avec la page de commande (même origine, pas en `file://`) : paroles, portée, couleur d’accord. Le bouton **Ouvrir la projection**, dans l’en-tête (et le lien de l’onglet HeavyM), ouvre cette page dans une nouvelle fenêtre 1920 × 1080, à glisser sur le projecteur (F11 pour le plein écran). La projection suit Parcours et Répertoire. Changer d’onglet dans la page de commande n’arrête plus la lecture ni la projection : seul un Stop explicite le fait. Le son reste dans la page de commande. Dans HeavyM, capturer cette fenêtre sur une forme ; les MP4 d’accord vont sur une autre forme.
 
 Fond de la projection (noir, transparent, ou vert chroma `#00FF00` pour l’incrustation) : sélecteur dans l’onglet HeavyM, touche **B** sur la page de projection, ou `?fond=noir|transparent|vert`. Un bouton minuscule n’apparaît que lorsque la souris survole la page. Le choix est mémorisé. En transparent, la portée reste sur une carte claire.
 
 ## Justesse & Son
 
-Onglet **Justesse & Son** (remplace l’ancien onglet Session), adresse directe [etape2/#justesse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#justesse) :
+Onglet **Justesse & Son** (remplace l’ancien onglet Session), adresse directe [etape2/#justesse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#justesse). Le bouton **Ouvrir la justesse**, dans l’en-tête, ouvre une fenêtre dédiée ([etape2/?vue=justesse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/?vue=justesse#justesse), 1100 × 800) qui n’affiche que cet onglet et n’envoie ni MIDI ni synchro de projection, pour surveiller le son pendant qu’un parcours ou un morceau continue dans la fenêtre de commande.
+
+Quitter l’onglet Justesse dans la page de commande coupe le micro, mais ne stoppe pas une lecture déjà lancée. Lancer un backtrack dans Justesse arrête la lecture d’un parcours ou d’un morceau (et inversement), pour éviter deux sons en même temps. L’accordeur seul ne coupe pas la lecture.
+
 
 - Accordeur micro (détection YIN, Web Audio) : note, écart en cents avec aiguille, vert à ±10 cents. Trompette en Do (son réel) ou cornet en Si♭ (note écrite, + 1 ton). La de référence réglable (415–466 Hz).
 - Mode Silent Brass (sourdine électronique Yamaha) : choix de l’entrée audio (mémorisé), option pour désactiver l’annulation d’écho, la réduction de bruit et le contrôle automatique du gain (entrée ligne ou interface). Brancher la sortie de la Silent Brass ou de l’interface sur l’entrée micro/ligne, et écouter au casque.

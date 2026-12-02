@@ -550,6 +550,9 @@
   function lancerBacktrackParcours(tonaliteId) {
     const A = global.TEC.Audio;
     if (!A) return;
+    if (global.TEC.cederAudio) {
+      try { global.TEC.cederAudio('justesse-backtrack'); } catch (e) { /* ignore */ }
+    }
     function uneFois() {
       const prep = construireBacktrackParcours(tonaliteId, parcoursType, parcoursSens, {
         tempo: btTempo,
@@ -583,8 +586,11 @@
     const A = global.TEC.Audio;
     if (!A) return;
     const id = sel.value;
-    /* Couper une lecture déjà en cours (parcours de l'autre onglet, etc.). */
-    if (global.TEC.UIParcours && global.TEC.UIParcours.estEnCours && global.TEC.UIParcours.estEnCours()) {
+    /* Un backtrack Justesse coupe la lecture d’un parcours ou d’un morceau
+       (même fenêtre ou fenêtre de commande), pour éviter deux sons à la fois. */
+    if (global.TEC.cederAudio) {
+      try { global.TEC.cederAudio('justesse-backtrack'); } catch (e) { /* ignore */ }
+    } else if (global.TEC.UIParcours && global.TEC.UIParcours.estEnCours && global.TEC.UIParcours.estEnCours()) {
       try { global.TEC.UIParcours.arreter(); } catch (e) { /* ignore */ }
     }
     if (estParcours(id)) {
@@ -961,6 +967,7 @@
     construireBacktrackParcours: construireBacktrackParcours,
     init: init,
     arreter: function () { couperMicro(); },
+    arreterBacktrack: arreterBacktrack,
     etat: function () {
       return {
         micro: !!flux,

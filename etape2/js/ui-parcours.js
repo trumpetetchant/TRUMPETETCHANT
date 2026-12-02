@@ -164,6 +164,10 @@
     majCommandes();
     const e = etat();
     if (e.vue !== 'parcours') return;
+    if (enCours && realisationCourante) {
+      if (api.majHash) api.majHash();
+      return;
+    }
     try {
       const calc = global.TEC.Parcours.calculer(e.tonaliteId, e.parcoursType, e.parcoursSens, {
         variante: e.parcoursVariante
@@ -280,6 +284,7 @@
   function stop() { arreter(); }
 
   function demarrer() {
+    if (global.TEC.cederAudio) global.TEC.cederAudio('parcours');
     if (!realisationCourante) rafraichir();
     if (!realisationCourante || !global.TEC.Audio) return;
     const e = etat();
