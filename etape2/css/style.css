@@ -1331,3 +1331,10 @@ body.vue-live .panneau-droit { min-width: 0; }
 .panneau-roue-neon h2 { margin: 0 0 .4rem; font-family: var(--font-serif); font-size: 1.5rem; }
 .panneau-roue-neon .btn-secondaire { text-decoration: none; display: inline-flex; }
 .rn-cadre { display: block; width: 100%; height: clamp(420px, calc(100vh - 21rem), 760px); border: 0; background: #000; }
+
+/* Onglet « Scène » — ajout */
+.btn-scene { text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.panneau-scene { padding: 1.15rem 1.2rem 1.3rem; background: var(--bg-panel); border: 1px solid var(--stroke); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+.panneau-scene h2 { margin: 0 0 .4rem; font-family: var(--font-serif); font-size: 1.5rem; }
+.panneau-scene .btn-secondaire { text-decoration: none; display: inline-flex; }
+.sc-cadre { display: block; width: 100%; height: clamp(460px, calc(100vh - 19rem), 800px); border: 0; background: #000; }

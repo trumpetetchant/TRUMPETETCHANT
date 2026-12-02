@@ -1,0 +1,49 @@
+/* Scène TRUMPET&CHANT — mosaïque 2×2, un menu discret par cellule. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: #000; color: #e9e6f2; overflow: hidden;
+  font-family: "Segoe UI", "Avenir Next", "Helvetica Neue", system-ui, sans-serif; }
+
+.sc-grille {
+  position: fixed; inset: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  gap: 3px; background: #14141c;
+}
+.sc-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #050508; }
+.sc-cell iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #050508; }
+.sc-cell.sc-vide::after {
+  content: "vide"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #2b2b3a; letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; pointer-events: none;
+}
+
+/* Cellule agrandie : couvre toute la mosaïque (les autres restent en dessous, en pause pour les vues lourdes). */
+.sc-cell.sc-zoom { position: fixed; inset: 0; z-index: 20; }
+
+/* Barre de menu de la cellule : invisible, visible au survol / au focus. */
+.sc-barre {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; gap: .4rem; align-items: center; justify-content: flex-end;
+  padding: .35rem .45rem; min-height: 2.1rem;
+  background: linear-gradient(to bottom, rgba(5,5,8,.85), rgba(5,5,8,0));
+  opacity: 0; transition: opacity .18s ease;
+}
+.sc-cell:hover > .sc-barre, .sc-barre:focus-within, .sc-cell.sc-actif > .sc-barre { opacity: 1; }
+.sc-barre select, .sc-barre button, .sc-outils button {
+  font: inherit; font-size: .78rem; color: #e9e6f2;
+  background: rgba(20,20,32,.92); border: 1px solid rgba(201,163,106,.55); border-radius: 6px;
+  padding: .2rem .55rem; cursor: pointer;
+}
+.sc-barre select:hover, .sc-barre button:hover, .sc-outils button:hover { border-color: #e6c58b; }
+.sc-barre .sc-titre { margin-right: auto; font-size: .72rem; color: #8f89a0; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+
+/* Outils de la page : coin bas droit, au survol. */
+.sc-outils {
+  position: fixed; right: .6rem; bottom: .5rem; z-index: 30; display: flex; gap: .4rem;
+  opacity: 0; transition: opacity .18s ease;
+}
+.sc-outils:hover, .sc-outils:focus-within, body.sc-bouge .sc-outils { opacity: 1; }
+.sc-outils button[aria-pressed="true"] { background: #7a3d1a; border-color: #ffb066; }
+body.sc-repos, body.sc-repos * { cursor: none; }
+
+@media (max-width: 700px) {
+  .sc-grille { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+}

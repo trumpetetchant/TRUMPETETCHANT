@@ -31,6 +31,7 @@
       <a class="btn-principal btn-secondaire btn-justesse" id="btn-ouvrir-justesse" data-ouvrir-justesse href="index.html?vue=justesse#justesse" target="tec-justesse" title="Ouvre la justesse dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la justesse</a>
       <a class="btn-principal btn-secondaire btn-ambiance" id="btn-ouvrir-ambiance" data-ouvrir-ambiance href="ambiance.html" target="tec-ambiance" title="Ouvre l’ambiance (halo et vidéo) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir l’ambiance</a>
       <a class="btn-principal btn-secondaire btn-roue-neon" id="btn-ouvrir-roue-neon" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon" title="Ouvre la roue néon dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Allumer la roue</a>
+      <a class="btn-principal btn-secondaire btn-scene" id="btn-ouvrir-scene" data-ouvrir-scene href="scene.html" target="tec-scene" title="Ouvre la scène (mosaïque roue néon, ambiance, paroles, portée) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la scène</a>
       <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
@@ -53,6 +54,7 @@
     <button type="button" class="vue-btn" role="tab" data-vue="justesse">Justesse &amp; Son</button>
     <button type="button" class="vue-btn" role="tab" data-vue="ambiance">Ambiance</button>
     <button type="button" class="vue-btn" role="tab" data-vue="roue-neon">Roue néon</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="scene">Scène</button>
     <button type="button" class="vue-btn" role="tab" data-vue="heavym">HeavyM</button>
     <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
   </nav>
@@ -140,6 +142,13 @@
       <p class="rep-meta">La roue des quintes en néon : la case de l’accord joué s’allume, et des traits lumineux relient les accords successifs dans la couleur de la tonalité. Ils suivent le son de la trompette (volume, justesse, attaques) et s’effacent lentement. Le micro exige https (ou http://localhost). Changer d’onglet ne coupe ni la lecture ni la projection ; seul le micro de cet onglet est mis en pause quand on le quitte.</p>
       <p class="rep-meta"><a class="btn-principal btn-secondaire" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon">Allumer la roue dans une fenêtre séparée</a> pour la projeter (glisser la fenêtre sur le projecteur, F11 ou bouton Plein écran).</p>
       <div class="amb-hote-cadre" id="rn-hote-cadre"></div>
+    </section>
+
+    <section class="panneau panneau-scene" data-panneau="scene" hidden>
+      <h2>Scène</h2>
+      <p class="rep-meta">Mosaïque 2×2 : roue néon, ambiance, paroles et portée, toutes synchronisées avec la lecture de Parcours / Répertoire. Au survol d’une cellule, un menu change son contenu (mémorisé) et un bouton l’agrandit (double-clic sur la barre, ou touches 1 à 4 ; Échap pour revenir). Le micro se règle dans chaque vue ; le bouton « Micro » de la scène l’active dans la roue et l’ambiance.</p>
+      <p class="rep-meta"><a class="btn-principal btn-secondaire" data-ouvrir-scene href="scene.html" target="tec-scene">Ouvrir la scène dans une fenêtre séparée</a> pour la projeter (touche F ou bouton Plein écran).</p>
+      <div class="amb-hote-cadre" id="sc-hote-cadre"></div>
     </section>
 
     <section class="panneau panneau-justesse" data-panneau="justesse" hidden>
@@ -395,6 +404,7 @@
   <script src="js/justesse.js"></script>
   <script src="js/ambiance-onglet.js"></script>
   <script src="js/roue-neon-onglet.js"></script>
+  <script src="js/scene-onglet.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

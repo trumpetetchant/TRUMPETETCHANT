@@ -194,7 +194,11 @@
     }
     if (!m) return;
     if (scroller.scrollHeight > scroller.clientHeight + 8) {
-      const top = Math.max(0, (m.y || 0) - 12);
+      /* échelle réelle du SVG (cellule Scène : la portée est ajustée à la largeur) */
+      const sv = scroller.querySelector('svg');
+      const vbw = sv && sv.viewBox && sv.viewBox.baseVal ? sv.viewBox.baseVal.width : 0;
+      const k = vbw ? sv.getBoundingClientRect().width / vbw : 1;
+      const top = Math.max(0, ((m.y || 0) - 12) * (k > 0 ? k : 1));
       try { scroller.scrollTo({ top: top, behavior: 'smooth' }); }
       catch (e) { scroller.scrollTop = top; }
     }
@@ -203,6 +207,7 @@
   function assurerPortee(etat) {
     const hote = $('#proj-portee');
     if (!hote) return;
+    if (document.body.classList.contains('sv-paroles')) return; /* cellule Scène « Paroles » : pas de portée */
     let cle;
     if (etat.mode === 'morceau') cle = 'morceau|' + (etat.instrumentId || 'trompette-c');
     else cle = ['parcours', etat.tonaliteId, etat.parcoursType, etat.parcoursSens, etat.parcoursVariante, etat.instrumentId].join('|');
@@ -307,6 +312,7 @@
     const btn = $('#proj-fond-btn');
     if (btn) btn.addEventListener('click', function (ev) { ev.preventDefault(); fondSuivant(); });
     document.addEventListener('keydown', function (ev) {
+      if (document.body.classList.contains('scene-vue')) return; /* cellule Scène : ne change pas le fond de la projection */
       if (ev.key !== 'b' && ev.key !== 'B') return;
       const tag = ev.target && ev.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;

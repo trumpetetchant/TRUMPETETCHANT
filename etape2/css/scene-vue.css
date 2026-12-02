@@ -1,0 +1,134 @@
+/* Vues « Paroles » et « Portée » de la Scène — néon sur fond sombre.
+   Complète projection.css (même page, mêmes données, même BroadcastChannel). */
+@font-face {
+  font-family: 'Tilt Neon';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/TiltNeon-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Tilt Neon';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/TiltNeon-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html.scene-vue,
+html.scene-vue[data-fond] body.scene-vue,
+body.scene-vue {
+  background: #050508 !important;      /* le fond de la projection (B) ne s’applique pas ici */
+  border: 0 !important;
+}
+body.scene-vue {
+  /* teinte de l’accord, éclaircie pour rester lisible quand elle est foncée (accords mineurs) */
+  --sv-clair: color-mix(in srgb, var(--proj-accord) 55%, #fff);
+  --sv-vive: color-mix(in srgb, var(--proj-accord) 80%, #fff);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 45%, color-mix(in srgb, var(--proj-accord) 16%, transparent), transparent 70%),
+    #050508 !important;
+  transition: background .35s ease;
+  overflow: hidden;
+}
+.scene-vue .proj-fond-ui { display: none !important; }
+.scene-vue .proj-scene { padding: 1.1rem 1.4rem .9rem; gap: .5rem; min-height: 100vh; justify-content: center; }
+
+/* Attente */
+.scene-vue .proj-logo {
+  font-family: 'Tilt Neon', 'Neonderthaw', system-ui, sans-serif;
+  font-weight: 400; letter-spacing: .12em; color: #8d7a58;
+  text-shadow: 0 0 6px rgba(201,163,106,.35);
+}
+
+/* Nom d’accord / tonalité : petit, discret, en néon */
+.scene-vue .proj-accord { padding: .2rem .5rem; }
+.scene-vue .proj-accord-carre { display: none; }
+.scene-vue .proj-accord-nom,
+.scene-vue .proj-tonalite-nom {
+  font-family: 'Tilt Neon', system-ui, sans-serif; font-weight: 400;
+  color: var(--sv-vive);
+  text-shadow: 0 0 4px var(--sv-clair), 0 0 14px var(--proj-accord), 0 0 32px var(--proj-accord);
+  transition: color .3s ease, text-shadow .3s ease;
+}
+.scene-vue .proj-tonalite-meta { color: #8f89a0; }
+
+/* ───────── Paroles ───────── */
+.sv-paroles .proj-portee-bandeau { display: none !important; }
+.sv-paroles .proj-scene { justify-content: center; align-items: stretch; }
+.sv-paroles .proj-paroles { flex: 0 1 auto; padding: 0 .4rem; }
+.sv-paroles .proj-parole-courante {
+  font-family: 'Tilt Neon', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 6.2vmin + 2.2vw, 6.2rem);
+  line-height: 1.18;
+  color: #fff;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--sv-clair),
+    0 0 20px var(--proj-accord),
+    0 0 44px var(--proj-accord),
+    0 0 80px var(--proj-accord);
+  transition: text-shadow .3s ease;
+  overflow-wrap: anywhere;
+}
+.sv-paroles .proj-parole-courante.vide { color: #6c6880; text-shadow: none; }
+.sv-paroles .proj-parole-suivante {
+  font-family: 'Tilt Neon', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 3.1vmin + 1.1vw, 3.1rem);
+  color: var(--sv-clair);
+  opacity: .42;
+  text-shadow: none;
+  margin-top: .7rem;
+}
+.sv-paroles .proj-tonalite { padding-top: 0; }
+.sv-paroles .proj-tonalite-nom { font-size: clamp(1.8rem, 6vmin + 2vw, 5rem); }
+.sv-paroles .proj-accord { position: absolute; left: 0; right: 0; bottom: .5rem; }
+
+/* ───────── Portée ───────── */
+.sv-portee .proj-paroles,
+.sv-portee .proj-tonalite { display: none !important; }
+.sv-portee .proj-scene { padding: .6rem .7rem .4rem; justify-content: flex-start; }
+.sv-portee .proj-portee-bandeau {
+  background: transparent; color: var(--sv-clair);
+  border-radius: 0; padding: 0;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.sv-portee .proj-portee-bandeau::-webkit-scrollbar { display: none; }
+.sv-portee .proj-portee { min-height: 0; }
+.sv-portee .proj-portee { width: 100% !important; height: auto !important; }
+.sv-portee .proj-portee svg { width: 100% !important; max-width: none; height: auto !important; }
+
+/* Traits et notes : lignes fines lumineuses, léger halo. Mesures non courantes tamisées. */
+.sv-portee .proj-portee svg { filter: drop-shadow(0 0 2px rgba(190,205,255,.55)); opacity: .62; }
+.sv-portee .proj-portee svg g[fill="#1a1612"],
+.sv-portee .proj-portee svg text[fill="#1a1612"] { fill: #cfd8ff; stroke: #cfd8ff; }
+.sv-portee .proj-portee svg text[fill="#1a1612"] { stroke: none; }
+.sv-portee .proj-portee svg g.vf-stem { stroke: #cfd8ff; }
+.sv-portee .proj-portee svg path[stroke="#444"] { stroke: #8a93b8; }
+.sv-portee .proj-portee svg path[fill="none"] { stroke: #cfd8ff; }
+.sv-portee .proj-portee svg g.vf-stave path { stroke-width: 1px; }
+.sv-portee .proj-portee svg text[fill="#f7f3ea"] { fill: #0a0a10; }
+
+/* Mesure en cours : bandeau lumineux dans la couleur de l’accord, par-dessus la portée tamisée */
+.sv-portee .proj-portee svg { opacity: 1; }
+.sv-portee .proj-portee svg g.vf-stave,
+.sv-portee .proj-portee svg g.vf-stavenote,
+.sv-portee .proj-portee svg g.vf-beam,
+.sv-portee .proj-portee svg g.vf-stavebarline,
+.sv-portee .proj-portee svg g.vf-clef,
+.sv-portee .proj-portee svg g.vf-timesignature,
+.sv-portee .proj-portee svg g.vf-tuplet,
+.sv-portee .proj-portee svg g.vf-stavetie { opacity: .62; }
+.sv-portee .proj-portee svg .part-curseur,
+.sv-portee .proj-portee svg .portee-surligneur {
+  fill: color-mix(in srgb, var(--proj-accord) 22%, transparent);
+  stroke: var(--sv-vive); stroke-width: 2.5;
+  filter: drop-shadow(0 0 8px var(--proj-accord));
+}
+.sv-portee .proj-portee svg .part-note-curseur {
+  fill: color-mix(in srgb, var(--sv-vive) 55%, transparent);
+  stroke: #fff; stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px var(--sv-vive));
+}
+.sv-portee .proj-accord { padding: .1rem .5rem .2rem; }

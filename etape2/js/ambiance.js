@@ -690,6 +690,8 @@
       if (d.tec !== 'ambiance') return;
       if (d.action === 'pause') mettreEnPause();
       else if (d.action === 'reprendre') reprendre();
+      else if (d.action === 'micro') { if (!enPause) demarrerMicro().catch(function () {}); }
+      else if (d.action === 'micro-off') arreterMicro(false);
     });
 
     listerEntrees();

@@ -271,6 +271,8 @@
         url.hash = 'ambiance';
       } else if (ETAT.vue === 'roue-neon') {
         url.hash = 'roue-neon';
+      } else if (ETAT.vue === 'scene') {
+        url.hash = 'scene';
     } else if (ETAT.vue === 'parcours') {
         url.hash = 'parcours/' + ETAT.tonaliteId + '/' + ETAT.parcoursType + '/' + ETAT.parcoursSens + '/' + ETAT.instrumentId;
       } else {
@@ -357,8 +359,8 @@
     const vuePrec = ETAT.vue;
     ETAT.vue = vue;
     const vueOnglet = (vue === 'repertoire-plus') ? 'repertoire' : vue;
-    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon');
-    document.body.classList.toggle('vue-live', vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon');
+    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene');
+    document.body.classList.toggle('vue-live', vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene');
     const panP = $('#panneau-parcours');
     const bandeau = $('#bandeau-portee');
     const panRoue = document.querySelector('.panneau-roue');
@@ -393,6 +395,10 @@
     /* Roue néon : même principe (cadre chargé à la première ouverture, micro en pause en quittant). */
     if (global.TEC.OngletRoueNeon && (vue === 'roue-neon' || vuePrec === 'roue-neon')) {
       global.TEC.OngletRoueNeon.surAffichage(vue === 'roue-neon');
+    }
+    /* Scène : même principe. */
+    if (global.TEC.OngletScene && (vue === 'scene' || vuePrec === 'scene')) {
+      global.TEC.OngletScene.surAffichage(vue === 'scene');
     }
   }
 
@@ -450,7 +456,7 @@
   function onClavier(ev) {
     const tag = ev.target && ev.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus' || ETAT.vue === 'justesse' || ETAT.vue === 'ambiance' || ETAT.vue === 'roue-neon') return;
+    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus' || ETAT.vue === 'justesse' || ETAT.vue === 'ambiance' || ETAT.vue === 'roue-neon' || ETAT.vue === 'scene') return;
     const t = Theorie.getTonalite(ETAT.tonaliteId);
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
       ev.preventDefault();
@@ -502,6 +508,9 @@
       }
       if (parts[0] === 'roue-neon') {
         return { vue: 'roue-neon', tonaliteId: 'C', type: null, sens: null, instrumentId: null };
+      }
+      if (parts[0] === 'scene') {
+        return { vue: 'scene', tonaliteId: 'C', type: null, sens: null, instrumentId: null };
       }
       if (parts[0] === 'partition' || h === 'partition') {
         return { vue: 'repertoire-plus', tonaliteId: 'C', type: null, sens: null, instrumentId: null, morceauId: 'la-the-nana' };
@@ -622,6 +631,7 @@
     if (init.vue === 'justesse' || modeFenetreJustesse()) vueInit = 'justesse';
     else if (init.vue === 'ambiance') vueInit = 'ambiance';
     else if (init.vue === 'roue-neon') vueInit = 'roue-neon';
+    else if (init.vue === 'scene') vueInit = 'scene';
     if (init.vue === 'repertoire' || init.vue === 'repertoire-plus') {
       vueInit = init.vue;
       ETAT.morceauId = init.morceauId || null;
@@ -638,6 +648,8 @@
         afficherVue('ambiance');
       } else if (lu.vue === 'roue-neon') {
         afficherVue('roue-neon');
+      } else if (lu.vue === 'scene') {
+        afficherVue('scene');
       } else if (lu.vue === 'parcours') {
         if (lu.type) ETAT.parcoursType = lu.type;
         if (lu.sens) ETAT.parcoursSens = lu.sens;

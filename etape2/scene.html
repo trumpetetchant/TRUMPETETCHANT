@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050508">
+  <meta name="description" content="TRUMPET&amp;CHANT — Scène : mosaïque 2×2 (roue néon, ambiance, paroles, portée) synchronisée avec la page de commande.">
+  <title>TRUMPET&amp;CHANT — Scène</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23050508' stroke='%23c9a36a' stroke-width='3'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23c45c28'/%3E%3Crect x='34' y='34' width='16' height='16' fill='%23c9a36a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/scene.css">
+</head>
+<body>
+  <main class="sc-grille" id="sc-grille" aria-label="Scène : mosaïque de quatre vues"></main>
+
+  <div class="sc-outils" id="sc-outils">
+    <button type="button" id="sc-micro" aria-pressed="false" title="Active le micro dans la roue néon et l’ambiance (chaque vue ouvre son propre accès au micro)">Micro</button>
+    <button type="button" id="sc-plein" title="Plein écran de la page (touche F)">Plein écran</button>
+    <button type="button" id="sc-reinit" title="Roue néon · Ambiance · Paroles · Portée">Réinitialiser</button>
+  </div>
+
+  <script src="js/scene.js"></script>
+</body>
+</html>

@@ -914,6 +914,8 @@
       const d = ev.data || {};
       if (d.tec !== 'roue-neon') return;
       if (d.action === 'pause') mettreEnPause(); else if (d.action === 'reprendre') reprendre();
+      else if (d.action === 'micro') { if (!enPause) demarrerMicro().catch(function () {}); }
+      else if (d.action === 'micro-off') arreterMicro(false);
     });
 
     if (document.fonts && document.fonts.load) {
