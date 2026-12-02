@@ -135,10 +135,46 @@
         </div>
         <p class="js-cents" id="js-cents" aria-live="polite"></p>
       </div>
+      <h3 class="parcours-titre">Silent Brass / entrée</h3>
+      <aside class="js-encadre" id="js-encadre-sb">
+        <p><strong>Silent Brass</strong> (sourdine électronique Yamaha)&nbsp;: branchez la sortie de la Silent Brass, ou d’une interface audio, sur l’entrée micro ou ligne de l’ordinateur. Écoutez au casque pour que le backtrack ne repasse pas dans l’enregistrement.</p>
+      </aside>
+      <div class="js-ligne">
+        <label class="hm-label">Entrée audio
+          <select id="js-entree" aria-label="Entrée audio">
+            <option value="">Entrée par défaut</option>
+          </select>
+        </label>
+        <label class="hm-check js-check-bloc"><input type="checkbox" id="js-sans-traitement"> <span>Désactiver l’annulation d’écho, la réduction de bruit et le contrôle automatique du gain <span class="js-check-hint">recommandé pour une entrée ligne ou Silent Brass</span></span></label>
+      </div>
       <h3 class="parcours-titre">Enregistrement</h3>
       <div class="js-ligne">
         <label class="hm-check"><input type="checkbox" id="js-avec-backtrack"> Lancer en même temps le backtrack de</label>
-        <label class="hm-label"><select id="js-morceau" aria-label="Morceau du backtrack"></select></label>
+        <label class="hm-label"><select id="js-morceau" aria-label="Backtrack (parcours ou morceau)"></select></label>
+      </div>
+      <div class="js-opts-parcours" id="js-opts-parcours" hidden>
+        <div class="parcours-groupe" role="radiogroup" aria-label="Type de parcours">
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-js-parcours-type="2nds">2nds<span class="instrument-hint">secondes</span></button>
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-js-parcours-type="3rds">3rds<span class="instrument-hint">tierces</span></button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-js-parcours-type="4ths">4ths<span class="instrument-hint">quartes / quintes</span></button>
+        </div>
+        <div class="parcours-groupe" role="radiogroup" aria-label="Sens du parcours">
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-js-parcours-sens="aller">Aller</button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-js-parcours-sens="retour">Retour</button>
+        </div>
+        <div class="parcours-groupe" id="js-variante" role="radiogroup" aria-label="Variante du mineur" hidden>
+          <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-js-parcours-variante="naturel">Naturel</button>
+          <button type="button" class="instrument-btn" role="radio" aria-checked="false" data-js-parcours-variante="harmonique">Harmonique</button>
+        </div>
+        <label class="tempo-label" for="js-tempo">
+          Tempo
+          <input type="range" id="js-tempo" min="50" max="140" value="80" step="5">
+          <span id="js-tempo-val">80</span>
+        </label>
+        <label class="live-opt"><input type="checkbox" id="js-bt-boucle" checked> Boucle</label>
+        <label class="live-opt"><input type="checkbox" id="js-bt-basse"> Basse</label>
+        <label class="live-opt"><input type="checkbox" id="js-bt-clic"> Clic</label>
+        <p class="js-bt-ligne" id="js-bt-ligne"></p>
       </div>
       <p class="js-conseil">Avec le backtrack, mettez un casque : sinon le haut-parleur repasse dans le micro et fausse l’analyse.</p>
       <div class="rep-actions">
@@ -242,6 +278,12 @@
           <label class="live-opt"><input type="checkbox" id="rep-opt-basse"> Basse</label>
           <label class="live-opt"><input type="checkbox" id="rep-opt-clic"> Clic</label>
         </div>
+        <label class="tempo-label" for="rep-tempo">
+          Tempo
+          <input type="range" id="rep-tempo" min="50" max="140" value="120" step="1">
+          <input type="number" id="rep-tempo-champ" min="50" max="140" value="120" step="1" inputmode="numeric" aria-label="Tempo en noires par minute">
+          <span class="tempo-unite">noires/min</span>
+        </label>
       </div>
       <div class="live-paroles" id="live-paroles" aria-live="polite">
         <p class="live-parole-courante" id="live-parole-courante"></p>

@@ -786,6 +786,22 @@ body {
   font-size: 0.8rem;
 }
 
+.tempo-label input[type="number"] {
+  width: 3.6rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  background: var(--bg-elev);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.live-lecture .tempo-label {
+  margin-top: 0.35rem;
+}
+
 .bandeau-portee {
   margin: 0 var(--gutter) 1.5rem;
   padding: 1rem 1.1rem 1.15rem;
@@ -1228,4 +1244,12 @@ body.vue-live .panneau-droit { min-width: 0; }
 .js-l.juste::before { background: #6fbf73; }
 .js-l.haut::before { background: #e0884a; }
 .js-l.bas::before { background: #6a9ee0; }
-#js-dl[hidden], #js-alerte[hidden] { display: none !important; }
+#js-dl[hidden], #js-alerte[hidden], #js-opts-parcours[hidden], #js-variante[hidden] { display: none !important; }
+.js-encadre { margin: 0 0 1rem; padding: .75rem 1rem; background: var(--bg-elev); border: 1px solid var(--stroke); border-left: 3px solid var(--brass); border-radius: var(--radius-s); color: var(--text-dim); font-size: .9rem; max-width: 48rem; }
+.js-encadre p { margin: 0; }
+.js-encadre strong { color: var(--text); }
+.js-ligne .hm-label select { min-width: 16rem; }
+.js-check-bloc { align-items: flex-start; max-width: 36rem; margin: 0; }
+.js-check-hint { display: block; font-size: .8rem; color: var(--text-faint); margin-top: .15rem; }
+.js-opts-parcours { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.1rem; margin: -.2rem 0 1rem; padding: .75rem 1rem; background: var(--bg-elev); border: 1px solid var(--stroke); border-radius: var(--radius-s); }
+.js-bt-ligne { flex: 1 1 100%; margin: 0; color: var(--text-dim); font-size: .88rem; font-variant-numeric: tabular-nums; }

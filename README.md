@@ -41,7 +41,8 @@ Fond de la projection (noir, transparent, ou vert chroma `#00FF00` pour l’incr
 Onglet **Justesse & Son** (remplace l’ancien onglet Session), adresse directe [etape2/#justesse](https://trumpetetchant.github.io/TRUMPETETCHANT/etape2/#justesse) :
 
 - Accordeur micro (détection YIN, Web Audio) : note, écart en cents avec aiguille, vert à ±10 cents. Trompette en Do (son réel) ou cornet en Si♭ (note écrite, + 1 ton). La de référence réglable (415–466 Hz).
-- Enregistrement (MediaRecorder, webm/ogg) : Enregistrer, Stop, Réécouter, Télécharger. Option : lancer en même temps le backtrack d’un morceau du répertoire. Mettre un casque, sinon le haut-parleur repasse dans le micro.
+- Mode Silent Brass (sourdine électronique Yamaha) : choix de l’entrée audio (mémorisé), option pour désactiver l’annulation d’écho, la réduction de bruit et le contrôle automatique du gain (entrée ligne ou interface). Brancher la sortie de la Silent Brass ou de l’interface sur l’entrée micro/ligne, et écouter au casque.
+- Enregistrement (MediaRecorder, webm/ogg) : Enregistrer, Stop, Réécouter, Télécharger. Option : lancer en même temps un backtrack, au choix un parcours (accords en rondes, tempo réglable, boucle, basse et clic optionnels) ou un morceau du répertoire. Mettre un casque, sinon le haut-parleur repasse dans le micro.
 - Analyse après Stop : courbe de justesse en cents, notes segmentées, % de notes justes, trop haut / trop bas.
 
 Tout reste dans le navigateur. Le micro exige https (GitHub Pages) ou http://localhost.
