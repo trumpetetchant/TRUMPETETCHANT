@@ -200,6 +200,7 @@
         symbole: symboleReel,
         degre: acc.degre || '',
         qualite: acc.qualite,
+        fondamentale: acc.fondamentale,
         symboleReel: symboleReel,
         iq: Th.indexQuinteDeNote(acc.fondamentale)
       };
@@ -210,6 +211,7 @@
       symbole: typo(Th.symboleAccord({ fondamentale: tecr.tonique, qualite: qualite })),
       degre: acc.degre || '',
       qualite: qualite,
+      fondamentale: tecr.tonique,
       symboleReel: symboleReel,
       iq: Th.indexQuinteDeNote(tecr.tonique)
     };
@@ -636,6 +638,7 @@
       symbole: aff.symbole,
       degre: aff.degre,
       qualite: aff.qualite,
+      fondamentale: aff.fondamentale,
       couleur: coul,
       mesure: mesureEnCours
     };

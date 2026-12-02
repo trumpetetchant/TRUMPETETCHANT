@@ -25,7 +25,7 @@
   const STOCK_JUSTESSE = 'tec-justesse';
   const NOMS = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
   const DOSSIER_VIDEOS = 'media/ambiance/';
-  const FONDU_MS = 1500;
+  const FONDU_MS = 300;      /* fondu court par défaut, adapté au tempo (voir dureeFonduMs) */
   const TOL_JUSTE = 10;      /* cents : en dessous, couleur parfaitement stable */
   const TOL_FAUX = 40;       /* cents : au-delà, vibration maximale */
   const PAS_HAUTEUR_MS = 35; /* détection de hauteur ~28 fois / s (le RMS, lui, est à chaque image) */
@@ -55,14 +55,35 @@
     return 0;
   }
 
+  /** Comme le mapping MIDI : seul « min » / « mineur » va vers la vidéo mineure.
+   *  Diminué et augmenté prennent la majeure de la même fondamentale. */
+  function estMineurQualite(q) {
+    const s = String(q || '').toLowerCase();
+    return s === 'min' || s === 'mineur' || s === 'm';
+  }
+
   /**
-   * Accord { pc, mineur } d’après l’état diffusé : on remonte de la couleur de l’accord
-   * (teinte = position sur la roue, luminosité = majeur / mineur), qui ne dépend pas
-   * de l’instrument. Repli : lecture du symbole (Am, F♯°, B♭…).
+   * Accord { pc, mineur } d’après l’état diffusé.
+   * Ordre : fondamentale + qualité (préféré), puis symbole (Am, F♯°, B♭…),
+   * puis la couleur (teinte = position sur la roue, luminosité = majeur / mineur).
    */
-  function accordDepuisEtat(etat, Couleurs) {
+  function accordDepuisEtat(etat, Couleurs, Theorie) {
     const acc = etat && etat.accord;
     if (!acc) return null;
+    const Th = Theorie || (global.TEC && global.TEC.Theorie);
+    if (acc.fondamentale && Th && typeof Th.pitchClass === 'function') {
+      try {
+        return { pc: Th.pitchClass(acc.fondamentale), mineur: estMineurQualite(acc.qualite) };
+      } catch (e) { /* repli sur le symbole ou la couleur */ }
+    }
+    const m = String(acc.symboleReel || acc.symbole || '').match(/^([A-G])([#♯b♭]?)(.*)$/);
+    if (m) {
+      const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]];
+      const alt = (m[2] === '#' || m[2] === '♯') ? 1 : ((m[2] === 'b' || m[2] === '♭') ? -1 : 0);
+      const reste = m[3] || '';
+      const mineur = acc.qualite ? estMineurQualite(acc.qualite) : /^m(?!aj)/.test(reste);
+      return { pc: ((base + alt) % 12 + 12) % 12, mineur: mineur };
+    }
     const c = Couleurs || (global.TEC && global.TEC.Couleurs);
     const hsl = lireHsl(acc.couleur);
     if (hsl && c) {
@@ -71,12 +92,18 @@
       const seuil = (c.LUMINOSITE_MAJEUR + c.LUMINOSITE_MINEUR) / 2;
       return { pc: (7 * iq) % 12, mineur: hsl.l < seuil };
     }
-    const m = String(acc.symboleReel || acc.symbole || '').match(/^([A-G])([#♯b♭]?)(.*)$/);
-    if (!m) return null;
-    const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]];
-    const alt = (m[2] === '#' || m[2] === '♯') ? 1 : ((m[2] === 'b' || m[2] === '♭') ? -1 : 0);
-    const reste = m[3] || '';
-    return { pc: ((base + alt) % 12 + 12) % 12, mineur: /^m(?!aj)/.test(reste) };
+    return null;
+  }
+
+  /**
+   * Durée du fondu enchaîné, adaptée au tempo.
+   * Environ 300 ms à 80 noires/min, raccourcie si le temps est plus court
+   * pour que le changement soit posé avant l’accord suivant.
+   */
+  function dureeFonduMs(tempo) {
+    const bpm = (tempo >= 40 && tempo <= 240) ? Number(tempo) : 80;
+    const beatMs = 60000 / bpm;
+    return Math.round(clamp(Math.min(FONDU_MS, beatMs * 0.4), 120, FONDU_MS));
   }
 
   /** Tonalité { pc, mineur } d’après l’état (tonaliteId du site : 'C', 'F#m', 'Bb'…). */
@@ -106,6 +133,7 @@
   const Ambiance = {
     lireHsl: lireHsl, numeroVideo: numeroVideo, urlVideo: urlVideo,
     accordDepuisEtat: accordDepuisEtat, tonaliteDepuisEtat: tonaliteDepuisEtat,
+    estMineurQualite: estMineurQualite, dureeFonduMs: dureeFonduMs,
     approcherTeinte: approcherTeinte, fauxDe: fauxDe
   };
   TEC.Ambiance = Ambiance;
@@ -204,8 +232,15 @@
     fondu(urlVideo(c.pc, c.mineur));
   }
 
+  function appliquerDureeFondu() {
+    const ms = dureeFonduMs(dernierEtat && dernierEtat.tempo);
+    document.documentElement.style.setProperty('--amb-fondu', ms + 'ms');
+    return ms;
+  }
+
   function fondu(url) {
     const mon = ++jeton;
+    const ms = appliquerDureeFondu();
     const suivante = videos[1 - videoActive];
     const ancienne = videos[videoActive];
     const basculer = function () {
@@ -215,7 +250,7 @@
       videoActive = 1 - videoActive;
       window.setTimeout(function () {
         if (mon === jeton && videos[1 - videoActive] === ancienne) ancienne.pause();
-      }, FONDU_MS + 200);
+      }, ms + 200);
     };
     suivante.onloadeddata = function () { suivante.onloadeddata = null; basculer(); };
     suivante.onerror = function () { suivante.onerror = null; /* le fond reste la couleur unie */ };
@@ -243,9 +278,13 @@
   function majEtatTexte(note) {
     const parts = [];
     if (sourceMode === 'suivre') {
-      parts.push(dernierEtat && dernierEtat.enCours && dernierEtat.mode !== 'attente'
-        ? 'Lecture : ' + (dernierEtat.mode === 'morceau' ? (dernierEtat.titre || 'morceau') : 'parcours')
-        : 'En attente de la lecture');
+      if (dernierEtat && dernierEtat.enCours && dernierEtat.mode !== 'attente') {
+        const src = dernierEtat.mode === 'morceau' ? (dernierEtat.titre || 'morceau') : 'parcours';
+        const acc = (suit === 'accord' && cibleCourante) ? (' · ' + nomCible(cibleCourante)) : '';
+        parts.push('Lecture : ' + src + acc);
+      } else {
+        parts.push('En attente de la lecture');
+      }
     } else parts.push('Tonalité manuelle');
     if (note) parts.push(note);
     etat(parts.join(' · '));
@@ -424,10 +463,12 @@
     let teinteCible = S.teinte;
     if (S.note && S.stable >= 2 && S.niveau > 0.02) {
       teinteCible = Couleurs.teinte(indexQuinteDePc(S.note.pc));
-    } else if (t - S.vuLe > 700 && couleurAccordHsl) {
+    } else if (couleurAccordHsl) {
       teinteCible = couleurAccordHsl.h;
     }
-    S.teinte = approcherTeinte(S.teinte, teinteCible, 1 - Math.exp(-dt * 7));
+    /* Plus vif vers la couleur d’accord (changement de mesure), plus doux sur la note jouée. */
+    const vitesseTeinte = (S.note && S.niveau > 0.02) ? 7 : 12;
+    S.teinte = approcherTeinte(S.teinte, teinteCible, 1 - Math.exp(-dt * vitesseTeinte));
 
     /* Justesse : 0 = juste, 1 = faux, lissé. */
     const fauxCible = (S.note && S.niveau > 0.02) ? fauxDe(S.note.cents) : 0;

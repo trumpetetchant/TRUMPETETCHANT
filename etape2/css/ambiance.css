@@ -17,11 +17,11 @@ body { position: relative; }
 
 .amb-scene {
   position: fixed; inset: 0; overflow: hidden;
-  background-color: #14100c; transition: background-color 1.4s ease;
+  background-color: #14100c; transition: background-color var(--amb-fondu, 300ms) ease;
 }
 .amb-video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  opacity: 0; transition: opacity 1.4s ease; pointer-events: none;
+  opacity: 0; transition: opacity var(--amb-fondu, 300ms) ease; pointer-events: none;
 }
 .amb-video.visible { opacity: 1; }
 .amb-scene.sans-video .amb-video { opacity: 0; }

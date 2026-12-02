@@ -213,6 +213,7 @@
         symboleReel: typo(et.symboleReel),
         degre: et.accordEcrit && et.accordEcrit.degre,
         qualite: et.accordReel && et.accordReel.qualite,
+        fondamentale: et.accordReel && et.accordReel.fondamentale,
         couleur: coul
       } : null
     });
