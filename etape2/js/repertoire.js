@@ -99,11 +99,17 @@
   function dureeEntree(entree) {
     if (!entree) return 0;
     const p = global.TEC.PARTITIONS && global.TEC.PARTITIONS[entree.id];
+    const L = global.TEC.LectureMorceau;
     const bpm = (p && p.tempo && p.tempo.noire) || entree.tempo || 120;
+    if (p && L && L.dureeTotale) {
+      const d = L.dureeTotale(entree.id, { tempo: bpm, id: entree.id });
+      if (d) return d;
+    }
     const beats = (p && p.metrique && p.metrique.n) || 4;
+    const den = (p && p.metrique && p.metrique.d) || 4;
     const mes = p ? (p.nbMesures || (p.mesures && p.mesures.length) || 0) : 0;
     const tours = (p && p.harmonisation && p.harmonisation.parolesSync && p.harmonisation.parolesSync.nbTours) || 1;
-    if (mes) return mes * beats * 60 / bpm * tours;
+    if (mes) return mes * beats * (4 / den) * 60 / bpm * tours;
     const pts = entree.points || [];
     let max = 0;
     pts.forEach(function (pt) { if (pt.temps > max) max = pt.temps; });
@@ -387,7 +393,11 @@
     }
   }
 
-  function tempsLocal(p, mesure, tick) {
+  function tempsLocal(p, mesure, tick, tour) {
+    const L = global.TEC.LectureMorceau;
+    if (L && L.tempsDe) {
+      return L.tempsDe(mesure, tick || 0, tour, { id: p && p.id, tempo: tempoEffectif() });
+    }
     const bpm = tempoEffectif();
     const div = p.division || 480;
     const spt = (60 / bpm) / div;
@@ -414,18 +424,11 @@
     const p = partition();
     if (!p) return [];
     appliquerTempoLecture();
-    const L = global.TEC.LectureMorceau;
-    const optsT = { tempo: tempoEffectif() };
-    const dureeTour = (L && L.dureeEcriture) ? L.dureeEcriture(1, null, optsT) : dureeScore();
-    const dureeT1 = (L && L.dureeEcriture) ? L.dureeEcriture(debut, null, optsT) : (dureeTour - tempsLocal(p, debut, 0));
-    const t0abs = tempsLocal(p, debut, 0);
+    const t0abs = tempsLocal(p, debut, 0, 1);
     const out = [];
     parolesSync().forEach(function (e) {
       const tour = e.tour || 1;
-      const tLocal = tempsLocal(p, e.mesure, e.tick || 0);
-      let tAbs;
-      if (tour === 1) tAbs = tLocal - t0abs;
-      else tAbs = dureeT1 + (tour - 2) * dureeTour + tLocal;
+      const tAbs = tempsLocal(p, e.mesure, e.tick || 0, tour) - t0abs;
       if (tAbs >= -0.02) {
         out.push({
           ligne: e.ligne,
@@ -804,8 +807,8 @@
     try {
       tourCourant = 1;
       duree = dureeLecture(1);
-      const durMes = Lecture && Lecture.dureeMesure ? Lecture.dureeMesure(null, { tempo: tempoEffectif() }) : 3;
-      temps = (Math.max(1, debut) - 1) * durMes;
+      const pT = partition();
+      temps = pT ? tempsLocal(pT, Math.max(1, debut), 0, 1) : 0;
       enCours = true;
       dernierHorloge = performance.now();
       majBoutonLancer();

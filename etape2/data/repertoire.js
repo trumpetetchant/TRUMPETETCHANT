@@ -10,6 +10,12 @@
  * 5 tours) : un tour = 33 s, durée totale = 2 min 45 s.
  * « Syracuse » (Henri Salvador) : texte des paroles repris tel quel du PDF fourni
  * par Mathieu ; noire = 120 (défaut MuseScore, à valider), 34 mesures, 1 tour = 1 min 08 s.
+ * « Est-ce ainsi que les hommes vivent » (Léo Ferré / Louis Aragon) : noire = 120,
+ * couplet 4/4 puis refrain 3/4, 20 mesures écrites, 34 s.
+ * « Les feuilles mortes » (Joseph Kosma / Jacques Prévert) : noire = 70, 29 mesures
+ * avec reprise et voltas (44 mesures entendues, 2 min 31 s).
+ * « Les passantes » (Georges Brassens / Antoine Pol) : 6/8, noire = 120 (défaut, à
+ * valider), 21 mesures écrites, 7 tours proposés pour les 7 strophes (2 min 52 s).
  */
 (function (global) {
   'use strict';
@@ -17,6 +23,12 @@
   const LA_THE_NANA_PAROLES = "LA « THE NANA »\nLa \"the nana\"\nC'est dans la voix et dans le geste, la \"the nana\"\nC'est the nana avec un zeste, la \"the nana\"\nQuant à la jupe à ras l'bonbon, la \"the nana\"\nC'est pas compliqué mais c'est bon\nLa \"the nana\"\nQue ça vous mate ou qu'ça vous touche, la \"the nana\"\nC'est l'eau courante au fond d'la bouche, la \"the nana\"\nEt quand ça vous r'file une galoche, la \"the nana\"\nTu joues complet dans ton cinoche\nLa \"the nana\"\nC'est dans la taille et dans le faste, la \"the nana\"\nC'est the nana et puis c'est baste, la \"the nana\"\nQuant à chômer devant son cul, la \"the nana\"\nLes chômeurs ça court pas les rues\nLa \"the nana\"\nQue ça se traîne ou qu'ça s'trimballe, la \"the nana\"\nAu septième ciel tu fais tes malles, la \"the nana\"\nEt tu lui red'mandes un ticket, la \"the nana\"\nPour t'emballer au bout du quai\nLa \"the nana\"\nC'est du jasmin sous une guenille, la \"the nana\"\nDu cousu-main en espadrilles, la \"the nana\"\nC'est une prison dans sa bastille, la \"the nana\"\nC'est du vison en haut des quilles\nLa \"the nana\"\nQuand ça t'emballe au bout d'la rue, la \"the nana\"\nÇa t'fait marron et ça t'lâche plus, la \"the nana\"\nQuand ça vient lire au fond du paje, la \"the nana\"\nT'as même plus l'temps d'tourner les pages\nLa \"the nana\"\nC'est des baisers, c'est des caresses, la \"the nana\"\nÀ t'défoncer le tiroir-caisse, la \"the nana\"\nC'est d'la panthère qu'on t'sert en tasse, la \"the nana\"\nFaut laisser faire et puis ça passe\nLa \"the nana\"\nC'est comme un ange qu'aurait pas d'ailes, la \"the nana\"\nC'est un jouet au bout d'une ficelle, la \"the nana\"\nC'est un chagrin qui va tout nu, la \"the nana\"\nC'est un cri perdu dans la rue\nLa \"the nana\"\nC'est dans la voix et dans le geste, la \"the nana\"\nC'est the nana avec un zeste, la \"the nana\"\nQuant à la jupe à ras l'bonbon, la \"the nana\"\nC'est pas qu'c'est gagné\nMais c'est bon\n";
 
   const SYRACUSE_PAROLES = "SYRACUSE\n\nJ'aimerais tant voir Syracuse\nL'île de Pâques et Kairouan\nEt les grands oiseaux qui s'amusent\nÀ glisser l'aile sous le vent\n\nVoir les jardins de Babylone\nEt le palais du grand Lama\nRêver des amants de Vérone\nAu sommet du Fuji-Yama\n\nVoir le pays du matin calme\nAller pêcher au cormoran\nEt m'enivrer de vin de palme\nEn écoutant chanter le vent\n\nAvant que ma jeunesse s'use\nEt que mes printemps soient partis\nJ'aimerais tant voir Syracuse\nPour m'en souvenir à Paris\n\nParoliers : Henri Salvador / Bernard Dimey\n";
+
+  const EST_CE_AINSI_PAROLES = "EST-CE AINSI QUE LES HOMMES VIVENT\nTout est affaire de décor\nChanger de lit, changer de corps\nÀ quoi bon puisque c'est encore moi\nQui moi-même me trahis\nMoi qui me traîne et m'éparpille\nEt mon ombre se déshabille\nDans les bras semblables des filles\nOù j'ai cru trouver un pays\nCœur léger, cœur changeant, cœur lourd\nLe temps de rêver est bien court\nQue faut-il faire de mes jours?\nQue faut-il faire de mes nuits?\nJe n'avais amour ni demeure\nNulle part où je vive ou meure\nJe passais comme la rumeur\nJe m'endormais comme le bruit\nEst-ce ainsi que les hommes vivent?\nEt leurs baisers au loin les suivent\nC'était un temps déraisonnable\nOn avait mis les morts à table\nOn faisait des châteaux de sable\nOn prenait les loups pour des chiens\nTout changeait de pôle et d'épaule\nLa pièce était-elle ou non drôle?\nMoi, si j'y tenais mal mon rôle\nC'était de n'y comprendre rien\nDans le quartier Hohenzollern\nEntre la Sarre et les casernes\nComme les fleurs de la luzerne\nFleurissaient les seins de Lola\nElle avait un cœur d'hirondelle\nSur le canapé du bordel\nJe venais m'allonger près d'elle\nDans les hoquets du pianola\nEst-ce ainsi que les hommes vivent?\nEt leurs baisers au loin les suivent\nLe ciel était gris de nuages\nIl y volait des oies sauvages\nQui criaient la mort au passage\nAu-dessus des maisons des quais\nJe les voyais par la fenêtre\nLeur chant triste entrait dans mon être\nEt je croyais y reconnaître du Rainer Maria Rilke\nElle était brune et pourtant blanche\nSes cheveux tombaient sur ses hanches\nEt la semaine et le dimanche\nElle ouvrait à tous ses bras nus\nElle avait des yeux de faïence\nEt travaillait avec vaillance\nPour un artilleur de Mayence\nQui n'en est jamais revenu\nEst-ce ainsi que les hommes vivent?\nEt leurs baisers au loin les suivent\nIl est d'autres soldats en ville\nEt la nuit, montent les civils\nRemets du Rimmel à tes cils\nLola, qui t'en iras bientôt\nEncore un verre de liqueur\nCe fut en avril, à cinq heures\nAu petit jour que dans ton cœur\nUn dragon plongea son couteau\nEst-ce ainsi que les hommes vivent?\nEt leurs baisers au loin les suivent\nComme des soleils révolus\nParoliers : Léo Ferré / Louis Aragon\n";
+
+  const FEUILLES_MORTES_PAROLES = "LES FEUILLES MORTES\nOh, je voudrais tant que tu te souviennes\nDes jours heureux où nous étions amis\nEn ce temps-là, la vie était plus belle\nEt le soleil plus brûlant qu'aujourd'hui\nLes feuilles mortes se ramassent à la pelle\nTu vois, je n'ai pas oublié\nLes feuilles mortes se ramassent à la pelle\nLes souvenirs et les regrets aussi\nEt le vent du Nord les emporte\nDans la nuit froide de l'oubli\nTu vois, je n'ai pas oublié\nLa chanson que tu me chantais\nC'est une chanson qui nous ressemble\nToi tu m'aimais, et je t'aimais\nNous vivions tous les deux ensemble\nToi qui m'aimais, moi qui t'aimais\nMais la vie sépare ceux qui s'aiment\nTout doucement, sans faire de bruit\nEt la mer efface sur le sable\nLes pas des amants désunis\nMais la vie sépare ceux qui s'aiment\nTout doucement, sans faire de bruit\nEt la mer efface sur le sable\nLes pas des amants désunis\nParoliers : Jacques Prévert / Joseph Kosma\n";
+
+  const PASSANTES_PAROLES = "LES PASSANTES\nJe veux dédier ce poème\nÀ toutes les femmes qu'on aime\nPendant quelques instants secrets\nÀ celles qu'on connaît à peine\nQu'un destin différent entraîne\nEt qu'on ne retrouve jamais\nÀ celle qu'on voit apparaître\nUne seconde à sa fenêtre\nEt qui, preste, s'évanouit\nMais dont la svelte silhouette\nEst si gracieuse et fluette\nQu'on en demeure épanoui\nÀ la compagne de voyage\nDont les yeux, charmant paysage\nFont paraître court le chemin\nQu'on est seul, peut-être, à comprendre\nEt qu'on laisse pourtant descendre\nSans avoir effleuré la main\nÀ celles qui sont déjà prises\nEt qui, vivant des heures grises\nPrès d'un être trop différent\nVous ont, inutile folie\nLaissé voir la mélancolie\nD'un avenir désespérant\nChères images aperçues\nEspérances d'un jour déçues\nVous serez dans l'oubli demain\nPour peu que le bonheur survienne\nIl est rare qu'on se souvienne\nDes épisodes du chemin\nMais si l'on a manqué sa vie\nOn songe avec un peu d'envie\nÀ tous ces bonheurs entrevus\nAux baisers qu'on n'osa pas prendre\nAux cœurs qui doivent vous attendre\nAux yeux qu'on n'a jamais revus\nAlors, aux soirs de lassitude\nTout en peuplant sa solitude\nDes fantômes du souvenir\nOn pleure les lèvres absentes\nDe toutes ces belles passantes\nQue l'on n'a pas su retenir\nParoliers : Georges Charles Brassens / Antoine Pol\n";
 
     const morceaux = [
     {
@@ -58,6 +70,58 @@
         { id: "s4", nom: "Strophe 4", temps: 48 },
         { id: "tenue", nom: "Tenue", temps: 62 },
         { id: "fin", nom: "Fin", temps: 68 }
+      ]
+    },
+    {
+      id: 'est-ce-ainsi-que-les-hommes-vivent',
+      titre: 'Est-ce ainsi que les hommes vivent',
+      auteur: 'Léo Ferré',
+      tonalite: 'Fm',
+      tempo: 120,
+      fichier: 'data/partitions/est_ce_ainsi_que_les_hommes_vivent.js',
+      paroles: EST_CE_AINSI_PAROLES,
+      /* 4/4 : 2 s / mesure (noire = 120) ; 3/4 à partir de la mesure 9 : 1,5 s / mesure. */
+      points: [
+        { id: "s1", nom: "Strophe 1", temps: 0 },
+        { id: "cadence", nom: "Cadence", temps: 16 },
+        { id: "refrain", nom: "Refrain", temps: 20.5 },
+        { id: "fin", nom: "Fin", temps: 34 }
+      ]
+    },
+    {
+      id: 'les-feuilles-mortes',
+      titre: 'Les feuilles mortes',
+      auteur: 'Joseph Kosma',
+      tonalite: 'F#m',
+      tempo: 70,
+      fichier: 'data/partitions/les_feuilles_mortes.js',
+      paroles: FEUILLES_MORTES_PAROLES,
+      /* noire = 70, 4/4 ; couplet 12 mesures, refrain avec reprise (44 mesures entendues). */
+      points: [
+        { id: "couplet", nom: "Couplet", temps: 0 },
+        { id: "refrain", nom: "Refrain", temps: 41 },
+        { id: "reprise", nom: "Reprise", temps: 96 },
+        { id: "fin", nom: "Fin", temps: 151 }
+      ]
+    },
+    {
+      id: 'les-passantes',
+      titre: 'Les passantes',
+      auteur: 'Georges Brassens',
+      tonalite: 'Am',
+      tempo: 120,
+      fichier: 'data/partitions/les_passantes.js',
+      paroles: PASSANTES_PAROLES,
+      /* 6/8, noire = 120 (1,5 s / mesure). Intro 2 mesures, puis 7 strophes. */
+      points: [
+        { id: "s1", nom: "Strophe 1", temps: 0 },
+        { id: "s2", nom: "Strophe 2", temps: 27 },
+        { id: "s3", nom: "Strophe 3", temps: 51 },
+        { id: "s4", nom: "Strophe 4", temps: 75 },
+        { id: "s5", nom: "Strophe 5", temps: 99 },
+        { id: "s6", nom: "Strophe 6", temps: 123 },
+        { id: "s7", nom: "Strophe 7", temps: 147 },
+        { id: "fin", nom: "Fin", temps: 173 }
       ]
     }
   ];

@@ -96,24 +96,61 @@
   function beamsPour(Vex, tickables, evs) {
     const beams = [];
     let groupe = [];
-    let lastBeat = null;
+    let lastCle = null;
     function vider() {
       if (groupe.length >= 2) beams.push(new Vex.Beam(groupe));
       groupe = [];
     }
     evs.forEach(function (ev, i) {
-      if (ev.type === 'note' && ev.dur === '16') {
-        const beat = Math.floor(ev.tick / 480);
-        if (lastBeat !== null && beat !== lastBeat) vider();
+      const courte = ev.type === 'note' && (ev.dur === '16' || ev.dur === '8' || ev.dur === '8d' || ev.dur === '32');
+      const tup = ev.tuplet && ev.tuplet.id;
+      if (courte) {
+        const cle = tup != null ? ('t' + tup) : ('b' + Math.floor(ev.tick / 480));
+        if (lastCle !== null && cle !== lastCle) vider();
         groupe.push(tickables[i]);
-        lastBeat = beat;
+        lastCle = cle;
       } else {
         vider();
-        lastBeat = null;
+        lastCle = null;
       }
     });
     vider();
     return beams;
+  }
+
+  function tupletsPour(Vex, tickables, evs) {
+    if (!Vex.Tuplet) return [];
+    const groupes = {};
+    const ordre = [];
+    evs.forEach(function (ev, i) {
+      if (!ev.tuplet || ev.tuplet.id == null) return;
+      const id = ev.tuplet.id;
+      if (!groupes[id]) {
+        groupes[id] = { evs: [], tks: [], actual: ev.tuplet.actual, normal: ev.tuplet.normal };
+        ordre.push(id);
+      }
+      groupes[id].tks.push(tickables[i]);
+    });
+    return ordre.map(function (id) {
+      const g = groupes[id];
+      if (g.tks.length < 2) return null;
+      try {
+        return new Vex.Tuplet(g.tks, {
+          num_notes: g.actual || 3,
+          notes_occupied: g.normal || 2,
+          ratioed: false
+        });
+      } catch (e) {
+        try { return new Vex.Tuplet(g.tks); } catch (e2) { return null; }
+      }
+    }).filter(Boolean);
+  }
+
+  function metriqueMesure(p, mes) {
+    if (mes && mes.metrique && mes.metrique.n) {
+      return { n: mes.metrique.n, d: mes.metrique.d || 4 };
+    }
+    return { n: (p.metrique && p.metrique.n) || 4, d: (p.metrique && p.metrique.d) || 4 };
   }
 
   function echapper(s) {
@@ -244,17 +281,25 @@
         const largeurMesure = (largeurUtile - extraClef) / parLigne;
         let x = margeG;
 
+        let metriqueCourante = { n: metriqueN, d: metriqueD };
+        /* Reprendre la métrique de la mesure précédente (changement 4/4 → 3/4, etc.). */
+        if (debut > 0) metriqueCourante = metriqueMesure(p, p.mesures[debut - 1]);
         for (let j = 0; j < nb; j++) {
           const mes = p.mesures[debut + j];
           const estPremier = j === 0;
-          const w = largeurMesure + (estPremier ? extraClef : 0);
+          const met = metriqueMesure(p, mes);
+          const changeMesure = (met.n !== metriqueCourante.n || met.d !== metriqueCourante.d);
+          const afficherMesure = estPremier ? (ligne === 0 || changeMesure) : changeMesure;
+          const extraMesure = afficherMesure ? 28 : 0;
+          const w = largeurMesure + (estPremier ? extraClef : 0) + extraMesure;
           const stave = new Vex.Stave(x, y, w);
           stave.setMeasure(mes.n);
           if (estPremier) {
             stave.addClef('treble');
             if (nAlter || transpo) stave.addKeySignature(armureId);
-            if (ligne === 0) stave.addTimeSignature(metriqueN + '/' + metriqueD);
           }
+          if (afficherMesure) stave.addTimeSignature(met.n + '/' + met.d);
+          metriqueCourante = met;
           if (mes.n === p.mesures.length) {
             const finBarre = (Vex.BarlineType && Vex.BarlineType.END) ||
               (Vex.Barline && Vex.Barline.type && Vex.Barline.type.END) || 3;
@@ -273,7 +318,7 @@
           const tickables = mes.evenements.map(function (ev) {
             return creerTickable(Vex, ev, transpo);
           });
-          const voice = new Vex.Voice({ numBeats: metriqueN, beatValue: metriqueD });
+          const voice = new Vex.Voice({ numBeats: met.n, beatValue: met.d });
           if (voice.setMode && Vex.Voice.Mode) {
             voice.setMode(Vex.Voice.Mode.SOFT);
           }
@@ -282,9 +327,11 @@
             Vex.Accidental.applyAccidentals([voice], armureId);
           }
           const beams = beamsPour(Vex, tickables, mes.evenements);
+          const tuplets = tupletsPour(Vex, tickables, mes.evenements);
           new Vex.Formatter().joinVoices([voice]).formatToStave([voice], stave);
           voice.draw(ctx, stave);
           beams.forEach(function (b) { b.setContext(ctx).draw(); });
+          tuplets.forEach(function (tp) { tp.setContext(ctx).draw(); });
 
           mes.evenements.forEach(function (ev, i) {
             const tk = tickables[i];

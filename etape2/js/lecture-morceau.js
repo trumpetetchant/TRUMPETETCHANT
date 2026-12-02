@@ -51,6 +51,77 @@
     return (ps && ps.nbTours) || 1;
   }
 
+  /**
+   * Plan de lecture (mesure écrite + tour). Si forme.ordreLecture est fourni
+   * (reprises / voltas), on le suit ; un retour en arrière incrémente le tour.
+   * Sinon : 1..nbMesures, répété nbTours fois.
+   */
+  function planLecture(p, opts) {
+    opts = opts || {};
+    const plan = [];
+    const ordre = p && p.forme && Array.isArray(p.forme.ordreLecture) && p.forme.ordreLecture.length
+      ? p.forme.ordreLecture
+      : null;
+    if (ordre) {
+      let tour = 1;
+      let dernier = 0;
+      ordre.forEach(function (item) {
+        let mes, tr;
+        if (item && typeof item === 'object') {
+          mes = item.mesure;
+          tr = item.tour || tour;
+          tour = tr;
+        } else {
+          mes = item;
+          if (dernier && mes < dernier) tour += 1;
+          tr = tour;
+        }
+        dernier = mes;
+        plan.push({ mesure: mes, tour: tr });
+      });
+      return plan;
+    }
+    const tours = Math.max(1, opts.nbTours || nbToursDefaut(p));
+    const n = (p && (p.nbMesures || (p.mesures && p.mesures.length))) || 0;
+    for (let tr = 1; tr <= tours; tr++) {
+      for (let m = 1; m <= n; m++) plan.push({ mesure: m, tour: tr });
+    }
+    return plan;
+  }
+
+  function mesureParN(p, n) {
+    const liste = (p && p.mesures) || [];
+    for (let i = 0; i < liste.length; i++) {
+      if (liste[i].n === n) return liste[i];
+    }
+    return liste[n - 1] || null;
+  }
+
+  function indexDebutPlan(plan, depuis) {
+    depuis = Math.max(1, depuis || 1);
+    for (let i = 0; i < plan.length; i++) {
+      if (plan[i].mesure === depuis) return i;
+    }
+    return 0;
+  }
+
+  function tempsDansPlan(p, mesure, tick, tour, opts) {
+    const plan = planLecture(p, opts);
+    const spt = secParTick(p, opts);
+    let acc = 0;
+    for (let i = 0; i < plan.length; i++) {
+      const et = plan[i];
+      const mes = mesureParN(p, et.mesure);
+      const ticksMes = (mes && mes.ticks) || 1920;
+      const tourOk = (tour == null) || et.tour === tour;
+      if (tourOk && et.mesure === mesure) {
+        return acc + (tick || 0) * spt;
+      }
+      acc += ticksMes * spt;
+    }
+    return acc;
+  }
+
   function midiDansRegistre(pc, bas, haut) {
     let m = pc;
     while (m < bas) m += 12;
@@ -62,8 +133,9 @@
   /**
    * Construit un fragment (t relatif à 0) à partir d’une mesure de départ (1-based).
    */
-  function construireFragment(p, depuis, opts) {
+  function construireFragment(p, depuis, opts, jusquA) {
     const debut = Math.max(1, depuis || 1);
+    const fin = (jusquA == null) ? Infinity : jusquA;
     const spt = secParTick(p, opts);
     const notes = [];
     const pads = [];
@@ -74,7 +146,7 @@
     let liaison = null;
 
     p.mesures.forEach(function (mes) {
-      if (mes.n < debut) return;
+      if (mes.n < debut || mes.n > fin) return;
       const t0 = ticksEntre(p, debut, mes.n) * spt;
       marquesMesure.push({ mesure: mes.n, t: t0, ticks: mes.ticks || 1920 });
 
@@ -167,7 +239,9 @@
       basses: basses,
       clics: clics,
       marquesMesure: marquesMesure,
-      duree: dureeEcriture(p, debut, opts)
+      duree: (fin === Infinity)
+        ? dureeEcriture(p, debut, opts)
+        : ticksEntre(p, debut, fin + 1) * spt
     };
   }
 
@@ -181,16 +255,32 @@
     const p = partition(opts.id);
     if (!p) return null;
     const debut = Math.max(1, depuisMesure || 1);
-    const tours = Math.max(1, opts.nbTours || nbToursDefaut(p));
+    const plan = planLecture(p, opts);
+    const startIdx = indexDebutPlan(plan, debut);
     const notes = [];
     const pads = [];
     const basses = [];
     const clics = [];
     const marquesMesure = [];
     let tOff = 0;
-    for (let tour = 1; tour <= tours; tour++) {
-      const d = (tour === 1) ? debut : 1;
-      const frag = construireFragment(p, d, opts);
+    let i = startIdx;
+    let toursVus = 1;
+    while (i < plan.length) {
+      const tour = plan[i].tour;
+      toursVus = Math.max(toursVus, tour);
+      /* Un fragment d’une traite tant que les mesures écrites s’enchaînent
+         sans saut (pour conserver les liaisons). */
+      const suite = [];
+      let prev = 0;
+      while (i < plan.length && plan[i].tour === tour) {
+        const n = plan[i].mesure;
+        if (suite.length && n !== prev + 1) break;
+        suite.push(n);
+        prev = n;
+        i += 1;
+      }
+      if (!suite.length) break;
+      const frag = construireFragment(p, suite[0], opts, suite[suite.length - 1]);
       function decaler(src, dest) {
         src.forEach(function (n) {
           const c = {};
@@ -217,7 +307,8 @@
       clics: clics,
       marquesMesure: marquesMesure,
       duree: tOff,
-      nbTours: tours
+      nbTours: toursVus,
+      plan: plan
     };
   }
 
@@ -312,20 +403,35 @@
       return tempoDe(partition(id), null);
     },
     construire: construire,
+    planLecture: function (id, opts) { return planLecture(partition(id), opts || {}); },
+    tempsDe: function (mesure, tick, tour, opts) {
+      opts = opts || {};
+      const p = partition(opts.id);
+      if (!p) return 0;
+      return tempsDansPlan(p, mesure, tick, tour, opts);
+    },
     jouer: jouer,
     arreter: arreter,
     enCours: function () { return enCours; },
     dureeMesure: function (id, opts) {
       const p = partition(id);
       if (!p) return 3;
+      const spt = secParTick(p, opts);
+      const mes = mesureParN(p, 1) || (p.mesures && p.mesures[0]);
+      if (mes && mes.ticks) return mes.ticks * spt;
       const bpm = tempoDe(p, opts);
       const beats = (p.metrique && p.metrique.n) || 4;
-      return (beats * 60) / bpm;
+      const den = (p.metrique && p.metrique.d) || 4;
+      return (beats * (4 / den) * 60) / bpm;
     },
     dureeEcriture: function (depuis, id, opts) {
       const p = partition(id);
       if (!p) return 0;
       return dureeEcriture(p, depuis || 1, opts);
+    },
+    dureeTotale: function (id, opts) {
+      const prep = construire(1, Object.assign({}, opts || {}, { id: id || idCourant }));
+      return prep ? prep.duree : 0;
     },
     nbTours: function (id) {
       return nbToursDefaut(partition(id));
