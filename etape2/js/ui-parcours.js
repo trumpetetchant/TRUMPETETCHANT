@@ -90,7 +90,7 @@
     if (!ol) return;
     const Th = global.TEC.Theorie;
     ol.innerHTML = realisation.parcours.accords.map(function (acc) {
-      const iq = Th.indexQuinteDeNote(acc.fondamentale);
+      const iq = Th.indexQuinteAccord(acc.fondamentale, acc.qualite);
       const coul = couleurPourIndex(iq, acc.qualite);
       const encre = global.TEC.Couleurs.couleurTexteSur(coul);
       return '<li><span class="chip-accord" style="--chip:' + coul + ';color:' + encre + '">' +

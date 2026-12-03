@@ -77,8 +77,8 @@
   function couleurDe(fond, qualite) {
     const T = Th(), C = Couleurs();
     if (!T || !C || !fond) return '#c9a36a';
-    const iq = T.indexQuinteDeNote(fond);
-    return C.couleurTonalite(iq, qualite === 'min' ? 'mineur' : 'majeur');
+    const iq = T.indexQuinteAccord(fond, qualite);
+    return C.couleurTonalite(iq, T.estQualiteMineure(qualite) ? 'mineur' : 'majeur');
   }
 
   function nomTonalite(id, instrId) {

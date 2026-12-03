@@ -215,7 +215,7 @@
   function appliquerCible(c, force) {
     if (!c) return;
     const cle = numeroVideo(c.pc, c.mineur) + '|' + (videoOn ? 1 : 0);
-    const iq = indexQuinteDePc(c.pc);
+    const iq = indexQuinteDePc(c.mineur ? c.pc + 3 : c.pc);
     const hsl = lireHsl(Couleurs.couleurTonalite(iq, c.mineur ? 'mineur' : 'majeur'));
     cibleCourante = c;
     couleurAccordHsl = hsl;

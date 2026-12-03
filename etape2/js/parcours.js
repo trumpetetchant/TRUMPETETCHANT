@@ -87,7 +87,7 @@
         retour: !!estRetour,
         accord: acc,
         symbole: Th.symboleAccord(acc),
-        couleurIndex: Th.indexQuinteDeNote(acc.fondamentale)
+        couleurIndex: Th.indexQuinteAccord(acc.fondamentale, acc.qualite)
       };
     }
 

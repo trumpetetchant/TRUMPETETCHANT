@@ -202,7 +202,7 @@
         qualite: acc.qualite,
         fondamentale: acc.fondamentale,
         symboleReel: symboleReel,
-        iq: Th.indexQuinteDeNote(acc.fondamentale)
+        iq: Th.indexQuinteAccord(acc.fondamentale, acc.qualite)
       };
     }
     const tecr = Th.transposerTonalite(id, demi);
@@ -213,7 +213,7 @@
       qualite: qualite,
       fondamentale: tecr.tonique,
       symboleReel: symboleReel,
-      iq: Th.indexQuinteDeNote(tecr.tonique)
+      iq: Th.indexQuinteAccord(tecr.tonique, qualite)
     };
   }
 

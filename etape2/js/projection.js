@@ -123,8 +123,8 @@
       } catch (e) { /* garde le son réel */ }
     }
     const symbole = typo(Th.symboleAccord({ fondamentale: fond, qualite: qualite }));
-    const iq = Th.indexQuinteDeNote(fond);
-    const coul = Couleurs.couleurTonalite(iq, qualite === 'min' ? 'mineur' : 'majeur');
+    const iq = Th.indexQuinteAccord(fond, qualite);
+    const coul = Couleurs.couleurTonalite(iq, Th.estQualiteMineure(qualite) ? 'mineur' : 'majeur');
     return {
       symbole: symbole,
       couleur: coul,
@@ -166,7 +166,8 @@
       const real = Parcours.realiser(calc, etat.instrumentId || 'trompette-c');
       rendu = Portee.dessiner(hote, real, {
         couleurPourIndex: function (indexQuinte, qualite) {
-          return Couleurs.couleurTonalite(indexQuinte, qualite === 'min' ? 'mineur' : 'majeur');
+          const min = Th && Th.estQualiteMineure ? Th.estQualiteMineure(qualite) : (qualite === 'min');
+          return Couleurs.couleurTonalite(indexQuinte, min ? 'mineur' : 'majeur');
         }
       });
       modePortee = 'parcours';

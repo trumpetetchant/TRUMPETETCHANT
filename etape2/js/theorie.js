@@ -376,6 +376,50 @@
     return indexQuinteDePc(pitchClass(nom));
   }
 
+  /** Dièses/bémols typographiques → ASCII, pour parser les symboles (C♯m, G♭…). */
+  function normaliserAlter(nom) {
+    return String(nom == null ? '' : nom).replace(/♯/g, '#').replace(/♭/g, 'b');
+  }
+
+  /** Seul « min » / « mineur » / « m » va vers la case mineure de la roue.
+   *  Diminué, augmenté et les 7 prennent la case majeure de la même fondamentale. */
+  function estQualiteMineure(q) {
+    const s = String(q || '').toLowerCase();
+    return s === 'min' || s === 'mineur' || s === 'm';
+  }
+
+  /**
+   * Fondamentale + qualité à partir d’un nom d’accord (« C#m », « G♯° », « Db7 »)
+   * ou d’une fondamentale déjà séparée (« C# ») et d’une qualité optionnelle.
+   */
+  function fondEtQualite(nom, qualite) {
+    const s = normaliserAlter(nom).trim();
+    const m = s.match(/^([A-G])(bb|b|#|x)?(.*)$/i);
+    if (!m) throw new Error('Accord inconnu : ' + nom);
+    const fond = m[1].toUpperCase() + (m[2] || '');
+    if (qualite != null && String(qualite).trim() !== '') {
+      return { fond: fond, qualite: qualite };
+    }
+    const suf = (m[3] || '').replace(/\s+/g, '').toLowerCase();
+    let q = 'maj';
+    if (suf === 'm' || suf === 'min' || suf === 'mineur') q = 'min';
+    else if (suf === '°' || suf === 'dim' || suf === 'o') q = 'dim';
+    else if (suf === '+' || suf === 'aug') q = 'aug';
+    return { fond: fond, qualite: q };
+  }
+
+  /**
+   * Position 0–11 sur la roue des quintes pour un accord (même convention que
+   * la roue néon : un mineur prend la case de sa relative majeure, pc + 3).
+   * @param {string} nom fondamentale (« C# ») ou symbole (« C#m », « G#° »)
+   * @param {string} [qualite] « min », « maj », « dim »… ; déduite du symbole si absente
+   */
+  function indexQuinteAccord(nom, qualite) {
+    const a = fondEtQualite(nom, qualite);
+    const pc = pitchClass(a.fond);
+    return estQualiteMineure(a.qualite) ? indexQuinteDePc(pc + 3) : indexQuinteDePc(pc);
+  }
+
   /**
    * Numéro d'octave scientifique (C4 = 60) correspondant à une note nommée et son MIDI.
    * B#3 et C4 partagent le MIDI 60 mais pas l'octave écrite.
@@ -545,6 +589,9 @@
     symboleAccord: symboleAccord,
     indexQuinteDePc: indexQuinteDePc,
     indexQuinteDeNote: indexQuinteDeNote,
+    indexQuinteAccord: indexQuinteAccord,
+    estQualiteMineure: estQualiteMineure,
+    fondEtQualite: fondEtQualite,
     octaveDeMidi: octaveDeMidi,
     placerNotes: placerNotes,
     hausserDemiTon: hausserDemiTon,
