@@ -119,16 +119,18 @@ body.scene-vue {
 .sv-portee .proj-portee svg g.vf-clef,
 .sv-portee .proj-portee svg g.vf-timesignature,
 .sv-portee .proj-portee svg g.vf-tuplet,
-.sv-portee .proj-portee svg g.vf-stavetie { opacity: .62; }
+.sv-portee .proj-portee svg g.vf-stavetie { opacity: .88; }
 .sv-portee .proj-portee svg .part-curseur,
 .sv-portee .proj-portee svg .portee-surligneur {
-  fill: color-mix(in srgb, var(--proj-accord) 22%, transparent);
-  stroke: var(--sv-vive); stroke-width: 2.5;
-  filter: drop-shadow(0 0 8px var(--proj-accord));
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--sv-vive) 80%, #fff);
+  stroke-width: 1.75;
+  filter: drop-shadow(0 0 4px var(--proj-accord));
 }
 .sv-portee .proj-portee svg .part-note-curseur {
-  fill: color-mix(in srgb, var(--sv-vive) 55%, transparent);
-  stroke: #fff; stroke-width: 1.5;
-  filter: drop-shadow(0 0 6px var(--sv-vive));
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--sv-vive) 70%, #fff);
+  stroke-width: 1.25;
+  filter: none;
 }
 .sv-portee .proj-accord { padding: .1rem .5rem .2rem; }

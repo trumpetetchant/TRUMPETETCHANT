@@ -14,6 +14,10 @@
 
   let ctx = null;
   let volumeMaitre = null;
+  const GAIN_NORMAL = 0.22;
+  const STOCK_MUET = 'tec-audio-muet';
+  let muet = false;
+  try { muet = localStorage.getItem(STOCK_MUET) === '1'; } catch (e) { /* ignore */ }
   const sourcesActives = [];
   let generation = 0;
   let rappelFin = null;
@@ -27,9 +31,23 @@
     }
     ctx = new AC();
     volumeMaitre = ctx.createGain();
-    volumeMaitre.gain.value = 0.22;
+    volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL;
     volumeMaitre.connect(ctx.destination);
     return ctx;
+  }
+
+  function appliquerMuet() {
+    if (volumeMaitre) volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL;
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('[data-muet]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(muet));
+    });
+  }
+  function setMuet(v) {
+    muet = !!v;
+    try { localStorage.setItem(STOCK_MUET, muet ? '1' : '0'); } catch (e) { /* ignore */ }
+    appliquerMuet();
+    return muet;
   }
 
   function reveiller() {
@@ -439,6 +457,8 @@
   const Audio = {
     reveiller: reveiller,
     couper: couper,
+    setMuet: setMuet,
+    estMuet: function () { return muet; },
     jouerGamme: jouerGamme,
     jouerAccord: jouerAccord,
     jouerSequence: jouerSequence,
@@ -461,6 +481,19 @@
       };
     }
   };
+
+  if (typeof document !== 'undefined') {
+    const lierMuet = function () {
+      appliquerMuet();
+      document.querySelectorAll('[data-muet]').forEach(function (b) {
+        if (b.getAttribute('data-muet-lie')) return;
+        b.setAttribute('data-muet-lie', '1');
+        b.addEventListener('click', function () { setMuet(!muet); });
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lierMuet);
+    else lierMuet();
+  }
 
   global.TEC = global.TEC || {};
   global.TEC.Audio = Audio;

@@ -1341,3 +1341,5 @@ body.vue-live .panneau-droit { min-width: 0; }
 
 /* Bouton « Ouvrir la grille » — ajout */
 .btn-grille { text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+.btn-muet[aria-pressed="true"] { background: #7a3d1a; color: #fff; border-color: #ffb066; }

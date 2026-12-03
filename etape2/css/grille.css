@@ -94,16 +94,21 @@ html.gr-embed .gr-entete { padding-top: .55rem; }
 
 /* Mesure en cours : pleinement allumée. Suivante : un peu plus vive. */
 .gr-case.gr-courante {
-  opacity: 1; z-index: 1;
+  opacity: 1; z-index: 2;
+  transform: scale(1.07);
+  background: color-mix(in srgb, var(--coul, #c9a36a) 52%, #0a0a10);
   box-shadow:
-    inset -2px 0 0 0 color-mix(in srgb, var(--coul, #c9a36a) 70%, #fff),
-    inset 0 0 18px color-mix(in srgb, var(--coul, #c9a36a) 22%, transparent),
-    0 0 22px color-mix(in srgb, var(--coul, #c9a36a) 28%, transparent);
+    inset 0 0 0 2px color-mix(in srgb, var(--coul, #c9a36a) 90%, #fff),
+    0 0 16px var(--coul, #c9a36a),
+    0 0 36px var(--coul, #c9a36a),
+    0 0 56px color-mix(in srgb, var(--coul, #c9a36a) 70%, transparent);
 }
 .gr-case.gr-courante .gr-nom {
   color: #fff;
-  text-shadow: 0 0 2px #fff, 0 0 10px var(--coul, #c9a36a), 0 0 24px var(--coul, #c9a36a), 0 0 48px var(--coul, #c9a36a);
+  text-shadow: 0 0 2px #fff, 0 0 10px #fff, 0 0 18px var(--coul, #c9a36a), 0 0 36px var(--coul, #c9a36a);
 }
+.gr-lignes { overflow: visible; }
+.gr-ligne { overflow: visible; }
 .gr-case.gr-suivante { opacity: .78; }
 .gr-case.gr-suivante .gr-nom {
   text-shadow: 0 0 8px var(--coul, #c9a36a), 0 0 18px var(--coul, #c9a36a);

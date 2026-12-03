@@ -27,12 +27,7 @@
     </div>
 
     <div class="en-tete-droite">
-      <a class="btn-principal btn-projection" id="btn-ouvrir-projection" data-ouvrir-projection href="projection.html" target="tec-projection" title="Glisser la fenêtre sur le projecteur, F11 pour le plein écran. La projection suit Parcours et Répertoire de cette page.">Ouvrir la projection</a>
-      <a class="btn-principal btn-secondaire btn-justesse" id="btn-ouvrir-justesse" data-ouvrir-justesse href="index.html?vue=justesse#justesse" target="tec-justesse" title="Ouvre la justesse dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la justesse</a>
-      <a class="btn-principal btn-secondaire btn-ambiance" id="btn-ouvrir-ambiance" data-ouvrir-ambiance href="ambiance.html" target="tec-ambiance" title="Ouvre l’ambiance (halo et vidéo) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir l’ambiance</a>
-      <a class="btn-principal btn-secondaire btn-roue-neon" id="btn-ouvrir-roue-neon" data-ouvrir-roue-neon href="roue-neon.html" target="tec-roue-neon" title="Ouvre la roue néon dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Allumer la roue</a>
-      <a class="btn-principal btn-secondaire btn-scene" id="btn-ouvrir-scene" data-ouvrir-scene href="scene.html" target="tec-scene" title="Ouvre la scène (mosaïque roue néon, ambiance, paroles, portée, analyse du son, grille d’accords) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la scène</a>
-      <a class="btn-principal btn-secondaire btn-grille" id="btn-ouvrir-grille" data-ouvrir-grille href="grille.html" target="tec-grille" title="Ouvre la grille d’accords dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la grille</a>
+      <a class="btn-principal btn-scene" id="btn-ouvrir-scene" data-ouvrir-scene href="scene.html" target="tec-scene" title="Ouvre la scène (mosaïque roue néon, ambiance, paroles, portée, analyse du son, grille d’accords) dans une autre fenêtre, sans interrompre la lecture ni la projection. Cette fenêtre n’envoie ni MIDI ni synchro de projection.">Ouvrir la scène</a>
       <div class="instruments" role="radiogroup" aria-label="Instrument">
       <button type="button" class="instrument-btn actif" role="radio" aria-checked="true" data-instrument="trompette-c">
         Trompette en C
@@ -52,12 +47,12 @@
 
   <nav class="barre-vues" role="tablist" aria-label="Onglets">
     <button type="button" class="vue-btn actif" role="tab" data-vue="parcours">Parcours</button>
+    <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
     <button type="button" class="vue-btn" role="tab" data-vue="justesse">Justesse &amp; Son</button>
     <button type="button" class="vue-btn" role="tab" data-vue="ambiance">Ambiance</button>
     <button type="button" class="vue-btn" role="tab" data-vue="roue-neon">Roue néon</button>
     <button type="button" class="vue-btn" role="tab" data-vue="scene">Scène</button>
     <button type="button" class="vue-btn" role="tab" data-vue="heavym">HeavyM</button>
-    <button type="button" class="vue-btn" role="tab" data-vue="repertoire">Répertoire / Live</button>
   </nav>
 
   <main class="scene">
@@ -121,7 +116,8 @@
 
       <div class="parcours-actions">
         <button type="button" class="btn-principal" id="btn-parcours-jouer" data-action="parcours-jouer">Jouer le parcours</button>
-        <button type="button" class="btn-principal btn-boucle" id="btn-parcours-boucle" data-action="parcours-boucle" aria-pressed="true">Boucle</button>
+        <button type="button" class="btn-principal btn-secondaire btn-muet" data-muet aria-pressed="false" title="Lecture sans son (mélodie, backtrack, karaoké et métronome muets). La synchro, la projection, le MIDI, la grille, la roue et la scène continuent.">Muet</button>
+                <button type="button" class="btn-principal btn-boucle" id="btn-parcours-boucle" data-action="parcours-boucle" aria-pressed="true">Boucle</button>
         <label class="tempo-label" for="parcours-tempo">
           Tempo
           <input type="range" id="parcours-tempo" min="50" max="140" value="80" step="5">
@@ -295,7 +291,8 @@
       </div>
       <div class="rep-actions live-actions">
         <button type="button" class="btn-principal" id="rep-lancer" aria-pressed="false">Lancer</button>
-        <button type="button" class="btn-principal btn-secondaire" id="rep-arreter">Arrêter</button>
+        <button type="button" class="btn-principal btn-secondaire btn-muet" data-muet aria-pressed="false" title="Lecture sans son (mélodie, backtrack, karaoké et métronome muets). La synchro, la projection, le MIDI, la grille, la roue et la scène continuent.">Muet</button>
+                <button type="button" class="btn-principal btn-secondaire" id="rep-arreter">Arrêter</button>
         <span class="rep-chrono" id="rep-chrono">0:00</span>
         <span class="live-tour" id="live-tour" hidden>Tour 1 / 5</span>
       </div>
