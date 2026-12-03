@@ -415,9 +415,14 @@
    * @param {string} [qualite] « min », « maj », « dim »… ; déduite du symbole si absente
    */
   function indexQuinteAccord(nom, qualite) {
-    const a = fondEtQualite(nom, qualite);
-    const pc = pitchClass(a.fond);
-    return estQualiteMineure(a.qualite) ? indexQuinteDePc(pc + 3) : indexQuinteDePc(pc);
+    try {
+      const a = fondEtQualite(nom, qualite);
+      const pc = pitchClass(a.fond);
+      const iq = estQualiteMineure(a.qualite) ? indexQuinteDePc(pc + 3) : indexQuinteDePc(pc);
+      return (iq == null || iq !== iq) ? 0 : iq;
+    } catch (e) {
+      try { return indexQuinteDeNote(nom); } catch (e2) { return 0; }
+    }
   }
 
   /**
