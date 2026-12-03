@@ -21,8 +21,8 @@
   const TYPES = {
     roue:     { nom: 'Roue néon',      url: 'roue-neon.html?cellule=1',        libre: 'roue-neon.html',              fenetre: 'tec-scene-roue',     msg: 'roue-neon' },
     ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1',         libre: 'ambiance.html',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
-    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles',      libre: 'scene-vue.html?vue=paroles',  fenetre: 'tec-scene-paroles' },
-    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee',       libre: 'scene-vue.html?vue=portee',   fenetre: 'tec-scene-portee' },
+    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e21ccb6',      libre: 'scene-vue.html?vue=paroles&v=e21ccb6',  fenetre: 'tec-scene-paroles' },
+    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e21ccb6',       libre: 'scene-vue.html?vue=portee&v=e21ccb6',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
     grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
     vide:     { nom: 'Vide',           url: null }
@@ -65,7 +65,23 @@
     f.title = t.nom;
     f.setAttribute('allow', 'microphone; fullscreen; autoplay');
     f.setAttribute('allowfullscreen', '');
-    f.addEventListener('load', function () { appliquerPauses(); if (microOn) envoyerMicro(c); });
+    let essais = 0;
+    f.addEventListener('load', function () {
+      let ko = false;
+      try {
+        const d = f.contentDocument;
+        const txt = (d && d.body && d.body.innerText) || '';
+        ko = !d || /Unicorns have taken over|having a really bad day/i.test(txt);
+      } catch (e) { ko = false; }
+      if (ko && essais < 2) {
+        essais += 1;
+        setTimeout(function () {
+          f.src = t.url + (t.url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+        }, 700 * essais);
+        return;
+      }
+      appliquerPauses(); if (microOn) envoyerMicro(c);
+    });
     f.src = t.url;
     c.el.insertBefore(f, c.barre);
     c.frame = f;
