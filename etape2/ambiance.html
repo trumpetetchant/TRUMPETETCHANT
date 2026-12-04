@@ -8,7 +8,7 @@
   <meta name="description" content="TRUMPET&amp;CHANT — Ambiance : halo qui réagit à la trompette (micro) sur une vidéo de fond liée à la tonalité ou à l’accord.">
   <title>TRUMPET&amp;CHANT — Ambiance</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23000000' stroke='%23c9a36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c45c28'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/ambiance.css">
+  <link rel="stylesheet" href="css/ambiance.css?v=e22serie">
   <script>
     (function () {
       var p = new URLSearchParams(location.search);
@@ -48,6 +48,13 @@
           <option value="tonalite">de la tonalité</option>
         </select>
       </label>
+      <label class="amb-champ">Série vidéo
+        <select id="amb-serie" title="Série de vidéos de fond">
+          <option value="neon">néon d’origine</option>
+          <option value="personnage">personnage</option>
+          <option value="abstrait">abstrait</option>
+        </select>
+      </label>
       <label class="amb-case"><input type="checkbox" id="amb-video-on" checked> Vidéo de fond</label>
       <span class="amb-etat" id="amb-etat" role="status" aria-live="polite"></span>
     </div>
@@ -55,9 +62,9 @@
     <p class="amb-aide">Touches : F plein écran · C masquer/afficher les commandes · M micro. Le son reste dans le navigateur, rien n’est envoyé.</p>
   </form>
 
-  <script src="js/couleurs.js"></script>
-  <script src="js/theorie.js"></script>
-  <script src="js/justesse.js"></script>
-  <script src="js/ambiance.js"></script>
+  <script src="js/couleurs.js?v=e22serie"></script>
+  <script src="js/theorie.js?v=e22serie"></script>
+  <script src="js/justesse.js?v=e22serie"></script>
+  <script src="js/ambiance.js?v=e22serie"></script>
 </body>
 </html>

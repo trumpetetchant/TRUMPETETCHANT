@@ -20,7 +20,7 @@
   const DEFAUT = ['roue', 'ambiance', 'paroles', 'portee'];
   const TYPES = {
     roue:     { nom: 'Roue néon',      url: 'roue-neon.html?cellule=1',        libre: 'roue-neon.html',              fenetre: 'tec-scene-roue',     msg: 'roue-neon' },
-    ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1',         libre: 'ambiance.html',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
+    ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1&v=e22serie',         libre: 'ambiance.html?v=e22serie',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
     paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e21ccb6',      libre: 'scene-vue.html?vue=paroles&v=e21ccb6',  fenetre: 'tec-scene-paroles' },
     portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e21ccb6',       libre: 'scene-vue.html?vue=portee&v=e21ccb6',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },

@@ -8,8 +8,8 @@
  *  - hauteur       → teinte, selon la même palette que la roue des quintes (couleurs.js) ;
  *  - justesse      → couleur stable si la note est juste, vibration + scintillement sinon ;
  *  - attaque       → une onde part du centre ;
- *  - vidéo         → media/ambiance/NN.mp4 (NN = note MIDI HeavyM : 60-71 majeurs, 72-83 mineurs),
- *                    fondu enchaîné à chaque changement ;
+ *  - vidéo         → media/ambiance/[serie/]NN.mp4 (NN = note MIDI HeavyM : 60-71 majeurs, 72-83 mineurs),
+ *                    séries néon d’origine, personnage, abstrait ; fondu enchaîné à chaque changement ;
  *  - source        → état diffusé par Parcours / Répertoire (BroadcastChannel « tec-projection »,
  *                    en lecture seule : cette page n’émet rien) ou sélecteur manuel.
  *
@@ -25,6 +25,8 @@
   const STOCK_JUSTESSE = 'tec-justesse';
   const NOMS = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
   const DOSSIER_VIDEOS = 'media/ambiance/';
+  const SERIES_OK = { neon: 1, personnage: 1, abstrait: 1 };
+  let serie = 'neon';        /* dossier sous media/ambiance/ ; « neon » = racine (série d’origine) */
   const FONDU_MS = 300;      /* fondu court par défaut, adapté au tempo (voir dureeFonduMs) */
   const TOL_JUSTE = 10;      /* cents : en dessous, couleur parfaitement stable */
   const TOL_FAUX = 40;       /* cents : au-delà, vibration maximale */
@@ -45,8 +47,14 @@
     return (mineur ? 72 : 60) + (((pc % 12) + 12) % 12);
   }
 
-  function urlVideo(pc, mineur) {
-    return DOSSIER_VIDEOS + numeroVideo(pc, mineur) + '.mp4';
+  function normaliserSerie(s) {
+    return SERIES_OK[s] ? s : 'neon';
+  }
+
+  function urlVideo(pc, mineur, serieOpt) {
+    const s = normaliserSerie(serieOpt != null ? serieOpt : serie);
+    const sous = (s === 'neon') ? '' : (s + '/');
+    return DOSSIER_VIDEOS + sous + numeroVideo(pc, mineur) + '.mp4';
   }
 
   function indexQuinteDePc(pc) {
@@ -186,6 +194,7 @@
         if (typeof s.source === 'string') sourceMode = s.source;
         if (s.suit === 'tonalite' || s.suit === 'accord') suit = s.suit;
         if (typeof s.video === 'boolean') videoOn = s.video;
+        if (SERIES_OK[s.serie]) serie = s.serie;
         return;
       }
       /* Première ouverture : on reprend l’entrée choisie dans Justesse & Son (ex. Silent Brass). */
@@ -196,7 +205,7 @@
   function sauver() {
     try {
       localStorage.setItem(STOCK, JSON.stringify({
-        deviceId: deviceId, sensibilite: sensibilite, source: sourceMode, suit: suit, video: videoOn
+        deviceId: deviceId, sensibilite: sensibilite, source: sourceMode, suit: suit, video: videoOn, serie: serie
       }));
     } catch (e) { /* ignore */ }
   }
@@ -214,7 +223,7 @@
 
   function appliquerCible(c, force) {
     if (!c) return;
-    const cle = numeroVideo(c.pc, c.mineur) + '|' + (videoOn ? 1 : 0);
+    const cle = serie + '|' + numeroVideo(c.pc, c.mineur) + '|' + (videoOn ? 1 : 0);
     const iq = indexQuinteDePc(c.mineur ? c.pc + 3 : c.pc);
     const hsl = lireHsl(Couleurs.couleurTonalite(iq, c.mineur ? 'mineur' : 'majeur'));
     cibleCourante = c;
@@ -644,6 +653,7 @@
     if ($('#amb-source').value !== sourceMode) { sourceMode = 'suivre'; $('#amb-source').value = 'suivre'; }
     $('#amb-suit').value = suit;
     $('#amb-video-on').checked = videoOn;
+    if ($('#amb-serie')) $('#amb-serie').value = serie;
     $('#amb-micro').addEventListener('click', function () {
       if (flux) arreterMicro(false);
       else demarrerMicro().catch(function () {});
@@ -661,6 +671,18 @@
     });
     $('#amb-video-on').addEventListener('change', function (ev) {
       videoOn = ev.target.checked; sauver(); recalculerCible(true);
+    });
+    if ($('#amb-serie')) $('#amb-serie').addEventListener('change', function (ev) {
+      serie = normaliserSerie(ev.target.value); sauver(); recalculerCible(true);
+    });
+    window.addEventListener('storage', function (ev) {
+      if (ev.key !== STOCK) return;
+      charger();
+      if ($('#amb-serie')) $('#amb-serie').value = serie;
+      if ($('#amb-video-on')) $('#amb-video-on').checked = videoOn;
+      if ($('#amb-suit')) $('#amb-suit').value = suit;
+      if ($('#amb-source') && sourceMode) $('#amb-source').value = sourceMode;
+      recalculerCible(true);
     });
     $('#amb-plein').addEventListener('click', pleinEcran);
     document.addEventListener('keydown', function (ev) {
