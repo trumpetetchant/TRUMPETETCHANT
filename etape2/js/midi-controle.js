@@ -67,6 +67,7 @@
   let index = {};
   let bank = 'A';
   let apprend = null;
+  let suite = [];
   let actif = false;
   let acces = null;
   let canal = null;
@@ -265,8 +266,8 @@
       if (ancien && (mapping[frere] || [])[0] === ancien) mapping[frere] = [cle];
     }
     sauverMapping();
-    apprend = null;
-    dernierMsg = 'appris : ' + emp.lib + ' ← ' + decrire(type, ch, num, '');
+    apprend = suite.length ? suite.shift() : null;
+    dernierMsg = 'appris : ' + emp.lib + ' ← ' + decrire(type, ch, num, '') + (apprend ? ' — maintenant : ' + PAR_ID[apprend].groupe + ' ' + PAR_ID[apprend].lib : '');
     fonctionsUI.maj();
   }
 
@@ -392,7 +393,19 @@
     const bReinit = document.createElement('button'); bReinit.textContent = 'Réinitialiser';
     const bExp = document.createElement('button'); bExp.textContent = 'Exporter';
     const bImp = document.createElement('button'); bImp.textContent = 'Importer';
-    outils.append(bReinit, bExp, bImp);
+    const bSuite = document.createElement('button'); bSuite.textContent = 'Apprendre les 16 pads';
+    bSuite.title = 'Pads 1 à 8 en bank A (vert), puis pads 1 à 8 en bank B (rouge), dans l\'ordre';
+    outils.append(bSuite, bReinit, bExp, bImp);
+    bSuite.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      const lancer = function () {
+        suite = []; for (let i = 1; i <= 8; i++) suite.push('pA' + i); for (let i = 1; i <= 8; i++) suite.push('pB' + i);
+        apprend = suite.shift();
+        dernierMsg = 'Frappe dans l\'ordre : pads 1 à 8 en vert (A), puis passe en rouge et pads 1 à 8 (B). Maintenant : Pads bank A 1';
+        majUI();
+      };
+      if (!actif) demarrerMidi().then(lancer); else lancer();
+    });
     const liste = document.createElement('div');
     const aide = document.createElement('p'); aide.className = 'tm-cle';
     aide.textContent = 'Apprentissage : clique « Apprendre » sur une ligne, puis touche le pad, le potard ou la pédale.';
@@ -432,7 +445,7 @@
     fonctionsUI.maj = majUI;
     btn.addEventListener('click', function () { pan.hidden = !pan.hidden; btn.classList.toggle('tm-on', !pan.hidden); majUI(); });
     cb.addEventListener('change', function () { if (cb.checked) demarrerMidi().then(majUI); else arreterMidi(); });
-    bReinit.addEventListener('click', function () { try { global.localStorage.removeItem(STOCK_MAP); } catch (e) { /* ignore */ } chargerMapping(); apprend = null; majUI(); });
+    bReinit.addEventListener('click', function () { suite = []; try { global.localStorage.removeItem(STOCK_MAP); } catch (e) { /* ignore */ } chargerMapping(); apprend = null; majUI(); });
     bExp.addEventListener('click', function () { global.prompt('Copie ce JSON (mapping MIDI) :', JSON.stringify(mapping)); });
     bImp.addEventListener('click', function () {
       const t = global.prompt('Colle le JSON du mapping MIDI :');
