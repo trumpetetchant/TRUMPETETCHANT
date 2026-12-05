@@ -24,7 +24,7 @@
   const CANAL = 'tec-commande';
 
   /* ---------- Emplacements ---------- */
-  const PADS_A = [['ouvrirParcours', 'Onglet Parcours, 1er parcours'], ['backtrack', 'Bascule Backtrack / Mélodie'],
+  const PADS_A = [['ouvrirRep', 'Onglet Répertoire / Live, 1er morceau'], ['backtrack', 'Bascule Backtrack / Mélodie'],
     ['boucle-', 'Intervalle / boucle / mesure préc.'], ['boucle+', 'Intervalle / boucle / mesure suiv.'],
     ['playstop', 'Lancer / arrêter'], ['muet', 'Muet'],
     ['parcours-', 'Tonalité / parcours / morceau préc.'], ['parcours+', 'Tonalité / parcours / morceau suiv.']];
@@ -193,12 +193,6 @@
       else touche(dir > 0 ? 'ArrowRight' : 'ArrowLeft');
     } else if (estIndex()) touche(dir > 0 ? 'ArrowRight' : 'ArrowLeft');
   }
-  function ouvrirParcours() {
-    if (TEC.afficherVue) TEC.afficherVue('parcours');
-    const first = document.querySelector('[data-parcours-type="2nds"]') || document.querySelector('[data-parcours-type]');
-    if (first) first.click();
-  }
-
   /* Références des fenêtres ouvertes par cette page (perdue au rechargement). */
   const refs = {};
 
@@ -311,7 +305,7 @@
   const LOCAL = {
     playstop: function () { if (estIndex()) playStop(); },
     backtrack: function () { if (estIndex()) basculerBacktrack(); },
-    ouvrirParcours: function () { if (estIndex()) ouvrirParcours(); },
+    ouvrirRep: function () { if (estIndex()) ouvrirRepertoire(); },
     scene: function () { /* géré dans declencher via basculerFenetre */ },
     fermerFenetre: function (nom) {
       if (window.name === nom) { signalerOuverture(nom, false); try { window.close(); } catch (e) { /* ignore */ } }
@@ -361,7 +355,7 @@
     const a = emp.action;
     let m = '';
     if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
-    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirParcours') { diffuser(a, null); }
+    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirRep') { diffuser(a, null); }
     else if (a === 'reserve') { m = 'réservé'; }
     else if (a === 'scene') {
       const r = basculerFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080');

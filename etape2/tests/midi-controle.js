@@ -23,7 +23,7 @@ function test(nom, fn) { T.journal.length = 0; posts.length = 0; fn(); ok++; con
 // Pads gravés : vert 44-51 = pads 1-8 ; rouge 36-43 = pads 1-8. Note On canal 10 (0x99).
 const NA = [44, 45, 46, 47, 48, 49, 50, 51];
 const NB = [36, 37, 38, 39, 40, 41, 42, 43];
-const A = [['ouvrirParcours'], ['backtrack'], ['boucle', -1], ['boucle', 1], ['playstop'], ['muet'], ['parcours', -1], ['parcours', 1]];
+const A = [['ouvrirRep'], ['backtrack'], ['boucle', -1], ['boucle', 1], ['playstop'], ['muet'], ['parcours', -1], ['parcours', 1]];
 test('pads A (vert gravés 1-8) : notes 44-51', () => {
   for (let i = 0; i < 8; i++) {
     envoyer(0x99, NA[i], 100);
@@ -112,7 +112,7 @@ test('message non associé / canal 1 note clavier ignorée', () => { envoyer(0x9
 test('apprentissage pad + potard + pédale', () => {
   T.apprendre('pA1'); envoyer(0x90, 60, 100);       // note du clavier apprise sur pad A1
   assert.deepStrictEqual(T.getMapping().pA1, ['n:1:60']);
-  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'ouvrirParcours');
+  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'ouvrirRep');
   T.journal.length = 0; envoyer(0xB9, 28, 100); assert.strictEqual(T.journal.length, 0); // ancienne note et alias CC remplacés
   T.apprendre('kA1'); envoyer(0xb0, 20, 5);
   assert.deepStrictEqual(T.getMapping().kA1, ['c:1:20']); assert.deepStrictEqual(T.getMapping().kB1, ['c:1:20']);
