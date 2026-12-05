@@ -357,8 +357,8 @@
   }
 
   /* ---------- Panneau ---------- */
-  const CSS = '.tm-bouton{position:fixed;left:8px;bottom:8px;z-index:99999;font:12px/1 system-ui,sans-serif;color:#7ff;background:rgba(0,0,0,.55);' +
-    'border:1px solid rgba(100,255,255,.45);border-radius:14px;padding:5px 10px;cursor:pointer;opacity:.35;transition:opacity .2s;text-shadow:0 0 6px #0ff}' +
+  const CSS = '.tm-bouton{position:fixed;left:8px;bottom:8px;z-index:99999;font:bold 15px/1 system-ui,sans-serif;color:#7ff;background:rgba(0,0,0,.55);' +
+    'border:1px solid rgba(100,255,255,.45);border-radius:14px;padding:8px 14px;cursor:pointer;opacity:.9;transition:opacity .2s;text-shadow:0 0 6px #0ff}' +
     '.tm-bouton:hover,.tm-bouton.tm-on{opacity:1}.tm-bouton.tm-actif{color:#fa6;border-color:#fa6;text-shadow:0 0 6px #f80}' +
     '.tm-panneau{position:fixed;left:8px;bottom:40px;z-index:99999;width:min(380px,92vw);max-height:78vh;overflow:auto;background:rgba(5,5,12,.94);' +
     'color:#cfe;font:12px/1.4 system-ui,sans-serif;border:1px solid rgba(100,255,255,.5);border-radius:10px;padding:10px;box-shadow:0 0 18px rgba(0,255,255,.25)}' +
@@ -371,7 +371,7 @@
 
   function construirePanneau() {
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tm-bouton'; btn.textContent = 'MIDI';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tm-bouton'; btn.textContent = '🎹 MIDI';
     btn.title = 'Contrôle MIDI (MPK Mini + Stomp)';
     const pan = document.createElement('div'); pan.className = 'tm-panneau'; pan.hidden = true;
     document.body.appendChild(btn); document.body.appendChild(pan);
