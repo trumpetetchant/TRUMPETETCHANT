@@ -1346,6 +1346,53 @@
     document.addEventListener('keydown', onClavier);
   }
 
+
+  function mesureDepuisTemps(tCible) {
+    const p = partition();
+    if (!p || !p.nbMesures) return 1;
+    let meilleure = 1;
+    for (let n = 1; n <= p.nbMesures; n++) {
+      const t = tempsLocal(p, n, 0, tourCourant || 1);
+      if (t <= tCible + 0.05) meilleure = n;
+      else break;
+    }
+    return meilleure;
+  }
+
+  /* Boucle = jalon de structure du morceau (strophe, refrain, cadence…). */
+  function allerABoucle(dir) {
+    if (!morceau) return;
+    const fac = facteurTempo() || 1;
+    const pts = (morceau.points || []).map(function (p) {
+      return { nom: p.nom, temps: (p.temps || 0) * fac, id: p.id };
+    }).sort(function (a, b) { return a.temps - b.temps; });
+    if (!pts.length) {
+      const p = partition();
+      const max = (p && p.nbMesures) || 1;
+      const n = Math.max(1, Math.min(max, (mesureEnCours == null ? 1 : mesureEnCours) + dir));
+      if (enCours) lancer(n);
+      else surlignerMesure(n);
+      return;
+    }
+    const maintenant = typeof temps === 'number' ? temps : 0;
+    let cible = null;
+    if (dir > 0) {
+      for (let i = 0; i < pts.length; i++) {
+        if (pts[i].temps > maintenant + 0.4) { cible = pts[i]; break; }
+      }
+      if (!cible) cible = pts[pts.length - 1];
+    } else {
+      for (let i = pts.length - 1; i >= 0; i--) {
+        if (pts[i].temps < maintenant - 0.4) { cible = pts[i]; break; }
+      }
+      if (!cible) cible = pts[0];
+    }
+    allerA(cible.temps);
+    const mes = mesureDepuisTemps(cible.temps);
+    if (enCours) lancer(mes);
+    else surlignerMesure(mes);
+  }
+
   global.TEC = global.TEC || {};
   global.TEC.UIRepertoire = {
     init: init,
@@ -1358,6 +1405,7 @@
     morceauId: function () { return morceau && morceau.id; },
     page: function () { return page; },
     tempo: function () { return tempoEffectif(); },
-    setTempo: onTempoChange
+    setTempo: onTempoChange,
+    allerABoucle: allerABoucle
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

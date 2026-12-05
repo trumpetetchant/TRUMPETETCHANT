@@ -20,11 +20,11 @@ const dernier = () => T.journal[T.journal.length - 1];
 let ok = 0;
 function test(nom, fn) { T.journal.length = 0; posts.length = 0; fn(); ok++; console.log('ok -', nom); }
 
-// Pads bank A (vert) : Note On canal 10 (0x99) 48 49 50 51 44 45 46 47 ; alias CC 28-35 canal 10
-const NA = [48, 49, 50, 51, 44, 45, 46, 47];
-const NB = [40, 41, 42, 43, 36, 37, 38, 39];
-const A = [['playstop'], ['muet'], ['parcours', -1], ['parcours', 1], ['ouvrirRep'], ['backtrack'], ['mesure-'], ['mesure+']];
-test('pads A (vert) : notes 48-51, 44-47', () => {
+// Pads gravés : vert 44-51 = pads 1-8 ; rouge 36-43 = pads 1-8. Note On canal 10 (0x99).
+const NA = [44, 45, 46, 47, 48, 49, 50, 51];
+const NB = [36, 37, 38, 39, 40, 41, 42, 43];
+const A = [['ouvrirParcours'], ['backtrack'], ['boucle', -1], ['boucle', 1], ['playstop'], ['muet'], ['parcours', -1], ['parcours', 1]];
+test('pads A (vert gravés 1-8) : notes 44-51', () => {
   for (let i = 0; i < 8; i++) {
     envoyer(0x99, NA[i], 100);
     assert.strictEqual(dernier().action, A[i][0], 'pad A' + (i + 1));
@@ -32,23 +32,30 @@ test('pads A (vert) : notes 48-51, 44-47', () => {
   }
   assert.strictEqual(T.getBank(), 'A');
 });
-test('alias CC 28-35 canal 10 (vert)', () => {
+test('alias CC 28-35 canal 10 (vert, ordre des pads gravés)', () => {
   for (let i = 0; i < 8; i++) { envoyer(0xB9, 28 + i, 100); assert.strictEqual(dernier().action, A[i][0], 'alias A' + (i + 1)); }
 });
-test('relâchement Note On vel 0 ignoré', () => { envoyer(0x99, 48, 0); assert.strictEqual(T.journal.length, 0); });
-test('pads B (rouge) : notes 40-43, 36-39 + bank B', () => {
-  const B = ['scene', 'premierPlan', 'fenetre', 'fenetre', 'ambiance', 'param', 'fenetre', 'fenetre'];
-  const vals = { 2: 1, 3: 2, 6: 3, 7: 4 };
+test('relâchement Note On vel 0 ignoré', () => { envoyer(0x99, 44, 0); assert.strictEqual(T.journal.length, 0); });
+test('pads B (rouge gravés 1-8) : notes 36-43 + bank B', () => {
+  const B = ['ambiance', 'param', 'fenetre', 'fenetre', 'scene', null, 'fenetre', 'fenetre'];
+  const vals = { 1: { nom: 'parLigne' }, 2: 3, 3: 4, 6: 1, 7: 2 };
   for (let i = 0; i < 8; i++) {
-    T.journal.length = 0;
+    T.journal.length = 0; T.reset(); T.activer();
+    if (i > 0) { /* reset remet bank A : un pad rouge précédent n'est pas nécessaire */ }
     envoyer(0x99, NB[i], 90);
-    const j = i === 0 ? T.journal[0] : dernier();
+    if (B[i] == null) {
+      assert.strictEqual(T.journal.length, 0, 'pad B6 réservé');
+      assert.strictEqual(T.getBank(), 'B');
+      continue;
+    }
+    const j = T.journal[0];
     assert.strictEqual(j.action, B[i], 'pad B' + (i + 1));
-    if (vals[i]) assert.strictEqual(j.valeur, vals[i]);
+    if (typeof vals[i] === 'number') assert.strictEqual(j.valeur, vals[i]);
+    if (vals[i] && vals[i].nom) assert.strictEqual(j.valeur.nom, vals[i].nom);
   }
   assert.strictEqual(T.getBank(), 'B');
 });
-test('pad B1 bascule ouvrir / fermer la scène (pas de 1er plan à la fermeture)', () => {
+test('pad B5 (note 40) bascule ouvrir / fermer la scène (pas de 1er plan à la fermeture)', () => {
   T.reset(); T.activer();
   envoyer(0x99, 40, 90);
   assert.deepStrictEqual(T.journal.map(j => j.action), ['scene', 'premierPlan']);
@@ -63,8 +70,8 @@ test('pad B1 bascule ouvrir / fermer la scène (pas de 1er plan à la fermeture)
   envoyer(0x99, 40, 90);
   assert.strictEqual(T.journal[0].valeur, 'ouverte');
   assert.deepStrictEqual(T.journal.map(j => j.action), ['scene', 'premierPlan']);
-  T.journal.length = 0; envoyer(0x99, 41, 90);
-  assert.deepStrictEqual(dernier(), { action: 'premierPlan', valeur: 'principale' });
+  T.journal.length = 0; posts.length = 0; envoyer(0x99, 41, 90);
+  assert.strictEqual(T.journal.length, 0, 'pad B6 (note 41) réservé, aucune action');
 });
 test('basculerFenetre : le 2e appel ferme la même référence', () => {
   T.reset();
@@ -82,7 +89,7 @@ test('muet : bascule avec valeur booléenne', () => {
   assert.strictEqual(dernier().action, 'muet'); assert.ok(typeof dernier().valeur === 'boolean');
   assert.ok(m1 === true);
 });
-test('diffusion BroadcastChannel', () => { envoyer(0x99, 46, 90); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].action, 'mesure-'); assert.strictEqual(posts[0].tec, 'commande'); });
+test('diffusion BroadcastChannel', () => { envoyer(0x99, 46, 90); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].action, 'boucle'); assert.strictEqual(posts[0].valeur, -1); assert.strictEqual(posts[0].tec, 'commande'); });
 test('potards bank B puis A (mêmes CC 70-77 canal 1)', () => {
   envoyer(0x99, 36, 90); // bank B
   envoyer(0xb0, 71, 127); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'halo', v: 1 } });
@@ -105,7 +112,7 @@ test('message non associé / canal 1 note clavier ignorée', () => { envoyer(0x9
 test('apprentissage pad + potard + pédale', () => {
   T.apprendre('pA1'); envoyer(0x90, 60, 100);       // note du clavier apprise sur pad A1
   assert.deepStrictEqual(T.getMapping().pA1, ['n:1:60']);
-  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'playstop');
+  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'ouvrirParcours');
   T.journal.length = 0; envoyer(0xB9, 28, 100); assert.strictEqual(T.journal.length, 0); // ancienne note et alias CC remplacés
   T.apprendre('kA1'); envoyer(0xb0, 20, 5);
   assert.deepStrictEqual(T.getMapping().kA1, ['c:1:20']); assert.deepStrictEqual(T.getMapping().kB1, ['c:1:20']);

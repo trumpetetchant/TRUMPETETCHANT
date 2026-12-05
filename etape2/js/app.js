@@ -661,6 +661,7 @@
   }
 
   global.TEC.afficherVue = afficherVue;
+  global.TEC.etatVue = function () { return ETAT.vue; };
   global.TEC.cederAudio = cederAudio;
 
 

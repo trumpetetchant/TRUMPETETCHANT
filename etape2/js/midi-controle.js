@@ -24,12 +24,14 @@
   const CANAL = 'tec-commande';
 
   /* ---------- Emplacements ---------- */
-  const PADS_A = [['playstop', 'Lancer / arrêter'], ['muet', 'Muet'], ['parcours-', 'Parcours / morceau précédent'],
-    ['parcours+', 'Parcours / morceau suivant'], ['ouvrirRep', 'Onglet Répertoire, 1er morceau'],
-    ['backtrack', 'Bascule Backtrack / Mélodie'], ['mesure-', 'Mesure / accord précédent'], ['mesure+', 'Mesure / accord suivant']];
-  const PADS_B = [['scene', 'Ouvrir / fermer la scène'], ['principale', 'Fenêtre principale (1er plan)'],
-    ['fenetre1', 'Détacher / fermer fenêtre 1'], ['fenetre2', 'Détacher / fermer fenêtre 2'], ['ambiance+', 'Ambiance : collection MP4 suivante'],
-    ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'], ['fenetre3', 'Détacher / fermer fenêtre 3'], ['fenetre4', 'Détacher / fermer fenêtre 4']];
+  const PADS_A = [['ouvrirParcours', 'Onglet Parcours, 1er parcours'], ['backtrack', 'Bascule Backtrack / Mélodie'],
+    ['boucle-', 'Intervalle / boucle / mesure préc.'], ['boucle+', 'Intervalle / boucle / mesure suiv.'],
+    ['playstop', 'Lancer / arrêter'], ['muet', 'Muet'],
+    ['parcours-', 'Tonalité / parcours / morceau préc.'], ['parcours+', 'Tonalité / parcours / morceau suiv.']];
+  const PADS_B = [['ambiance+', 'Ambiance : collection MP4 suivante'], ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'],
+    ['fenetre3', 'Détacher / fermer fenêtre 3'], ['fenetre4', 'Détacher / fermer fenêtre 4'],
+    ['scene', 'Ouvrir / fermer la scène'], ['reserve', 'Réservé (aucune action)'],
+    ['fenetre1', 'Détacher / fermer fenêtre 1'], ['fenetre2', 'Détacher / fermer fenêtre 2']];
   const POT_A = [['tempo', 'Tempo'], ['ambiance', 'Intensité ambiance + halo'], ['sens', 'Sensibilité micro'],
     ['persist', 'Persistance figures'], ['glow', 'Intensité glow'], ['eteint', 'Opacité quartiers éteints'],
     ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale']];
@@ -38,7 +40,7 @@
     ['zoom', 'Zoom portée'], ['flashInt', 'Intensité flash']];
   const PEDALE = [['mesure+', 'FS1 gauche : mesure / parole suivante'], ['muet', 'FS2 centre : Mute'],
     ['mesure-', 'FS3 droite : mesure / parole précédente'], ['gel', 'FS4 : Freeze']];
-  const INACTIFS = { vitesse: true };
+  const INACTIFS = { vitesse: true, reserve: true };
 
   const EMPLACEMENTS = [];
   PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A (vert)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
@@ -50,8 +52,8 @@
   EMPLACEMENTS.forEach(function (e) { PAR_ID[e.id] = e; });
 
   /* Réglage d'usine (MPK de Mathieu, Note On canal 10). Ordre des pads 1 à 8, noté explicitement. */
-  const NOTES_A = [48, 49, 50, 51, 44, 45, 46, 47];   // bank A (vert)
-  const NOTES_B = [40, 41, 42, 43, 36, 37, 38, 39];   // bank B (rouge)
+  const NOTES_A = [44, 45, 46, 47, 48, 49, 50, 51];   // bank A (vert), pads gravés 1 à 8
+  const NOTES_B = [36, 37, 38, 39, 40, 41, 42, 43];   // bank B (rouge), pads gravés 1 à 8
   function defauts() {
     const m = {};
     for (let i = 0; i < 8; i++) {
@@ -151,23 +153,50 @@
       { duration: 450, easing: 'ease-out' });
   }
 
+  function vueCourante() {
+    if (TEC.etatVue) return TEC.etatVue();
+    if (!DOM) return '';
+    const b = document.querySelector('.vue-btn.actif');
+    if (b && b.getAttribute('data-vue')) return b.getAttribute('data-vue');
+    return ((location.hash || '').replace(/^#/, '').split('/')[0]) || '';
+  }
+  function cliquerCycle(sel, dir) {
+    const boutons = Array.prototype.slice.call(document.querySelectorAll(sel));
+    if (!boutons.length) return;
+    let c = boutons.findIndex(function (b) { return b.classList.contains('actif'); });
+    if (c < 0) c = 0;
+    boutons[(c + dir + boutons.length) % boutons.length].click();
+  }
   function changerMorceau(dir) {
     const data = TEC.RepertoireData && TEC.RepertoireData.morceaux;
-    const vue = TEC.etatVue && TEC.etatVue();
     const h = (location.hash || '').replace(/^#/, '').split('/');
-    if (data && data.length && (h[0] === 'repertoire' || h[0] === 'repertoire-plus')) {
+    if (data && data.length && (h[0] === 'repertoire' || h[0] === 'repertoire-plus' || vueCourante().indexOf('repertoire') === 0)) {
       const i = data.findIndex(function (m) { return m.id === h[1]; });
       const n = i < 0 ? (dir > 0 ? 0 : data.length - 1) : (i + dir + data.length) % data.length;
       location.hash = 'repertoire/' + data[n].id + (h[2] === 'plus' ? '/plus' : '');
       return;
     }
-    const boutons = Array.prototype.slice.call(document.querySelectorAll('[data-parcours-type]'));
-    if (boutons.length) {
-      let c = boutons.findIndex(function (b) { return b.classList.contains('actif'); });
-      if (c < 0) c = 0;
-      boutons[(c + dir + boutons.length) % boutons.length].click();
-    }
-    return vue;
+    cliquerCycle('[data-parcours-type]', dir);
+  }
+  function changerTonalite(dir) {
+    if (estIndex()) touche(dir > 0 ? 'ArrowRight' : 'ArrowLeft');
+  }
+  function navParcours(dir) {
+    if (vueCourante() === 'parcours') changerTonalite(dir);
+    else changerMorceau(dir);
+  }
+  function navBoucle(dir) {
+    const vue = vueCourante();
+    if (vue === 'parcours') cliquerCycle('[data-parcours-type]', dir);
+    else if (vue === 'repertoire' || vue === 'repertoire-plus') {
+      if (TEC.UIRepertoire && TEC.UIRepertoire.allerABoucle) TEC.UIRepertoire.allerABoucle(dir);
+      else touche(dir > 0 ? 'ArrowRight' : 'ArrowLeft');
+    } else if (estIndex()) touche(dir > 0 ? 'ArrowRight' : 'ArrowLeft');
+  }
+  function ouvrirParcours() {
+    if (TEC.afficherVue) TEC.afficherVue('parcours');
+    const first = document.querySelector('[data-parcours-type="2nds"]') || document.querySelector('[data-parcours-type]');
+    if (first) first.click();
   }
 
   /* Références des fenêtres ouvertes par cette page (perdue au rechargement). */
@@ -282,7 +311,7 @@
   const LOCAL = {
     playstop: function () { if (estIndex()) playStop(); },
     backtrack: function () { if (estIndex()) basculerBacktrack(); },
-    ouvrirRep: function () { if (estIndex()) ouvrirRepertoire(); },
+    ouvrirParcours: function () { if (estIndex()) ouvrirParcours(); },
     scene: function () { /* géré dans declencher via basculerFenetre */ },
     fermerFenetre: function (nom) {
       if (window.name === nom) { signalerOuverture(nom, false); try { window.close(); } catch (e) { /* ignore */ } }
@@ -308,7 +337,8 @@
       const s = $('#amb-serie');
       if (s && s.options.length) { const o = s.options[((n % s.options.length) + s.options.length) % s.options.length]; choisir(s, o.value); }
     },
-    parcours: function (dir) { if (estIndex()) changerMorceau(dir); },
+    parcours: function (dir) { if (estIndex()) navParcours(dir); },
+    boucle: function (dir) { if (estIndex()) navBoucle(dir); },
     flash: flash,
     gel: function (v) { TEC.gel = !!v; }
   };
@@ -331,7 +361,8 @@
     const a = emp.action;
     let m = '';
     if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
-    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirRep') { diffuser(a, null); }
+    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirParcours') { diffuser(a, null); }
+    else if (a === 'reserve') { m = 'réservé'; }
     else if (a === 'scene') {
       const r = basculerFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080');
       if (!DOM) journal.push({ action: 'scene', valeur: r });
@@ -348,6 +379,8 @@
       diffuser('param', { nom: 'parLigne', v: etat.parLigne }); m = etat.parLigne + ' mesures par ligne';
     }
     else if (a === 'mesure+' || a === 'mesure-') diffuser(a, null);
+    else if (a === 'boucle+') diffuser('boucle', 1);
+    else if (a === 'boucle-') diffuser('boucle', -1);
     else if (a.indexOf('fenetre') === 0) diffuser('fenetre', Number(a.slice(7)));
     else if (a === 'gel') { etat.gel = !etat.gel; diffuser('gel', etat.gel); m = etat.gel ? 'figure gelée' : 'figure dégelée'; }
     else if (a === 'style') {
