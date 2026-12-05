@@ -384,6 +384,8 @@
     const gauche = document.createElement('span'); gauche.append(cb, ' ', lbl);
     const bankEl = document.createElement('span'); bankEl.className = 'tm-bank';
     ligneActif.append(gauche, bankEl);
+    bankEl.style.cursor = 'pointer'; bankEl.title = 'Cliquer pour basculer bank A / B (le bouton de bank du MPK n\'envoie aucun message MIDI)';
+    bankEl.addEventListener('click', function () { bank = bank === 'A' ? 'B' : 'A'; majUI(); });
     const appareils = document.createElement('div'); appareils.className = 'tm-cle';
     const dernier = document.createElement('div'); dernier.className = 'tm-dernier';
     const outils = document.createElement('div'); outils.className = 'tm-ligne';
@@ -415,7 +417,8 @@
 
     function majUI() {
       cb.checked = actif; btn.classList.toggle('tm-actif', actif);
-      bankEl.textContent = actif ? 'Bank ' + bank : '';
+      bankEl.textContent = actif ? 'Bank ' + bank + ' ⇄' : '';
+      btn.textContent = actif ? '🎹 MIDI · ' + bank : '🎹 MIDI';
       const n = noms();
       appareils.textContent = actif ? (n.length ? 'Appareils : ' + n.join(' · ') : 'Aucun appareil MIDI détecté') : 'MIDI inactif';
       dernier.textContent = apprend ? '… appuie sur le contrôle à associer à « ' + PAR_ID[apprend].lib + ' »' : 'Dernier : ' + dernierMsg;
