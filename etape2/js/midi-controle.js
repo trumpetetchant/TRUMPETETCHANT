@@ -52,8 +52,8 @@
   function defauts() {
     const m = {};
     for (let i = 0; i < 8; i++) {
-      m['pA' + (i + 1)] = ['n:10:' + (36 + i), 'c:10:' + (28 + i)];   // MPK de Mathieu en mode CC : vert = CC 28-35
-      m['pB' + (i + 1)] = ['n:10:' + (44 + i), 'c:10:' + (20 + i)];   // rouge = CC 20-27
+      m['pA' + (i + 1)] = ['c:10:' + (28 + i)];                      // MPK de Mathieu : vert = CC 28-35 canal 10
+      m['pB' + (i + 1)] = ['n:10:' + (40 + i)];                      // rouge = Note On 40-47 canal 10
       m['kA' + (i + 1)] = ['c:1:' + (70 + i)];
       m['kB' + (i + 1)] = ['c:1:' + (70 + i)];
     }
