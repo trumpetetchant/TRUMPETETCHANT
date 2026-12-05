@@ -48,14 +48,29 @@ test('pads B (rouge) : notes 40-43, 36-39 + bank B', () => {
   }
   assert.strictEqual(T.getBank(), 'B');
 });
-test('pad B1 scène : exécution locale seule + 1er plan diffusé ; B2 fenêtre principale', () => {
-  posts.length = 0; T.journal.length = 0;
+test('pad B1 bascule ouvrir / fermer la scène (pas de 1er plan à la fermeture)', () => {
+  T.reset(); T.activer();
   envoyer(0x99, 40, 90);
   assert.deepStrictEqual(T.journal.map(j => j.action), ['scene', 'premierPlan']);
+  assert.strictEqual(T.journal[0].valeur, 'ouverte');
   assert.deepStrictEqual(posts.map(m => m.action), ['premierPlan']);
   assert.strictEqual(posts[0].valeur, 'tec-scene');
+  T.journal.length = 0; posts.length = 0;
+  envoyer(0x99, 40, 90);
+  assert.deepStrictEqual(T.journal, [{ action: 'scene', valeur: 'fermee' }]);
+  assert.strictEqual(posts.length, 0);
+  T.journal.length = 0; posts.length = 0;
+  envoyer(0x99, 40, 90);
+  assert.strictEqual(T.journal[0].valeur, 'ouverte');
+  assert.deepStrictEqual(T.journal.map(j => j.action), ['scene', 'premierPlan']);
   T.journal.length = 0; envoyer(0x99, 41, 90);
   assert.deepStrictEqual(dernier(), { action: 'premierPlan', valeur: 'principale' });
+});
+test('basculerFenetre : le 2e appel ferme la même référence', () => {
+  T.reset();
+  assert.strictEqual(M.basculerFenetre('x.html', 'tec-x'), 'ouverte');
+  assert.strictEqual(M.basculerFenetre('x.html', 'tec-x'), 'fermee');
+  assert.strictEqual(M.basculerFenetre('x.html', 'tec-x'), 'ouverte');
 });
 test('zoom portée bascule 4 ↔ 2 mesures ; ambiance collection', () => {
   envoyer(0x99, 37, 90); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'parLigne', v: 4 } }); // déjà basculé à 2 par le test précédent

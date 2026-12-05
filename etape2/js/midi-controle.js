@@ -20,15 +20,16 @@
   const STOCK_PROP = 'tec-midi-proprietaire';
   const STOCK_ACTIF = 'tec-midi-actif';
   const STOCK_MUET = 'tec-audio-muet';
+  const STOCK_FEN = 'tec-midi-fenetres';
   const CANAL = 'tec-commande';
 
   /* ---------- Emplacements ---------- */
   const PADS_A = [['playstop', 'Lancer / arrêter'], ['muet', 'Muet'], ['parcours-', 'Parcours / morceau précédent'],
     ['parcours+', 'Parcours / morceau suivant'], ['ouvrirRep', 'Onglet Répertoire, 1er morceau'],
     ['backtrack', 'Bascule Backtrack / Mélodie'], ['mesure-', 'Mesure / accord précédent'], ['mesure+', 'Mesure / accord suivant']];
-  const PADS_B = [['scene', 'Ouvrir la scène (1er plan)'], ['principale', 'Fenêtre principale (1er plan)'],
-    ['fenetre1', 'Détacher fenêtre 1'], ['fenetre2', 'Détacher fenêtre 2'], ['ambiance+', 'Ambiance : collection MP4 suivante'],
-    ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'], ['fenetre3', 'Détacher fenêtre 3'], ['fenetre4', 'Détacher fenêtre 4']];
+  const PADS_B = [['scene', 'Ouvrir / fermer la scène'], ['principale', 'Fenêtre principale (1er plan)'],
+    ['fenetre1', 'Détacher / fermer fenêtre 1'], ['fenetre2', 'Détacher / fermer fenêtre 2'], ['ambiance+', 'Ambiance : collection MP4 suivante'],
+    ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'], ['fenetre3', 'Détacher / fermer fenêtre 3'], ['fenetre4', 'Détacher / fermer fenêtre 4']];
   const POT_A = [['tempo', 'Tempo'], ['ambiance', 'Intensité ambiance + halo'], ['sens', 'Sensibilité micro'],
     ['persist', 'Persistance figures'], ['glow', 'Intensité glow'], ['eteint', 'Opacité quartiers éteints'],
     ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale']];
@@ -169,6 +170,59 @@
     return vue;
   }
 
+  /* Références des fenêtres ouvertes par cette page (perdue au rechargement). */
+  const refs = {};
+
+  function signalerOuverture(nom, on) {
+    if (!DOM || !nom) return;
+    const o = lire(STOCK_FEN) || {};
+    if (on) o[nom] = Date.now();
+    else delete o[nom];
+    ecrire(STOCK_FEN, o);
+  }
+  function connueOuverte(nom) {
+    if (refs[nom] && !refs[nom].closed) return true;
+    if (!DOM) return false;
+    const o = lire(STOCK_FEN) || {};
+    return !!(o[nom] && Date.now() - o[nom] < 4000);
+  }
+  /* Cherche une fenêtre déjà ouverte. N'est appelé que si un battement dit qu'elle existe,
+     pour éviter de créer une fenêtre vide avec window.open('', nom). Si malgré tout on
+     obtient about:blank, on la referme tout de suite. */
+  function retrouverFenetre(nom, opts) {
+    if (!DOM || !connueOuverte(nom)) return null;
+    let w = null;
+    try { w = window.open('', nom, opts || 'popup,width=1280,height=720'); } catch (e) { return null; }
+    if (!w) return null;
+    let existante = false;
+    try { existante = !!(w.location.href && w.location.href !== 'about:blank'); } catch (e) { existante = true; }
+    if (existante && !w.closed) return w;
+    try { w.close(); } catch (e) { /* ignore */ }
+    return null;
+  }
+  function fermerFenetreNom(nom, opts) {
+    if (refs[nom] && !refs[nom].closed) {
+      try { refs[nom].close(); } catch (e) { /* ignore */ }
+      delete refs[nom];
+      signalerOuverture(nom, false);
+      return 'fermee';
+    }
+    const w = retrouverFenetre(nom, opts);
+    if (w) {
+      try { w.close(); } catch (e) { /* ignore */ }
+      delete refs[nom];
+      signalerOuverture(nom, false);
+      return 'fermee';
+    }
+    if (connueOuverte(nom) && canal) {
+      try { canal.postMessage({ tec: 'commande', action: 'fermerFenetre', valeur: nom, de: idPage }); } catch (e) { /* ignore */ }
+      delete refs[nom];
+      signalerOuverture(nom, false);
+      return 'fermee';
+    }
+    return null;
+  }
+
   /* Ouvre (ou réutilise) une fenêtre nommée sans la recharger si elle existe déjà, puis tente le premier plan. */
   function ouvrirFenetre(url, nom, opts) {
     let w = null;
@@ -178,9 +232,33 @@
     try { existante = !!w.location.href && w.location.href !== 'about:blank'; } catch (e) { existante = true; }
     if (!existante) { try { w.location.href = url; } catch (e) { /* ignore */ } }
     try { w.focus(); } catch (e) { /* ignore */ }
+    if (w && !w.closed) refs[nom] = w;
     return w;
   }
+  /* Ferme la fenêtre si elle est ouverte (réf. vivante, ou retrouvée, ou consigne à la fenêtre de se fermer), sinon l'ouvre. */
+  function basculerFenetre(url, nom, opts) {
+    if ((refs[nom] && !refs[nom].closed) || connueOuverte(nom)) {
+      return fermerFenetreNom(nom, opts) || 'fermee';
+    }
+    if (!DOM) {
+      refs[nom] = { closed: false, close: function () { this.closed = true; } };
+      return 'ouverte';
+    }
+    const w = ouvrirFenetre(url, nom, opts);
+    if (w && !w.closed) { refs[nom] = w; return 'ouverte'; }
+    return 'bloquee';
+  }
   TEC.ouvrirFenetre = ouvrirFenetre;
+  TEC.basculerFenetre = basculerFenetre;
+
+  function demarrerPresence() {
+    if (!DOM || window !== window.top) return;
+    const nom = window.name;
+    if (!nom || nom.indexOf('tec-') !== 0) return;
+    signalerOuverture(nom, true);
+    const id = setInterval(function () { signalerOuverture(nom, true); }, 1500);
+    window.addEventListener('pagehide', function () { clearInterval(id); signalerOuverture(nom, false); });
+  }
 
   function playStop() {
     const l = $('#rep-lancer');
@@ -205,7 +283,10 @@
     playstop: function () { if (estIndex()) playStop(); },
     backtrack: function () { if (estIndex()) basculerBacktrack(); },
     ouvrirRep: function () { if (estIndex()) ouvrirRepertoire(); },
-    scene: function () { ouvrirFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080'); },
+    scene: function () { /* géré dans declencher via basculerFenetre */ },
+    fermerFenetre: function (nom) {
+      if (window.name === nom) { signalerOuverture(nom, false); try { window.close(); } catch (e) { /* ignore */ } }
+    },
     premierPlan: function (nom) {
       if (nom === 'principale') { if (estTop() && estIndex()) window.focus(); }
       else if (window.name === nom) window.focus();
@@ -251,7 +332,12 @@
     let m = '';
     if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
     else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirRep') { diffuser(a, null); }
-    else if (a === 'scene') { diffuser('scene', null, true); diffuser('premierPlan', 'tec-scene'); }
+    else if (a === 'scene') {
+      const r = basculerFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080');
+      if (!DOM) journal.push({ action: 'scene', valeur: r });
+      if (r === 'ouverte') { diffuser('premierPlan', 'tec-scene'); m = 'scène ouverte'; }
+      else m = r === 'fermee' ? 'scène fermée' : 'popup bloquée';
+    }
     else if (a === 'principale') {
       diffuser('premierPlan', 'principale');
       try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) { /* ignore */ }
@@ -529,17 +615,18 @@
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', appliquerStock); else appliquerStock();
     window.addEventListener('load', appliquerStock);
+    demarrerPresence();
     if (window === window.top) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', construirePanneau); else construirePanneau();
     }
   }
 
   TEC.MidiControle = {
-    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS,
+    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre,
     _test: {
       journal: journal, params: params, activer: function () { actif = true; }, getBank: function () { return bank; },
       setCanal: function (c) { canal = c; }, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },
-      reset: function () { mapping = defauts(); reindexer(); bank = 'A'; apprend = null; Object.keys(derniereFois).forEach(function (k) { delete derniereFois[k]; }); },
+      reset: function () { mapping = defauts(); reindexer(); bank = 'A'; apprend = null; Object.keys(derniereFois).forEach(function (k) { delete derniereFois[k]; }); Object.keys(refs).forEach(function (k) { delete refs[k]; }); },
       derniereMsg: function () { return dernierMsg; }
     }
   };

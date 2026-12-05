@@ -21,8 +21,8 @@
   const TYPES = {
     roue:     { nom: 'Roue néon',      url: 'roue-neon.html?cellule=1',        libre: 'roue-neon.html',              fenetre: 'tec-scene-roue',     msg: 'roue-neon' },
     ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1&v=e23teintes',         libre: 'ambiance.html?v=e23teintes',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
-    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e23midi8',      libre: 'scene-vue.html?vue=paroles&v=e23midi8',  fenetre: 'tec-scene-paroles' },
-    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e23midi8',       libre: 'scene-vue.html?vue=portee&v=e23midi8',   fenetre: 'tec-scene-portee' },
+    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e23midi9',      libre: 'scene-vue.html?vue=paroles&v=e23midi9',  fenetre: 'tec-scene-paroles' },
+    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e23midi9',       libre: 'scene-vue.html?vue=portee&v=e23midi9',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
     grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
     vide:     { nom: 'Vide',           url: null }
@@ -123,17 +123,19 @@
     toast._t = setTimeout(function () { el.hidden = true; }, 4200);
   }
 
-  /* Ouvre (ou réutilise) une fenêtre autonome de cette vue. La case reste vivante. */
+  /* Détache la vue, ou referme la fenêtre si elle est déjà ouverte. La case de la mosaïque reste vivante. */
   function detacher(i) {
     const c = cellules[i];
     const t = TYPES[c.type];
     if (!t || !t.libre) return;
+    const opts = 'popup,width=1280,height=720';
+    if (window.TEC && window.TEC.basculerFenetre) {
+      const r = window.TEC.basculerFenetre(t.libre, t.fenetre, opts);
+      if (r === 'bloquee') toast('Autorisez les fenêtres contextuelles pour détacher la vue « ' + t.nom + ' ».');
+      return;
+    }
     let w = null;
-    try {
-      w = (window.TEC && window.TEC.ouvrirFenetre)
-        ? window.TEC.ouvrirFenetre(t.libre, t.fenetre, 'popup,width=1280,height=720')
-        : window.open(t.libre, t.fenetre, 'popup,width=1280,height=720');
-    } catch (e) { w = null; }
+    try { w = window.open(t.libre, t.fenetre, opts); } catch (e) { w = null; }
     if (w && !w.closed) {
       try { w.focus(); } catch (e) { /* ignore */ }
     } else {
@@ -170,7 +172,7 @@
       });
       const plein = document.createElement('button');
       plein.type = 'button'; plein.textContent = '⧉';
-      plein.title = 'Détacher dans une fenêtre (touche ' + (i + 1) + ' ou double-clic). Maj+clic : agrandir dans la mosaïque.';
+      plein.title = 'Détacher ou fermer la fenêtre (touche ' + (i + 1) + ' ou double-clic, réappui ferme). Maj+clic : agrandir dans la mosaïque.';
       plein.setAttribute('aria-label', 'Détacher la cellule ' + (i + 1) + ' dans une fenêtre');
       barre.append(titre, select, plein);
       el.appendChild(barre);
