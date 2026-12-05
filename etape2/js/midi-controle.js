@@ -1,0 +1,479 @@
+/**
+ * midi-controle.js — Pilotage de l'interface par Web MIDI (Akai MPK Mini MK3 + Soundbrenner Stomp).
+ * ------------------------------------------------------------------------------------------------
+ * - Un SEUL onglet écoute le MIDI : celui où « MIDI actif » est coché (verrou localStorage
+ *   `tec-midi-proprietaire` avec battement de cœur ; le dernier qui l'active prend la main).
+ * - Les actions sont exécutées dans la fenêtre propriétaire et diffusées sur le BroadcastChannel
+ *   `tec-commande` : toutes les pages ouvertes (iframes de la scène, fenêtres détachées…) les appliquent.
+ * - Les « emplacements » (pads A/B, potards A/B, pédale) ont un réglage par défaut et un mode
+ *   apprentissage ; le réglage est mémorisé dans localStorage `tec-midi-mapping`.
+ * - Les potards n'ont pas de bank matérielle : leur bank = celle du dernier pad A/B utilisé.
+ * Chargé aussi en Node pour les tests (aucun accès DOM hors navigateur).
+ */
+(function (global) {
+  'use strict';
+
+  const TEC = global.TEC = global.TEC || {};
+  const DOM = typeof document !== 'undefined' && typeof window !== 'undefined';
+  const STOCK_MAP = 'tec-midi-mapping';
+  const STOCK_PARAMS = 'tec-midi-params';
+  const STOCK_PROP = 'tec-midi-proprietaire';
+  const STOCK_ACTIF = 'tec-midi-actif';
+  const STOCK_MUET = 'tec-audio-muet';
+  const CANAL = 'tec-commande';
+
+  /* ---------- Emplacements ---------- */
+  const PADS_A = [['muet', 'Mute'], ['figure', 'Figure complète (T)'], ['mesure+', 'Mesure / accord suivant'],
+    ['mesure-', 'Mesure / accord précédent'], ['fenetre1', 'Détacher fenêtre 1'], ['fenetre2', 'Détacher fenêtre 2'],
+    ['fenetre3', 'Détacher fenêtre 3'], ['fenetre4', 'Détacher fenêtre 4']];
+  const PADS_B = [['flash', 'Flash / pulse'], ['gel', 'Freeze figure'], ['style', 'Style Néon ↔ Matrix'],
+    ['efface', 'Efface la trace'], ['ambiance+', 'Ambiance suivante'], ['plein', 'Plein écran (F)'],
+    ['parcours+', 'Parcours / morceau suivant'], ['parcours-', 'Parcours / morceau précédent']];
+  const POT_A = [['tempo', 'Tempo'], ['ambiance', 'Intensité ambiance + halo'], ['sens', 'Sensibilité micro'],
+    ['persist', 'Persistance figures'], ['glow', 'Intensité glow'], ['eteint', 'Opacité quartiers éteints'],
+    ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale']];
+  const POT_B = [['glow', 'Intensité glow'], ['halo', 'Halo micro'], ['persist', 'Persistance figures'],
+    ['eteint', 'Opacité quartiers'], ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale'],
+    ['zoom', 'Zoom portée'], ['flashInt', 'Intensité flash']];
+  const PEDALE = [['mesure+', 'FS1 gauche : mesure / parole suivante'], ['muet', 'FS2 centre : Mute'],
+    ['mesure-', 'FS3 droite : mesure / parole précédente'], ['gel', 'FS4 : Freeze']];
+  const INACTIFS = { vitesse: true };
+
+  const EMPLACEMENTS = [];
+  PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
+  PADS_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pB' + (i + 1), groupe: 'Pads bank B', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'B' }); });
+  POT_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kA' + (i + 1), groupe: 'Potards bank A', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'A' }); });
+  POT_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kB' + (i + 1), groupe: 'Potards bank B', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'B' }); });
+  PEDALE.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'fs' + (i + 1), groupe: 'Pédale Stomp', lib: a[1], action: a[0], type: 'bouton', bank: null }); });
+  const PAR_ID = {};
+  EMPLACEMENTS.forEach(function (e) { PAR_ID[e.id] = e; });
+
+  /* Réglage d'usine : pads Note On canal 10 (A 36-43, B 44-51), potards CC 70-77 canal 1, pédale CC 80-83. */
+  function defauts() {
+    const m = {};
+    for (let i = 0; i < 8; i++) {
+      m['pA' + (i + 1)] = ['n:10:' + (36 + i)];
+      m['pB' + (i + 1)] = ['n:10:' + (44 + i)];
+      m['kA' + (i + 1)] = ['c:1:' + (70 + i)];
+      m['kB' + (i + 1)] = ['c:1:' + (70 + i)];
+    }
+    for (let i = 0; i < 4; i++) m['fs' + (i + 1)] = ['c:*:' + (80 + i)];
+    return m;
+  }
+
+  /* ---------- État ---------- */
+  const idPage = Math.random().toString(36).slice(2, 10);
+  let mapping = defauts();
+  let index = {};
+  let bank = 'A';
+  let apprend = null;
+  let actif = false;
+  let acces = null;
+  let canal = null;
+  let battement = null;
+  let dernierMsg = 'aucun message';
+  const derniereFois = {};
+  const attente = {};
+  const journal = [];            // utilisé hors navigateur (tests)
+  const params = TEC.params = TEC.params || {};
+  const etat = { style: null, ambiance: 0, gel: false };
+  let fonctionsUI = { maj: function () {} };
+
+  function lire(cle) { try { return JSON.parse(global.localStorage.getItem(cle)); } catch (e) { return null; } }
+  function ecrire(cle, v) { try { global.localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* quota / privé */ } }
+
+  function chargerMapping() {
+    mapping = defauts();
+    const m = lire(STOCK_MAP);
+    if (m && typeof m === 'object') Object.keys(m).forEach(function (k) { if (PAR_ID[k] && Array.isArray(m[k])) mapping[k] = m[k].filter(function (x) { return typeof x === 'string'; }); });
+    reindexer();
+  }
+  function reindexer() {
+    index = {};
+    Object.keys(mapping).forEach(function (id) { (mapping[id] || []).forEach(function (k) { (index[k] = index[k] || []).push(id); }); });
+  }
+  function sauverMapping() { ecrire(STOCK_MAP, mapping); reindexer(); }
+
+  /* ---------- Exécution locale d'une action (dans chaque page) ---------- */
+  function estIndex() { return !!(TEC.afficherVue); }
+  function estTop() { return DOM && window === window.top; }
+  function $(s) { return DOM ? document.querySelector(s) : null; }
+  function touche(k) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  }
+  function regler(el, v01) {
+    if (!el) return;
+    const min = Number(el.min || 0), max = Number(el.max || 100), pas = Number(el.step || 1) || 1;
+    let n = min + (max - min) * v01;
+    n = Math.round((n - min) / pas) * pas + min;
+    n = Math.max(min, Math.min(max, n));
+    if (String(el.value) === String(n)) return;
+    el.value = String(n);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function choisir(sel, valeur) {
+    if (!sel || sel.value === valeur) return;
+    sel.value = valeur;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function appliquerParam(nom, v, depuisStock) {
+    params[nom] = v;
+    if (!DOM) return;
+    const tempo = ['#parcours-tempo', '#rep-tempo', '#js-tempo'];
+    if (nom === 'tempo' && !depuisStock) tempo.forEach(function (s) { regler($(s), v); });
+    else if (nom === 'sens' && !depuisStock) { regler($('#rn-sens'), v); regler($('#amb-sens'), v); }
+    else if (nom === 'persist' && !depuisStock) regler($('#rn-persist'), v);
+    else if (nom === 'teinte') {
+      const conteneur = /\/(index\.html|scene\.html)?$/.test(location.pathname);
+      if (!conteneur) document.documentElement.style.filter = v * 360 < 2 ? '' : 'hue-rotate(' + Math.round(v * 360) + 'deg)';
+    } else if (nom === 'ambiance' || nom === 'halo') {
+      const halo = $('#amb-halo');
+      if (halo) halo.style.opacity = String(v);
+      if (nom === 'ambiance') document.querySelectorAll('.amb-video').forEach(function (el) { el.style.filter = 'brightness(' + (0.1 + 0.9 * v).toFixed(2) + ')'; });
+    } else if (nom === 'zoom') {
+      const p = $('#proj-portee');
+      if (p) p.style.zoom = String((0.5 + 1.5 * v).toFixed(2));
+    }
+    try { global.dispatchEvent(new CustomEvent('tec-params', { detail: { nom: nom, valeur: v } })); } catch (e) { /* ignore */ }
+  }
+
+  function flash() {
+    if (!DOM || !document.body || !document.body.animate) return;
+    const i = params.flashInt == null ? 0.5 : params.flashInt;
+    const b = (1 + 2.5 * i).toFixed(2);
+    document.body.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(' + b + ')', offset: 0.15 }, { filter: 'brightness(1)' }],
+      { duration: 450, easing: 'ease-out' });
+  }
+
+  function changerMorceau(dir) {
+    const data = TEC.RepertoireData && TEC.RepertoireData.morceaux;
+    const vue = TEC.etatVue && TEC.etatVue();
+    const h = (location.hash || '').replace(/^#/, '').split('/');
+    if (data && data.length && (h[0] === 'repertoire' || h[0] === 'repertoire-plus')) {
+      const i = data.findIndex(function (m) { return m.id === h[1]; });
+      const n = i < 0 ? (dir > 0 ? 0 : data.length - 1) : (i + dir + data.length) % data.length;
+      location.hash = 'repertoire/' + data[n].id + (h[2] === 'plus' ? '/plus' : '');
+      return;
+    }
+    const boutons = Array.prototype.slice.call(document.querySelectorAll('[data-parcours-type]'));
+    if (boutons.length) {
+      let c = boutons.findIndex(function (b) { return b.classList.contains('actif'); });
+      if (c < 0) c = 0;
+      boutons[(c + dir + boutons.length) % boutons.length].click();
+    }
+    return vue;
+  }
+
+  const LOCAL = {
+    muet: function (v) {
+      try { global.localStorage.setItem(STOCK_MUET, v ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (TEC.Audio && TEC.Audio.setMuet) TEC.Audio.setMuet(!!v);
+    },
+    figure: function () { if ($('#rn-micro')) touche('t'); },
+    efface: function () { if ($('#rn-micro')) touche('x'); },
+    'mesure+': function () { if (estIndex()) touche('ArrowRight'); },
+    'mesure-': function () { if (estIndex()) touche('ArrowLeft'); },
+    fenetre: function (n) { if ($('#sc-grille')) touche(String(n)); },
+    plein: function () {
+      if (estTop() && !estIndex() && ($('#rn-micro') || $('#amb-micro') || $('#sc-grille') || $('#gr-source'))) touche('f');
+    },
+    style: function (v) { choisir($('#rn-police'), v); },
+    ambiance: function (n) {
+      const s = $('#amb-serie');
+      if (s && s.options.length) { const o = s.options[((n % s.options.length) + s.options.length) % s.options.length]; choisir(s, o.value); }
+    },
+    parcours: function (dir) { if (estIndex()) changerMorceau(dir); },
+    flash: flash,
+    gel: function (v) { TEC.gel = !!v; }
+  };
+
+  function executer(action, valeur) {
+    if (!DOM) { journal.push({ action: action, valeur: valeur }); return; }
+    try {
+      if (action === 'param') appliquerParam(valeur.nom, valeur.v);
+      else if (LOCAL[action]) LOCAL[action](valeur);
+    } catch (e) { if (global.console) console.warn('[MIDI] action', action, e); }
+  }
+
+  /* ---------- Propriétaire : calcule, diffuse et exécute ---------- */
+  function diffuser(action, valeur) {
+    try { if (canal) canal.postMessage({ tec: 'commande', action: action, valeur: valeur, de: idPage }); } catch (e) { /* ignore */ }
+    executer(action, valeur);
+  }
+
+  function declencher(emp) {
+    const a = emp.action;
+    let m = '';
+    if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
+    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash') { diffuser(a, null); }
+    else if (a === 'mesure+' || a === 'mesure-') diffuser(a, null);
+    else if (a.indexOf('fenetre') === 0) diffuser('fenetre', Number(a.slice(7)));
+    else if (a === 'gel') { etat.gel = !etat.gel; diffuser('gel', etat.gel); m = etat.gel ? 'figure gelée' : 'figure dégelée'; }
+    else if (a === 'style') {
+      if (!etat.style) { const s = DOM && $('#rn-police'); etat.style = (s && s.value) || (global.localStorage && global.localStorage.getItem('tec-midi-style')) || 'neon'; }
+      etat.style = etat.style === 'matrix' ? 'neon' : 'matrix';
+      try { global.localStorage.setItem('tec-midi-style', etat.style); } catch (e) { /* ignore */ }
+      diffuser('style', etat.style); m = etat.style;
+    } else if (a === 'ambiance+') {
+      if (DOM && $('#amb-serie') && !etat.ambianceInit) { etat.ambiance = $('#amb-serie').selectedIndex; etat.ambianceInit = true; }
+      etat.ambiance += 1; diffuser('ambiance', etat.ambiance);
+    } else if (a === 'parcours+') diffuser('parcours', 1);
+    else if (a === 'parcours-') diffuser('parcours', -1);
+    return m;
+  }
+
+  const dernierEnvoi = {};
+  function envoyerParam(nom, v) {
+    params[nom] = v;
+    const p = lire(STOCK_PARAMS) || {}; p[nom] = v; ecrire(STOCK_PARAMS, p);
+    const maint = Date.now();
+    if (attente[nom]) { attente[nom].v = v; return; }
+    if (maint - (dernierEnvoi[nom] || 0) >= 40) { dernierEnvoi[nom] = maint; diffuser('param', { nom: nom, v: v }); return; }
+    attente[nom] = { v: v };                                   // trop rapproché : la dernière valeur part en différé
+    setTimeout(function () {
+      const x = attente[nom]; delete attente[nom];
+      dernierEnvoi[nom] = Date.now();
+      if (x) diffuser('param', { nom: nom, v: x.v });
+    }, 40);
+  }
+
+  /* ---------- Réception MIDI ---------- */
+  function cleDe(type, canalMidi, num) { return type + ':' + canalMidi + ':' + num; }
+  function trouver(type, ch, num) {
+    return (index[cleDe(type, ch, num)] || []).concat(index[cleDe(type, '*', num)] || []);
+  }
+  function decrire(type, ch, num, val) {
+    return (type === 'n' ? 'Note On' : 'CC') + ' ch' + ch + ' #' + num + ' = ' + val;
+  }
+
+  function apprendre(type, ch, num) {
+    const emp = PAR_ID[apprend];
+    const cle = cleDe(type, ch, num);
+    if (!emp) { apprend = null; return; }
+    if (emp.type === 'param' && type !== 'c') return;          // un potard doit envoyer un CC
+    const ancien = (mapping[emp.id] || [])[0];
+    Object.keys(mapping).forEach(function (id) {
+      const e = PAR_ID[id];
+      const frere = emp.type === 'param' && e.type === 'param' && e.id.slice(2) === emp.id.slice(2);
+      if (id !== emp.id && !frere) mapping[id] = (mapping[id] || []).filter(function (k) { return k !== cle; });
+    });
+    mapping[emp.id] = [cle];
+    if (emp.type === 'param') {                                // potard A/B du même numéro : même CC s'il partageait l'ancien
+      const frere = (emp.id[1] === 'A' ? 'kB' : 'kA') + emp.id.slice(2);
+      if (ancien && (mapping[frere] || [])[0] === ancien) mapping[frere] = [cle];
+    }
+    sauverMapping();
+    apprend = null;
+    dernierMsg = 'appris : ' + emp.lib + ' ← ' + decrire(type, ch, num, '');
+    fonctionsUI.maj();
+  }
+
+  function traiter(octets) {
+    if (!actif || !octets || octets.length < 2) return;
+    const st = octets[0] & 0xf0;
+    const ch = (octets[0] & 0x0f) + 1;
+    const d1 = octets[1], d2 = octets.length > 2 ? octets[2] : 0;
+    let type = null;
+    if (st === 0x90 && d2 > 0) type = 'n';
+    else if (st === 0xb0) type = 'c';
+    else return;
+    if (apprend) {
+      const emp = PAR_ID[apprend];
+      if (type === 'c' && emp && emp.type === 'bouton' && d2 === 0) return;
+      apprendre(type, ch, d1);
+      return;
+    }
+    const ids = trouver(type, ch, d1);
+    if (!ids.length) { dernierMsg = decrire(type, ch, d1, d2) + ' → (non associé)'; fonctionsUI.maj(); return; }
+    let cibles = ids.map(function (i) { return PAR_ID[i]; });
+    const params_ = cibles.filter(function (e) { return e.type === 'param'; });
+    if (params_.length) {
+      const pb = params_.filter(function (e) { return e.bank === bank; })[0] || params_[0];
+      envoyerParam(pb.action, d2 / 127);
+      dernierMsg = decrire(type, ch, d1, d2) + ' → ' + pb.lib + ' (bank ' + bank + ')';
+      fonctionsUI.maj();
+      return;
+    }
+    if (type === 'c' && d2 === 0) return;                      // relâchement de pédale
+    const emp = cibles[0];
+    const cleD = cleDe(type, ch, d1);
+    const maint = Date.now();
+    if (derniereFois[cleD] && maint - derniereFois[cleD] < 120) return;
+    derniereFois[cleD] = maint;
+    if (emp.bank) bank = emp.bank;
+    const info = declencher(emp);
+    dernierMsg = decrire(type, ch, d1, d2) + ' → ' + emp.lib + (info ? ' (' + info + ')' : '');
+    fonctionsUI.maj();
+  }
+
+  /* ---------- Accès Web MIDI ---------- */
+  function lierEntrees() {
+    if (!acces) return;
+    acces.inputs.forEach(function (inp) { inp.onmidimessage = function (ev) { traiter(ev.data); }; });
+    fonctionsUI.maj();
+  }
+  function noms() {
+    const n = [];
+    if (acces) acces.inputs.forEach(function (i) { n.push((i.name || i.id) + (i.state === 'connected' ? '' : ' (déconnecté)')); });
+    return n;
+  }
+
+  function proprietaireFrais() {
+    const p = lire(STOCK_PROP);
+    return p && p.id !== idPage && Date.now() - p.t < 5000 ? p : null;
+  }
+  function battre() {
+    const p = lire(STOCK_PROP);
+    if (p && p.id !== idPage && Date.now() - p.t < 5000) { arreterMidi('MIDI repris par une autre fenêtre'); return; }
+    ecrire(STOCK_PROP, { id: idPage, t: Date.now() });
+  }
+
+  function demarrerMidi() {
+    if (!global.navigator || !global.navigator.requestMIDIAccess) { dernierMsg = 'Web MIDI indisponible (utilise Chrome ou Edge, en https)'; fonctionsUI.maj(); return Promise.resolve(false); }
+    return global.navigator.requestMIDIAccess({ sysex: false }).then(function (a) {
+      acces = a; actif = true;
+      a.onstatechange = function () { lierEntrees(); };
+      ecrire(STOCK_PROP, { id: idPage, t: Date.now() });
+      ecrire(STOCK_ACTIF, 1);
+      clearInterval(battement); battement = setInterval(battre, 1500);
+      dernierMsg = 'MIDI actif, en attente de messages';
+      lierEntrees();
+      return true;
+    }).catch(function (e) {
+      actif = false; dernierMsg = 'MIDI refusé : ' + (e && e.message ? e.message : e); fonctionsUI.maj(); return false;
+    });
+  }
+  function arreterMidi(msg) {
+    actif = false; apprend = null;
+    clearInterval(battement); battement = null;
+    if (acces) { acces.inputs.forEach(function (i) { i.onmidimessage = null; }); acces.onstatechange = null; }
+    const p = lire(STOCK_PROP);
+    if (p && p.id === idPage) { try { global.localStorage.removeItem(STOCK_PROP); } catch (e) { /* ignore */ } }
+    if (!msg) ecrire(STOCK_ACTIF, 0);
+    dernierMsg = msg || 'MIDI désactivé';
+    fonctionsUI.maj();
+  }
+
+  /* ---------- Panneau ---------- */
+  const CSS = '.tm-bouton{position:fixed;left:8px;bottom:8px;z-index:99999;font:12px/1 system-ui,sans-serif;color:#7ff;background:rgba(0,0,0,.55);' +
+    'border:1px solid rgba(100,255,255,.45);border-radius:14px;padding:5px 10px;cursor:pointer;opacity:.35;transition:opacity .2s;text-shadow:0 0 6px #0ff}' +
+    '.tm-bouton:hover,.tm-bouton.tm-on{opacity:1}.tm-bouton.tm-actif{color:#fa6;border-color:#fa6;text-shadow:0 0 6px #f80}' +
+    '.tm-panneau{position:fixed;left:8px;bottom:40px;z-index:99999;width:min(380px,92vw);max-height:78vh;overflow:auto;background:rgba(5,5,12,.94);' +
+    'color:#cfe;font:12px/1.4 system-ui,sans-serif;border:1px solid rgba(100,255,255,.5);border-radius:10px;padding:10px;box-shadow:0 0 18px rgba(0,255,255,.25)}' +
+    '.tm-panneau h3{margin:0 0 6px;font-size:13px;color:#7ff;text-shadow:0 0 6px #0ff}.tm-panneau button{font:inherit;color:#7ff;background:#0a1418;border:1px solid #377;border-radius:6px;padding:2px 7px;cursor:pointer}' +
+    '.tm-panneau button:hover{border-color:#7ff}.tm-ligne{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:2px 0}' +
+    '.tm-bank{font-weight:700;color:#fa6}.tm-dernier{margin:6px 0;padding:4px 6px;background:#0a1014;border-radius:6px;color:#9fc;word-break:break-word}' +
+    '.tm-panneau details{margin:4px 0}.tm-panneau summary{cursor:pointer;color:#7ff}.tm-cle{color:#89a;font-size:11px}.tm-app{border-color:#fa6!important;color:#fa6!important}';
+
+  function cleLisible(k) { return k ? k.replace(/^n:/, 'Note ').replace(/^c:/, 'CC ').replace(':*:', ' tout canal #').replace(/:(\d+):/, ' ch$1 #') : '—'; }
+
+  function construirePanneau() {
+    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tm-bouton'; btn.textContent = 'MIDI';
+    btn.title = 'Contrôle MIDI (MPK Mini + Stomp)';
+    const pan = document.createElement('div'); pan.className = 'tm-panneau'; pan.hidden = true;
+    document.body.appendChild(btn); document.body.appendChild(pan);
+
+    const tete = document.createElement('div');
+    tete.innerHTML = '<h3>Contrôle MIDI</h3>';
+    const ligneActif = document.createElement('label'); ligneActif.className = 'tm-ligne';
+    const cb = document.createElement('input'); cb.type = 'checkbox';
+    const lbl = document.createElement('span'); lbl.textContent = 'MIDI actif (cette fenêtre écoute)';
+    const gauche = document.createElement('span'); gauche.append(cb, ' ', lbl);
+    const bankEl = document.createElement('span'); bankEl.className = 'tm-bank';
+    ligneActif.append(gauche, bankEl);
+    const appareils = document.createElement('div'); appareils.className = 'tm-cle';
+    const dernier = document.createElement('div'); dernier.className = 'tm-dernier';
+    const outils = document.createElement('div'); outils.className = 'tm-ligne';
+    const bReinit = document.createElement('button'); bReinit.textContent = 'Réinitialiser';
+    const bExp = document.createElement('button'); bExp.textContent = 'Exporter';
+    const bImp = document.createElement('button'); bImp.textContent = 'Importer';
+    outils.append(bReinit, bExp, bImp);
+    const liste = document.createElement('div');
+    const aide = document.createElement('p'); aide.className = 'tm-cle';
+    aide.textContent = 'Apprentissage : clique « Apprendre » sur une ligne, puis touche le pad, le potard ou la pédale.';
+    pan.append(tete, ligneActif, appareils, dernier, outils, aide, liste);
+
+    const groupes = {};
+    EMPLACEMENTS.forEach(function (e) {
+      if (!groupes[e.groupe]) {
+        const d = document.createElement('details'); const s = document.createElement('summary'); s.textContent = e.groupe;
+        d.appendChild(s); liste.appendChild(d); groupes[e.groupe] = d;
+      }
+      const l = document.createElement('div'); l.className = 'tm-ligne'; l.dataset.id = e.id;
+      const t = document.createElement('span'); t.innerHTML = '<span></span> <span class="tm-cle"></span>';
+      t.firstChild.textContent = e.lib + (INACTIFS[e.action] ? ' (inactif)' : '');
+      const b = document.createElement('button'); b.textContent = 'Apprendre';
+      b.addEventListener('click', function () {
+        if (!actif) { demarrerMidi().then(function () { apprend = e.id; majUI(); }); return; }
+        apprend = apprend === e.id ? null : e.id; majUI();
+      });
+      l.append(t, b); groupes[e.groupe].appendChild(l);
+    });
+
+    function majUI() {
+      cb.checked = actif; btn.classList.toggle('tm-actif', actif);
+      bankEl.textContent = actif ? 'Bank ' + bank : '';
+      const n = noms();
+      appareils.textContent = actif ? (n.length ? 'Appareils : ' + n.join(' · ') : 'Aucun appareil MIDI détecté') : 'MIDI inactif';
+      dernier.textContent = apprend ? '… appuie sur le contrôle à associer à « ' + PAR_ID[apprend].lib + ' »' : 'Dernier : ' + dernierMsg;
+      liste.querySelectorAll('[data-id]').forEach(function (l) {
+        const e = PAR_ID[l.dataset.id];
+        l.querySelector('.tm-cle').textContent = cleLisible((mapping[e.id] || [])[0]);
+        const b = l.querySelector('button'); b.classList.toggle('tm-app', apprend === e.id);
+        b.textContent = apprend === e.id ? 'Annuler' : 'Apprendre';
+      });
+    }
+    fonctionsUI.maj = majUI;
+    btn.addEventListener('click', function () { pan.hidden = !pan.hidden; btn.classList.toggle('tm-on', !pan.hidden); majUI(); });
+    cb.addEventListener('change', function () { if (cb.checked) demarrerMidi().then(majUI); else arreterMidi(); });
+    bReinit.addEventListener('click', function () { try { global.localStorage.removeItem(STOCK_MAP); } catch (e) { /* ignore */ } chargerMapping(); apprend = null; majUI(); });
+    bExp.addEventListener('click', function () { global.prompt('Copie ce JSON (mapping MIDI) :', JSON.stringify(mapping)); });
+    bImp.addEventListener('click', function () {
+      const t = global.prompt('Colle le JSON du mapping MIDI :');
+      if (!t) return;
+      try { const o = JSON.parse(t); ecrire(STOCK_MAP, o); chargerMapping(); majUI(); } catch (e) { dernierMsg = 'JSON invalide'; majUI(); }
+    });
+    document.addEventListener('fullscreenchange', function () { const f = !!document.fullscreenElement; btn.hidden = f; if (f) pan.hidden = true; });
+    window.addEventListener('pagehide', function () { const p = lire(STOCK_PROP); if (p && p.id === idPage) { try { global.localStorage.removeItem(STOCK_PROP); } catch (e) { /* ignore */ } } });
+    majUI();
+
+    /* reprise automatique si l'autorisation est déjà accordée et si personne d'autre n'écoute */
+    if (lire(STOCK_ACTIF) === 1 && !proprietaireFrais() && global.navigator.permissions && global.navigator.permissions.query) {
+      global.navigator.permissions.query({ name: 'midi' }).then(function (r) { if (r.state === 'granted') demarrerMidi().then(majUI); }).catch(function () {});
+    }
+  }
+
+  /* ---------- Initialisation ---------- */
+  chargerMapping();
+  if (DOM) {
+    try { if (typeof BroadcastChannel !== 'undefined') canal = new BroadcastChannel(CANAL); } catch (e) { canal = null; }
+    if (canal) canal.onmessage = function (ev) {
+      const d = ev.data;
+      if (d && d.tec === 'commande' && d.de !== idPage) executer(d.action, d.valeur);
+    };
+    const stock = lire(STOCK_PARAMS);
+    if (stock) Object.keys(stock).forEach(function (k) { params[k] = stock[k]; });
+    const appliquerStock = function () {
+      Object.keys(params).forEach(function (k) { if (typeof params[k] === 'number') appliquerParam(k, params[k], true); });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', appliquerStock); else appliquerStock();
+    window.addEventListener('load', appliquerStock);
+    if (window === window.top) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', construirePanneau); else construirePanneau();
+    }
+  }
+
+  TEC.MidiControle = {
+    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS,
+    _test: {
+      journal: journal, params: params, activer: function () { actif = true; }, getBank: function () { return bank; },
+      setCanal: function (c) { canal = c; }, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },
+      reset: function () { mapping = defauts(); reindexer(); bank = 'A'; apprend = null; Object.keys(derniereFois).forEach(function (k) { delete derniereFois[k]; }); },
+      derniereMsg: function () { return dernierMsg; }
+    }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = TEC.MidiControle;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

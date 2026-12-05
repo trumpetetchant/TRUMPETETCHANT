@@ -393,6 +393,7 @@
 
   /* ----- Source ----- */
   function changerAccord(nouveau) {
+    if (TEC.gel) return;                      /* Freeze figure (pilotage MIDI) */
     const c = nouveau ? caseDeAccord(nouveau.pc, nouveau.mineur) : null;
     if (c != null && caseAvant != null && c !== caseAvant) {
       generation += 1;
@@ -643,8 +644,9 @@
       const p = geo.tubes[c].centre, h = teinteCase(c);
       const r = geo.R * (0.7 + 0.35 * v);
       const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      gr.addColorStop(0, hsla(h, 95, 55, 0.28 * v));
-      gr.addColorStop(0.55, hsla(h, 95, 50, 0.08 * v));
+      const gm = (TEC.params && TEC.params.glow != null) ? 2 * TEC.params.glow : 1;
+      gr.addColorStop(0, hsla(h, 95, 55, Math.min(1, 0.28 * v * gm)));
+      gr.addColorStop(0.55, hsla(h, 95, 50, Math.min(1, 0.08 * v * gm)));
       gr.addColorStop(1, hsla(h, 95, 50, 0));
       g.fillStyle = gr;
       g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
@@ -652,7 +654,8 @@
 
     /* tubes des pétales */
     for (let c = 0; c < 24; c++) {
-      const v = lumiereCase(c, lum[c], t, allumee);
+      const em = (TEC.params && TEC.params.eteint != null) ? 2 * TEC.params.eteint : 1;
+      const v = lumiereCase(c, lum[c], t, allumee) * (c === allumee ? 1 : em);
       tracerTube(geo.tubes[c].path, teinteCase(c), v, geo.tubes[c].epaisseur, m);
     }
 
@@ -707,7 +710,7 @@
       } else {
         const allum = clamp((v - LUM_ETEINT) / (1 - LUM_ETEINT), 0, 1);
         g.shadowColor = hsla(h, 95, 60, 0.55 * allum);
-        g.shadowBlur = (8 + 10 * allum) * allum;
+        g.shadowBlur = (8 + 10 * allum) * allum * ((TEC.params && TEC.params.glow != null) ? 2 * TEC.params.glow : 1);
         g.fillStyle = hsla(h, 30 + 50 * allum, 70 + 14 * allum, 0.12 + 0.80 * allum);
         g.fillText(txt, p.x, p.y);
         g.shadowBlur = 0;
