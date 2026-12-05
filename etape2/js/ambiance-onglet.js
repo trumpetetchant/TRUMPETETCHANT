@@ -11,8 +11,8 @@
   'use strict';
 
   const FENETRE = 'tec-ambiance';
-  const URL_FENETRE = 'ambiance.html?v=e22serie';
-  const URL_CADRE = 'ambiance.html?embed=1&v=e22serie';
+  const URL_FENETRE = 'ambiance.html?v=e23teintes';
+  const URL_CADRE = 'ambiance.html?embed=1&v=e23teintes';
   let cadre = null;
 
   function envoyer(action) {

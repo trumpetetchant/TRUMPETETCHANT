@@ -10,6 +10,7 @@
  *  - attaque       → une onde part du centre ;
  *  - vidéo         → media/ambiance/[serie/]NN.mp4 (NN = note MIDI HeavyM : 60-71 majeurs, 72-83 mineurs),
  *                    séries néon d’origine, personnage, abstrait ; fondu enchaîné à chaque changement ;
+ *                    teintes personnage/abstrait recalées sur la roue (data/ambiance-teintes.json, option UI) ;
  *  - source        → état diffusé par Parcours / Répertoire (BroadcastChannel « tec-projection »,
  *                    en lecture seule : cette page n’émet rien) ou sélecteur manuel.
  *
@@ -165,6 +166,8 @@
   let deviceId = '', sensibilite = 50;
   let videoActive = 0, jeton = 0, cleVideo = '', videoOn = true;
   let sourceMode = 'suivre', suit = 'accord';
+  let corrigerTeintes = true;
+  let teintesCarte = { personnage: {}, abstrait: {} };
   let dernierEtat = null, couleurAccordHsl = null;
   let cibleCourante = null; /* { pc, mineur } */
   let largeur = 0, hauteur = 0;
@@ -195,6 +198,7 @@
         if (s.suit === 'tonalite' || s.suit === 'accord') suit = s.suit;
         if (typeof s.video === 'boolean') videoOn = s.video;
         if (SERIES_OK[s.serie]) serie = s.serie;
+        if (typeof s.teintes === 'boolean') corrigerTeintes = s.teintes;
         return;
       }
       /* Première ouverture : on reprend l’entrée choisie dans Justesse & Son (ex. Silent Brass). */
@@ -205,7 +209,7 @@
   function sauver() {
     try {
       localStorage.setItem(STOCK, JSON.stringify({
-        deviceId: deviceId, sensibilite: sensibilite, source: sourceMode, suit: suit, video: videoOn, serie: serie
+        deviceId: deviceId, sensibilite: sensibilite, source: sourceMode, suit: suit, video: videoOn, serie: serie, teintes: corrigerTeintes
       }));
     } catch (e) { /* ignore */ }
   }
@@ -223,7 +227,7 @@
 
   function appliquerCible(c, force) {
     if (!c) return;
-    const cle = serie + '|' + numeroVideo(c.pc, c.mineur) + '|' + (videoOn ? 1 : 0);
+    const cle = serie + '|' + numeroVideo(c.pc, c.mineur) + '|' + (videoOn ? 1 : 0) + '|' + (corrigerTeintes ? 1 : 0);
     const iq = indexQuinteDePc(c.mineur ? c.pc + 3 : c.pc);
     const hsl = lireHsl(Couleurs.couleurTonalite(iq, c.mineur ? 'mineur' : 'majeur'));
     cibleCourante = c;
@@ -247,11 +251,40 @@
     return ms;
   }
 
+  function filtreTeinte(url) {
+    if (!corrigerTeintes) return '';
+    const m = String(url || '').match(/(?:^|\/)(personnage|abstrait)\/(\d+)\.mp4(?:\?|$)/);
+    if (!m) return '';
+    const deg = (teintesCarte[m[1]] || {})[m[2]];
+    if (deg == null || deg === 0) return '';
+    return 'hue-rotate(' + deg + 'deg)';
+  }
+  function appliquerFiltre(el, url) {
+    if (el) el.style.filter = filtreTeinte(url);
+  }
+  function appliquerFiltresCourants() {
+    videos.forEach(function (v) {
+      appliquerFiltre(v, v.currentSrc || v.getAttribute('src') || v.src || '');
+    });
+  }
+  function chargerTeintes() {
+    return fetch('data/ambiance-teintes.json?v=e23teintes')
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        if (d && (d.personnage || d.abstrait)) {
+          teintesCarte = { personnage: d.personnage || {}, abstrait: d.abstrait || {} };
+        }
+        appliquerFiltresCourants();
+      })
+      .catch(function () { /* sans le JSON, les clips restent tels quels */ });
+  }
+
   function fondu(url) {
     const mon = ++jeton;
     const ms = appliquerDureeFondu();
     const suivante = videos[1 - videoActive];
     const ancienne = videos[videoActive];
+    appliquerFiltre(suivante, url);
     const basculer = function () {
       if (mon !== jeton) return;
       suivante.classList.add('visible');
@@ -654,6 +687,7 @@
     $('#amb-suit').value = suit;
     $('#amb-video-on').checked = videoOn;
     if ($('#amb-serie')) $('#amb-serie').value = serie;
+    if ($('#amb-teintes')) $('#amb-teintes').checked = corrigerTeintes;
     $('#amb-micro').addEventListener('click', function () {
       if (flux) arreterMicro(false);
       else demarrerMicro().catch(function () {});
@@ -675,10 +709,14 @@
     if ($('#amb-serie')) $('#amb-serie').addEventListener('change', function (ev) {
       serie = normaliserSerie(ev.target.value); sauver(); recalculerCible(true);
     });
+    if ($('#amb-teintes')) $('#amb-teintes').addEventListener('change', function (ev) {
+      corrigerTeintes = ev.target.checked; sauver(); appliquerFiltresCourants();
+    });
     window.addEventListener('storage', function (ev) {
       if (ev.key !== STOCK) return;
       charger();
       if ($('#amb-serie')) $('#amb-serie').value = serie;
+      if ($('#amb-teintes')) $('#amb-teintes').checked = corrigerTeintes;
       if ($('#amb-video-on')) $('#amb-video-on').checked = videoOn;
       if ($('#amb-suit')) $('#amb-suit').value = suit;
       if ($('#amb-source') && sourceMode) $('#amb-source').value = sourceMode;
@@ -718,6 +756,7 @@
 
     listerEntrees();
     ouvrirCanal();
+    chargerTeintes();
     recalculerCible(true);
     lancerBoucle();
     majHauteurUi();
