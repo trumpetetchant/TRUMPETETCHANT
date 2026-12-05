@@ -385,7 +385,7 @@
     const bankEl = document.createElement('span'); bankEl.className = 'tm-bank';
     ligneActif.append(gauche, bankEl);
     bankEl.style.cursor = 'pointer'; bankEl.title = 'Cliquer pour basculer bank A / B (le bouton de bank du MPK n\'envoie aucun message MIDI)';
-    bankEl.addEventListener('click', function () { bank = bank === 'A' ? 'B' : 'A'; majUI(); });
+    bankEl.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); bank = bank === 'A' ? 'B' : 'A'; majUI(); });
     const appareils = document.createElement('div'); appareils.className = 'tm-cle';
     const dernier = document.createElement('div'); dernier.className = 'tm-dernier';
     const outils = document.createElement('div'); outils.className = 'tm-ligne';
