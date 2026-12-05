@@ -246,7 +246,7 @@
     portee.innerHTML = '';
     const largeurHote = Math.floor(portee.clientWidth || (portee.parentElement && portee.parentElement.clientWidth) || 1100);
     const largeur = Math.max(1180, largeurHote);
-    const parLigne = 4;
+    const parLigne = (global.TEC && global.TEC.params && global.TEC.params.parLigne) || 4;
     const nLignes = Math.ceil(p.mesures.length / parLigne);
     const margeG = 16;
     const hautSysteme = avecAccords ? 200 : 175;

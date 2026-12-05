@@ -52,7 +52,7 @@
 
     hote.innerHTML = '';
     const largeur = Math.max(720, Math.floor(hote.clientWidth || hote.parentElement.clientWidth || 900));
-    const parLigne = 4;
+    const parLigne = (global.TEC && global.TEC.params && global.TEC.params.parLigne) || 4;
     const lignes = Math.ceil(etapes.length / parLigne);
     const margeG = 8;
     const hautSysteme = 150;

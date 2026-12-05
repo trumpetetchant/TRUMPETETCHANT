@@ -23,12 +23,12 @@
   const CANAL = 'tec-commande';
 
   /* ---------- Emplacements ---------- */
-  const PADS_A = [['muet', 'Mute'], ['figure', 'Figure complète (T)'], ['mesure+', 'Mesure / accord suivant'],
-    ['mesure-', 'Mesure / accord précédent'], ['fenetre1', 'Détacher fenêtre 1'], ['fenetre2', 'Détacher fenêtre 2'],
-    ['fenetre3', 'Détacher fenêtre 3'], ['fenetre4', 'Détacher fenêtre 4']];
-  const PADS_B = [['flash', 'Flash / pulse'], ['gel', 'Freeze figure'], ['style', 'Style Néon ↔ Matrix'],
-    ['efface', 'Efface la trace'], ['ambiance+', 'Ambiance suivante'], ['plein', 'Plein écran (F)'],
-    ['parcours+', 'Parcours / morceau suivant'], ['parcours-', 'Parcours / morceau précédent']];
+  const PADS_A = [['playstop', 'Lancer / arrêter'], ['muet', 'Muet'], ['parcours-', 'Parcours / morceau précédent'],
+    ['parcours+', 'Parcours / morceau suivant'], ['ouvrirRep', 'Onglet Répertoire, 1er morceau'],
+    ['backtrack', 'Bascule Backtrack / Mélodie'], ['mesure-', 'Mesure / accord précédent'], ['mesure+', 'Mesure / accord suivant']];
+  const PADS_B = [['scene', 'Ouvrir la scène (1er plan)'], ['principale', 'Fenêtre principale (1er plan)'],
+    ['fenetre1', 'Détacher fenêtre 1'], ['fenetre2', 'Détacher fenêtre 2'], ['ambiance+', 'Ambiance : collection MP4 suivante'],
+    ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'], ['fenetre3', 'Détacher fenêtre 3'], ['fenetre4', 'Détacher fenêtre 4']];
   const POT_A = [['tempo', 'Tempo'], ['ambiance', 'Intensité ambiance + halo'], ['sens', 'Sensibilité micro'],
     ['persist', 'Persistance figures'], ['glow', 'Intensité glow'], ['eteint', 'Opacité quartiers éteints'],
     ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale']];
@@ -40,20 +40,22 @@
   const INACTIFS = { vitesse: true };
 
   const EMPLACEMENTS = [];
-  PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
-  PADS_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pB' + (i + 1), groupe: 'Pads bank B', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'B' }); });
+  PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A (vert)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
+  PADS_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pB' + (i + 1), groupe: 'Pads bank B (rouge)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'B' }); });
   POT_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kA' + (i + 1), groupe: 'Potards bank A', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'A' }); });
   POT_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kB' + (i + 1), groupe: 'Potards bank B', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'B' }); });
   PEDALE.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'fs' + (i + 1), groupe: 'Pédale Stomp', lib: a[1], action: a[0], type: 'bouton', bank: null }); });
   const PAR_ID = {};
   EMPLACEMENTS.forEach(function (e) { PAR_ID[e.id] = e; });
 
-  /* Réglage d'usine : pads Note On canal 10 (A 36-43, B 44-51), potards CC 70-77 canal 1, pédale CC 80-83. */
+  /* Réglage d'usine (MPK de Mathieu, Note On canal 10). Ordre des pads 1 à 8, noté explicitement. */
+  const NOTES_A = [48, 49, 50, 51, 44, 45, 46, 47];   // bank A (vert)
+  const NOTES_B = [40, 41, 42, 43, 36, 37, 38, 39];   // bank B (rouge)
   function defauts() {
     const m = {};
     for (let i = 0; i < 8; i++) {
-      m['pA' + (i + 1)] = ['c:10:' + (28 + i)];                      // MPK de Mathieu : vert = CC 28-35 canal 10
-      m['pB' + (i + 1)] = ['n:10:' + (40 + i)];                      // rouge = Note On 40-47 canal 10
+      m['pA' + (i + 1)] = ['n:10:' + NOTES_A[i], 'c:10:' + (28 + i)];   // alias secondaire : mode CC du mini (vert)
+      m['pB' + (i + 1)] = ['n:10:' + NOTES_B[i]];
       m['kA' + (i + 1)] = ['c:1:' + (70 + i)];
       m['kB' + (i + 1)] = ['c:1:' + (70 + i)];
     }
@@ -96,7 +98,7 @@
   function sauverMapping() { ecrire(STOCK_MAP, mapping); reindexer(); }
 
   /* ---------- Exécution locale d'une action (dans chaque page) ---------- */
-  function estIndex() { return !!(TEC.afficherVue); }
+  function estIndex() { return !!(TEC.afficherVue) && TEC.roleFenetre !== 'justesse'; }
   function estTop() { return DOM && window === window.top; }
   function $(s) { return DOM ? document.querySelector(s) : null; }
   function touche(k) {
@@ -167,7 +169,47 @@
     return vue;
   }
 
+  /* Ouvre (ou réutilise) une fenêtre nommée sans la recharger si elle existe déjà, puis tente le premier plan. */
+  function ouvrirFenetre(url, nom, opts) {
+    let w = null;
+    try { w = window.open('', nom, opts || 'popup,width=1280,height=720'); } catch (e) { w = null; }
+    if (!w) return null;
+    let existante = true;
+    try { existante = !!w.location.href && w.location.href !== 'about:blank'; } catch (e) { existante = true; }
+    if (!existante) { try { w.location.href = url; } catch (e) { /* ignore */ } }
+    try { w.focus(); } catch (e) { /* ignore */ }
+    return w;
+  }
+  TEC.ouvrirFenetre = ouvrirFenetre;
+
+  function playStop() {
+    const l = $('#rep-lancer');
+    const visible = function (el) { return !!(el && el.offsetParent !== null); };
+    if (visible(l)) { (l.getAttribute('aria-pressed') === 'true' ? $('#rep-arreter') : l).click(); return; }
+    const b = $('#btn-parcours-jouer');
+    if (visible(b)) b.click();
+  }
+
+  function basculerBacktrack() {
+    const bt = $('[data-lecture-mode="backtrack"]'), me = $('[data-lecture-mode="melodie"]');
+    if (!bt || !me || bt.offsetParent === null) return;
+    (bt.classList.contains('actif') ? me : bt).click();
+  }
+
+  function ouvrirRepertoire() {
+    const data = TEC.RepertoireData && TEC.RepertoireData.morceaux;
+    if (data && data.length) location.hash = 'repertoire/' + data[0].id;
+  }
+
   const LOCAL = {
+    playstop: function () { if (estIndex()) playStop(); },
+    backtrack: function () { if (estIndex()) basculerBacktrack(); },
+    ouvrirRep: function () { if (estIndex()) ouvrirRepertoire(); },
+    scene: function () { ouvrirFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080'); },
+    premierPlan: function (nom) {
+      if (nom === 'principale') { if (estTop() && estIndex()) window.focus(); }
+      else if (window.name === nom) window.focus();
+    },
     muet: function (v) {
       try { global.localStorage.setItem(STOCK_MUET, v ? '1' : '0'); } catch (e) { /* ignore */ }
       if (TEC.Audio && TEC.Audio.setMuet) TEC.Audio.setMuet(!!v);
@@ -199,8 +241,8 @@
   }
 
   /* ---------- Propriétaire : calcule, diffuse et exécute ---------- */
-  function diffuser(action, valeur) {
-    try { if (canal) canal.postMessage({ tec: 'commande', action: action, valeur: valeur, de: idPage }); } catch (e) { /* ignore */ }
+  function diffuser(action, valeur, localSeul) {
+    try { if (canal && !localSeul) canal.postMessage({ tec: 'commande', action: action, valeur: valeur, de: idPage }); } catch (e) { /* ignore */ }
     executer(action, valeur);
   }
 
@@ -208,7 +250,17 @@
     const a = emp.action;
     let m = '';
     if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
-    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash') { diffuser(a, null); }
+    else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirRep') { diffuser(a, null); }
+    else if (a === 'scene') { diffuser('scene', null, true); diffuser('premierPlan', 'tec-scene'); }
+    else if (a === 'principale') {
+      diffuser('premierPlan', 'principale');
+      try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) { /* ignore */ }
+    }
+    else if (a === 'zoomPortee') {
+      etat.parLigne = (etat.parLigne || params.parLigne || 4) === 4 ? 2 : 4;
+      const st = lire(STOCK_PARAMS) || {}; st.parLigne = etat.parLigne; ecrire(STOCK_PARAMS, st);
+      diffuser('param', { nom: 'parLigne', v: etat.parLigne }); m = etat.parLigne + ' mesures par ligne';
+    }
     else if (a === 'mesure+' || a === 'mesure-') diffuser(a, null);
     else if (a.indexOf('fenetre') === 0) diffuser('fenetre', Number(a.slice(7)));
     else if (a === 'gel') { etat.gel = !etat.gel; diffuser('gel', etat.gel); m = etat.gel ? 'figure gelée' : 'figure dégelée'; }

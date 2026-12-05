@@ -20,36 +20,60 @@ const dernier = () => T.journal[T.journal.length - 1];
 let ok = 0;
 function test(nom, fn) { T.journal.length = 0; posts.length = 0; fn(); ok++; console.log('ok -', nom); }
 
-// Pads bank A (Note On canal 10 = 0x99)
-const A = ['muet', 'figure', 'mesure+', 'mesure-', 'fenetre', 'fenetre', 'fenetre', 'fenetre'];
-test('pads A CC 28-35', () => {
+// Pads bank A (vert) : Note On canal 10 (0x99) 48 49 50 51 44 45 46 47 ; alias CC 28-35 canal 10
+const NA = [48, 49, 50, 51, 44, 45, 46, 47];
+const NB = [40, 41, 42, 43, 36, 37, 38, 39];
+const A = [['playstop'], ['muet'], ['parcours', -1], ['parcours', 1], ['ouvrirRep'], ['backtrack'], ['mesure-'], ['mesure+']];
+test('pads A (vert) : notes 48-51, 44-47', () => {
   for (let i = 0; i < 8; i++) {
-    envoyer(0xB9, 28 + i, 100);
-    assert.strictEqual(dernier().action, A[i]);
+    envoyer(0x99, NA[i], 100);
+    assert.strictEqual(dernier().action, A[i][0], 'pad A' + (i + 1));
+    if (A[i].length > 1) assert.strictEqual(dernier().valeur, A[i][1]);
   }
-  assert.deepStrictEqual(T.journal.filter(j => j.action === 'fenetre').map(j => j.valeur), [1, 2, 3, 4]);
   assert.strictEqual(T.getBank(), 'A');
 });
-test('relâchement Note On vel 0 ignoré', () => { envoyer(0x99, 40, 0); assert.strictEqual(T.journal.length, 0); });
-test('pads B notes 40-47 + bank B', () => {
-  const B = ['flash', 'gel', 'style', 'efface', 'ambiance', 'plein', 'parcours', 'parcours'];
-  for (let i = 0; i < 8; i++) { envoyer(0x99, 40 + i, 90); assert.strictEqual(dernier().action, B[i]); }
-  assert.strictEqual(T.getBank(), 'B');
-  assert.strictEqual(T.journal[6].valeur, 1); assert.strictEqual(T.journal[7].valeur, -1);
+test('alias CC 28-35 canal 10 (vert)', () => {
+  for (let i = 0; i < 8; i++) { envoyer(0xB9, 28 + i, 100); assert.strictEqual(dernier().action, A[i][0], 'alias A' + (i + 1)); }
 });
-test('toggles : gel, style, muet', () => {
-  envoyer(0x99, 41, 90); assert.strictEqual(dernier().valeur, false);   // gel (déjà actif → dégelé)
-  envoyer(0x99, 42, 90); const s1 = dernier().valeur; envoyer(0x99, 42, 90); assert.notStrictEqual(dernier().valeur, s1);
-  envoyer(0xB9, 28, 90); const m1 = dernier().valeur; envoyer(0xB9, 28, 90); assert.strictEqual(dernier().action, 'muet'); assert.ok(typeof dernier().valeur === 'boolean');
+test('relâchement Note On vel 0 ignoré', () => { envoyer(0x99, 48, 0); assert.strictEqual(T.journal.length, 0); });
+test('pads B (rouge) : notes 40-43, 36-39 + bank B', () => {
+  const B = ['scene', 'premierPlan', 'fenetre', 'fenetre', 'ambiance', 'param', 'fenetre', 'fenetre'];
+  const vals = { 2: 1, 3: 2, 6: 3, 7: 4 };
+  for (let i = 0; i < 8; i++) {
+    T.journal.length = 0;
+    envoyer(0x99, NB[i], 90);
+    const j = i === 0 ? T.journal[0] : dernier();
+    assert.strictEqual(j.action, B[i], 'pad B' + (i + 1));
+    if (vals[i]) assert.strictEqual(j.valeur, vals[i]);
+  }
+  assert.strictEqual(T.getBank(), 'B');
+});
+test('pad B1 scène : exécution locale seule + 1er plan diffusé ; B2 fenêtre principale', () => {
+  posts.length = 0; T.journal.length = 0;
+  envoyer(0x99, 40, 90);
+  assert.deepStrictEqual(T.journal.map(j => j.action), ['scene', 'premierPlan']);
+  assert.deepStrictEqual(posts.map(m => m.action), ['premierPlan']);
+  assert.strictEqual(posts[0].valeur, 'tec-scene');
+  T.journal.length = 0; envoyer(0x99, 41, 90);
+  assert.deepStrictEqual(dernier(), { action: 'premierPlan', valeur: 'principale' });
+});
+test('zoom portée bascule 4 ↔ 2 mesures ; ambiance collection', () => {
+  envoyer(0x99, 37, 90); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'parLigne', v: 4 } }); // déjà basculé à 2 par le test précédent
+  envoyer(0x99, 37, 90); assert.strictEqual(dernier().valeur.v, 2);
+  envoyer(0x99, 36, 90); const n1 = dernier().valeur; envoyer(0x99, 36, 90); assert.strictEqual(dernier().valeur, n1 + 1);
+});
+test('muet : bascule avec valeur booléenne', () => {
+  envoyer(0x99, 49, 90); const m1 = dernier().valeur; envoyer(0x99, 49, 90);
+  assert.strictEqual(dernier().action, 'muet'); assert.ok(typeof dernier().valeur === 'boolean');
   assert.ok(m1 === true);
 });
-test('diffusion BroadcastChannel', () => { envoyer(0xB9, 30, 90); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].action, 'mesure+'); assert.strictEqual(posts[0].tec, 'commande'); });
+test('diffusion BroadcastChannel', () => { envoyer(0x99, 46, 90); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].action, 'mesure-'); assert.strictEqual(posts[0].tec, 'commande'); });
 test('potards bank B puis A (mêmes CC 70-77 canal 1)', () => {
-  envoyer(0x99, 40, 90); // bank B
+  envoyer(0x99, 36, 90); // bank B
   envoyer(0xb0, 71, 127); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'halo', v: 1 } });
   envoyer(0xb0, 75, 0); assert.strictEqual(dernier().valeur.nom, 'teinte');
   envoyer(0xb0, 76, 127); assert.strictEqual(dernier().valeur.nom, 'zoom');
-  envoyer(0xB9, 28, 90); // bank A
+  envoyer(0x99, 48, 90); // bank A
   now.t += 500;
   envoyer(0xb0, 70, 127); assert.strictEqual(dernier().valeur.nom, 'tempo');
   envoyer(0xb0, 77, 127); assert.strictEqual(dernier().valeur.nom, 'teinte');
@@ -62,12 +86,12 @@ test('pédale CC 80-83 (tout canal), 0 ignoré', () => {
   for (let i = 0; i < 4; i++) { envoyer(0xb2, 80 + i, 127); assert.strictEqual(dernier().action, att[i]); envoyer(0xb2, 80 + i, 0); }
   assert.strictEqual(T.journal.length, 4);
 });
-test('message non associé / canal 1 note clavier ignorée', () => { envoyer(0x90, 48, 100); assert.strictEqual(T.journal.length, 0); });
+test('message non associé / canal 1 note clavier ignorée', () => { envoyer(0x90, 48, 100); assert.strictEqual(T.journal.length, 0); });  // même numéro mais canal 1 : ignoré
 test('apprentissage pad + potard + pédale', () => {
   T.apprendre('pA1'); envoyer(0x90, 60, 100);       // note du clavier apprise sur pad A1
   assert.deepStrictEqual(T.getMapping().pA1, ['n:1:60']);
-  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'muet');
-  T.journal.length = 0; envoyer(0xB9, 28, 100); assert.strictEqual(T.journal.length, 0); // l'ancienne note n'est plus associée
+  envoyer(0x90, 60, 100); assert.strictEqual(dernier().action, 'playstop');
+  T.journal.length = 0; envoyer(0xB9, 28, 100); assert.strictEqual(T.journal.length, 0); // ancienne note et alias CC remplacés
   T.apprendre('kA1'); envoyer(0xb0, 20, 5);
   assert.deepStrictEqual(T.getMapping().kA1, ['c:1:20']); assert.deepStrictEqual(T.getMapping().kB1, ['c:1:20']);
   T.apprendre('fs2'); envoyer(0xb1, 81, 0); assert.deepStrictEqual(T.getMapping().fs2, ['c:*:81']); // CC valeur 0 ignoré en apprentissage de bouton

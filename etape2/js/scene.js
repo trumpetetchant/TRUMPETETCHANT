@@ -21,8 +21,8 @@
   const TYPES = {
     roue:     { nom: 'Roue néon',      url: 'roue-neon.html?cellule=1',        libre: 'roue-neon.html',              fenetre: 'tec-scene-roue',     msg: 'roue-neon' },
     ambiance: { nom: 'Ambiance',       url: 'ambiance.html?cellule=1&v=e23teintes',         libre: 'ambiance.html?v=e23teintes',               fenetre: 'tec-scene-ambiance', msg: 'ambiance' },
-    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e21ccb6',      libre: 'scene-vue.html?vue=paroles&v=e21ccb6',  fenetre: 'tec-scene-paroles' },
-    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e21ccb6',       libre: 'scene-vue.html?vue=portee&v=e21ccb6',   fenetre: 'tec-scene-portee' },
+    paroles:  { nom: 'Paroles',        url: 'scene-vue.html?vue=paroles&v=e23midi8',      libre: 'scene-vue.html?vue=paroles&v=e23midi8',  fenetre: 'tec-scene-paroles' },
+    portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e23midi8',       libre: 'scene-vue.html?vue=portee&v=e23midi8',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
     grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
     vide:     { nom: 'Vide',           url: null }
@@ -129,7 +129,11 @@
     const t = TYPES[c.type];
     if (!t || !t.libre) return;
     let w = null;
-    try { w = window.open(t.libre, t.fenetre, 'popup,width=1280,height=720'); } catch (e) { w = null; }
+    try {
+      w = (window.TEC && window.TEC.ouvrirFenetre)
+        ? window.TEC.ouvrirFenetre(t.libre, t.fenetre, 'popup,width=1280,height=720')
+        : window.open(t.libre, t.fenetre, 'popup,width=1280,height=720');
+    } catch (e) { w = null; }
     if (w && !w.closed) {
       try { w.focus(); } catch (e) { /* ignore */ }
     } else {

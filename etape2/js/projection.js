@@ -334,6 +334,7 @@
       }
     }
     window.addEventListener('resize', onRedim);
+    window.addEventListener('tec-params', function (ev) { if (ev.detail && ev.detail.nom === 'parLigne') onRedim(); });
   }
 
   if (document.readyState === 'loading') {
