@@ -24,7 +24,7 @@
   const CANAL = 'tec-commande';
 
   /* ---------- Emplacements ---------- */
-  const PADS_A = [['ouvrirRep', 'Onglet Répertoire / Live, 1er morceau'], ['backtrack', 'Bascule Backtrack / Mélodie'],
+  const PADS_A = [['ouvrirRep', 'Bascule Répertoire / Live ↔ Parcours (1ers)'], ['backtrack', 'Bascule Backtrack / Mélodie'],
     ['boucle-', 'Intervalle / boucle / mesure préc.'], ['boucle+', 'Intervalle / boucle / mesure suiv.'],
     ['playstop', 'Lancer / arrêter'], ['muet', 'Muet'],
     ['parcours-', 'Tonalité / parcours / morceau préc.'], ['parcours+', 'Tonalité / parcours / morceau suiv.']];
@@ -297,15 +297,36 @@
     (bt.classList.contains('actif') ? me : bt).click();
   }
 
+  function cibleBasculeOnglet(vue) {
+    return (vue === 'repertoire' || vue === 'repertoire-plus') ? 'parcours' : 'repertoire';
+  }
+  function premiereTonalite() {
+    const emp = TEC.Theorie && TEC.Theorie.EMPLACEMENTS_ROUE && TEC.Theorie.EMPLACEMENTS_ROUE[0];
+    if (emp && emp.majeur) return emp.majeur;
+    const el = DOM && document.querySelector('[data-tonalite]');
+    return (el && el.getAttribute('data-tonalite')) || 'C';
+  }
   function ouvrirRepertoire() {
     const data = TEC.RepertoireData && TEC.RepertoireData.morceaux;
     if (data && data.length) location.hash = 'repertoire/' + data[0].id;
+    else if (TEC.afficherVue) TEC.afficherVue('repertoire');
+  }
+  function ouvrirParcoursPremier() {
+    const ton = premiereTonalite();
+    const instBtn = DOM && document.querySelector('[data-instrument].actif');
+    const inst = (instBtn && instBtn.getAttribute('data-instrument')) || 'trompette-c';
+    if (DOM) location.hash = 'parcours/' + ton + '/2nds/aller/' + inst;
+    else if (TEC.afficherVue) TEC.afficherVue('parcours');
+  }
+  function ouvrirRepOuParcours() {
+    if (cibleBasculeOnglet(vueCourante()) === 'parcours') ouvrirParcoursPremier();
+    else ouvrirRepertoire();
   }
 
   const LOCAL = {
     playstop: function () { if (estIndex()) playStop(); },
     backtrack: function () { if (estIndex()) basculerBacktrack(); },
-    ouvrirRep: function () { if (estIndex()) ouvrirRepertoire(); },
+    ouvrirRep: function () { if (estIndex()) ouvrirRepOuParcours(); },
     scene: function () { /* géré dans declencher via basculerFenetre */ },
     fermerFenetre: function (nom) {
       if (window.name === nom) { signalerOuverture(nom, false); try { window.close(); } catch (e) { /* ignore */ } }
@@ -649,7 +670,7 @@
   }
 
   TEC.MidiControle = {
-    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre,
+    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre, cibleBasculeOnglet: cibleBasculeOnglet,
     _test: {
       journal: journal, params: params, activer: function () { actif = true; }, getBank: function () { return bank; },
       setCanal: function (c) { canal = c; }, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },

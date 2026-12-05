@@ -73,6 +73,13 @@ test('pad B5 (note 40) bascule ouvrir / fermer la scène (pas de 1er plan à la 
   T.journal.length = 0; posts.length = 0; envoyer(0x99, 41, 90);
   assert.strictEqual(T.journal.length, 0, 'pad B6 (note 41) réservé, aucune action');
 });
+test('pad A1 bascule Répertoire ↔ Parcours selon l’onglet', () => {
+  assert.strictEqual(M.cibleBasculeOnglet('parcours'), 'repertoire');
+  assert.strictEqual(M.cibleBasculeOnglet('justesse'), 'repertoire');
+  assert.strictEqual(M.cibleBasculeOnglet('scene'), 'repertoire');
+  assert.strictEqual(M.cibleBasculeOnglet('repertoire'), 'parcours');
+  assert.strictEqual(M.cibleBasculeOnglet('repertoire-plus'), 'parcours');
+});
 test('basculerFenetre : le 2e appel ferme la même référence', () => {
   T.reset();
   assert.strictEqual(M.basculerFenetre('x.html', 'tec-x'), 'ouverte');
