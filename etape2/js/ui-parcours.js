@@ -297,13 +297,16 @@
     if (global.TEC.cederAudio) global.TEC.cederAudio('parcours');
     if (!realisationCourante) rafraichir();
     if (!realisationCourante || !global.TEC.Audio) return;
-    const e = etat();
-    const noire = 60 / Math.max(40, Math.min(180, e.tempo || 80));
+    const noireDe = function () {
+      const e = etat();
+      return 60 / Math.max(40, Math.min(180, e.tempo || 80));
+    };
+    const noire = noireDe();
     const items = [];
     realisationCourante.etapes.forEach(function (et) {
-      items.push({ type: 'accord', notes: et.triade, duree: noire * 2, etape: et.etape, meta: et });
+      items.push({ type: 'accord', notes: et.triade, duree: noire * 2, dureeBeats: 2, etape: et.etape, meta: et });
       et.arpege.forEach(function (n) {
-        items.push({ type: 'note', note: n, duree: noire / 2, etape: et.etape, meta: et });
+        items.push({ type: 'note', note: n, duree: noire / 2, dureeBeats: 0.5, etape: et.etape, meta: et });
       });
     });
     enCours = true;
@@ -312,6 +315,7 @@
     if (api.onLecture) api.onLecture(true);
     if (global.TEC.Audio.reveiller) global.TEC.Audio.reveiller();
     global.TEC.Audio.jouerSequence(items, {
+      noire: noireDe,
       onEtape: function (index) {
         try { surligner(index); } catch (err) { console.error(err); }
       },

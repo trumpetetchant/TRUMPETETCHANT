@@ -224,13 +224,22 @@
     const monTour = generation;
     return reveiller().then(function () {
       if (monTour !== generation) return;
-      const c = contexte();
-      let t0 = c.currentTime + 0.04;
-      let elapsed = 0.04;
-      let derniereEtape = null;
-      items.forEach(function (item) {
-        const debut = t0;
-        const duree = item.duree;
+      const groupes = [];
+      (items || []).forEach(function (item) {
+        const k = item.etape;
+        if (!groupes.length || groupes[groupes.length - 1].etape !== k) {
+          groupes.push({ etape: k, items: [] });
+        }
+        groupes[groupes.length - 1].items.push(item);
+      });
+      let i = 0;
+      rappelFin = opts.onFin || null;
+      function noireActuelle() {
+        if (typeof opts.noire === 'function') return opts.noire();
+        if (typeof opts.noire === 'number') return opts.noire;
+        return null;
+      }
+      function programmerItem(item, debut, duree) {
         if (item.type === 'accord') {
           const notes = item.notes || [];
           const amp = 1 / Math.sqrt(Math.max(notes.length, 1));
@@ -238,25 +247,31 @@
         } else if (item.type === 'note' && item.note) {
           programmerNote(item.note.freq, debut, duree, 1);
         }
-        t0 += duree;
-        if (typeof opts.onEtape === 'function' && item.etape != null && item.etape !== derniereEtape) {
-          const etape = item.etape;
-          const meta = item;
-          window.setTimeout(function () {
-            if (monTour !== generation) return;
-            opts.onEtape(etape, meta);
-          }, elapsed * 1000);
-          derniereEtape = item.etape;
-        }
-        elapsed += duree;
-      });
-      rappelFin = opts.onFin || null;
-      window.setTimeout(function () {
+      }
+      function etapeSuivante() {
         if (monTour !== generation) return;
-        const fin = rappelFin;
-        rappelFin = null;
-        if (typeof fin === 'function') fin();
-      }, (elapsed + 0.08) * 1000);
+        if (i >= groupes.length) {
+          const fin = rappelFin;
+          rappelFin = null;
+          if (typeof fin === 'function') fin();
+          return;
+        }
+        const g = groupes[i++];
+        const noire = noireActuelle();
+        const c = contexte();
+        let t = c.currentTime + 0.01;
+        g.items.forEach(function (item) {
+          const duree = (noire && item.dureeBeats != null) ? item.dureeBeats * noire : item.duree;
+          programmerItem(item, t, duree);
+          t += duree;
+        });
+        if (typeof opts.onEtape === 'function' && g.etape != null) {
+          try { opts.onEtape(g.etape, g.items[0]); } catch (e) { /* ignore */ }
+        }
+        const attente = Math.max(0, t - contexte().currentTime);
+        window.setTimeout(etapeSuivante, attente * 1000);
+      }
+      etapeSuivante();
     });
   }
 

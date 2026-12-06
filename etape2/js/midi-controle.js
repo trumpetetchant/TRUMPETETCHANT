@@ -31,16 +31,12 @@
     ['parcours-', 'Tonalité / parcours / morceau préc.'], ['parcours+', 'Tonalité / parcours / morceau suiv.']];
   const PADS_B = [['ambiance+', 'Ambiance : collection MP4 suivante'], ['zoomPortee', 'Zoom portée 4 ↔ 2 mesures'],
     ['fenetre3', 'Détacher / fermer fenêtre 3'], ['fenetre4', 'Détacher / fermer fenêtre 4'],
-    ['scene', 'Ouvrir / fermer la scène'], ['reserve', 'Réservé (aucune action)'],
+    ['scene', 'Ouvrir / fermer la scène'], ['teinte0', 'Remise à zéro de la teinte (0°)'],
     ['fenetre1', 'Détacher / fermer fenêtre 1'], ['fenetre2', 'Détacher / fermer fenêtre 2']];
-  const POT_A = [['tempo', 'Tempo (60–180 BPM)'], ['sens', 'Sensibilité micro'],
+  const POTARDS = [['tempo', 'Tempo (60–180 BPM)'], ['sens', 'Sensibilité micro'],
     ['volume', 'Volume général'], ['teinte', 'Teinte globale (−180° à +180°)'],
-    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)'],
-    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)']];
-  const POT_B = [['glow', 'Intensité du glow'], ['ambiance', 'Intensité de l’ambiance'],
-    ['persist', 'Persistance des figures (0–5 s)'], ['eteint', 'Opacité des quartiers éteints'],
-    ['flashInt', 'Intensité du flash'], ['halo', 'Halo du micro'],
-    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)']];
+    ['glow', 'Intensité du glow'], ['ambiance', 'Intensité de l’ambiance'],
+    ['persist', 'Persistance des figures (0–10 s)'], ['eteint', 'Opacité des quartiers éteints']];
   const PEDALE = [['mesure+', 'FS1 gauche : mesure / parole suivante'], ['muet', 'FS2 centre : Mute'],
     ['mesure-', 'FS3 droite : mesure / parole précédente'], ['gel', 'FS4 : Freeze']];
   const INACTIFS = { reserve: true };
@@ -48,8 +44,7 @@
   const EMPLACEMENTS = [];
   PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A (vert)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
   PADS_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pB' + (i + 1), groupe: 'Pads bank B (rouge)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'B' }); });
-  POT_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kA' + (i + 1), groupe: 'Potards bank A', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'A' }); });
-  POT_B.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kB' + (i + 1), groupe: 'Potards bank B', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: 'B' }); });
+  POTARDS.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'kA' + (i + 1), groupe: 'Potards', lib: 'K' + (i + 1) + ' · ' + a[1], action: a[0], type: 'param', bank: null }); });
   PEDALE.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'fs' + (i + 1), groupe: 'Pédale Stomp', lib: a[1], action: a[0], type: 'bouton', bank: null }); });
   const PAR_ID = {};
   EMPLACEMENTS.forEach(function (e) { PAR_ID[e.id] = e; });
@@ -63,7 +58,6 @@
       m['pA' + (i + 1)] = ['n:10:' + NOTES_A[i], 'c:10:' + (28 + i)];   // alias secondaire : mode CC du mini (vert)
       m['pB' + (i + 1)] = ['n:10:' + NOTES_B[i]];
       m['kA' + (i + 1)] = ['c:1:' + (70 + i)];
-      m['kB' + (i + 1)] = ['c:1:' + (70 + i)];
     }
     for (let i = 0; i < 4; i++) m['fs' + (i + 1)] = ['c:*:' + (80 + i)];
     return m;
@@ -167,7 +161,7 @@
       if (val) val.textContent = String(bpm);
     } else if (nom === 'sens' && !depuisStock) { regler($('#rn-sens'), v); regler($('#amb-sens'), v); }
     else if (nom === 'persist') {
-      params.persistMs = Math.max(0, Math.min(5000, (typeof v === 'number' && v <= 1 ? v * 5000 : v)));
+      params.persistMs = Math.max(0, Math.min(10000, (typeof v === 'number' && v <= 1 ? v * 10000 : v)));
     } else if (nom === 'volume') {
       if (TEC.Audio && TEC.Audio.setVolume) TEC.Audio.setVolume(v);
     } else if (nom === 'teinte') {
@@ -415,6 +409,7 @@
     if (a === 'muet') { const v = !(lire(STOCK_MUET) === 1 || (global.localStorage && global.localStorage.getItem(STOCK_MUET) === '1')); diffuser('muet', v); m = v ? 'son coupé' : 'son rétabli'; }
     else if (a === 'figure' || a === 'efface' || a === 'plein' || a === 'flash' || a === 'playstop' || a === 'backtrack' || a === 'ouvrirRep') { diffuser(a, null); }
     else if (a === 'reserve') { m = 'réservé'; }
+    else if (a === 'teinte0') { envoyerParam('teinte', 0); m = 'teinte 0°'; }
     else if (a === 'scene') {
       const r = basculerFenetre('scene.html', 'tec-scene', 'popup,width=1920,height=1080');
       if (!DOM) journal.push({ action: 'scene', valeur: r });
@@ -484,9 +479,9 @@
       if (id !== emp.id && !frere) mapping[id] = (mapping[id] || []).filter(function (k) { return k !== cle; });
     });
     mapping[emp.id] = [cle];
-    if (emp.type === 'param') {                                // potard A/B du même numéro : même CC s'il partageait l'ancien
+    if (emp.type === 'param') {
       const frere = (emp.id[1] === 'A' ? 'kB' : 'kA') + emp.id.slice(2);
-      if (ancien && (mapping[frere] || [])[0] === ancien) mapping[frere] = [cle];
+      if (PAR_ID[frere] && ancien && (mapping[frere] || [])[0] === ancien) mapping[frere] = [cle];
     }
     sauverMapping();
     apprend = suite.length ? suite.shift() : null;
@@ -514,7 +509,7 @@
     let cibles = ids.map(function (i) { return PAR_ID[i]; });
     const params_ = cibles.filter(function (e) { return e.type === 'param'; });
     if (params_.length) {
-      const pb = params_.filter(function (e) { return e.bank === bank; })[0] || params_[0];
+      const pb = params_.filter(function (e) { return !e.bank; })[0] || params_.filter(function (e) { return e.bank === bank; })[0] || params_[0];
       if (pb.action === 'reserve') {
         dernierMsg = decrire(type, ch, d1, d2) + ' → ' + pb.lib + ' (bank ' + bank + ', sans action)';
         fonctionsUI.maj();
@@ -646,7 +641,8 @@
       k1Relatif = cbK1.checked;
       try { global.localStorage.setItem(STOCK_K1REL, k1Relatif ? '1' : '0'); } catch (e) { /* ignore */ }
     });
-    pan.append(tete, ligneActif, ligneK1, appareils, dernier, outils, aide, liste);
+    const etatParams = document.createElement('div'); etatParams.className = 'tm-cle';
+    pan.append(tete, ligneActif, ligneK1, etatParams, appareils, dernier, outils, aide, liste);
 
     const groupes = {};
     EMPLACEMENTS.forEach(function (e) {
@@ -671,6 +667,10 @@
       btn.textContent = actif ? '🎹 MIDI · ' + bank : '🎹 MIDI';
       const n = noms();
       appareils.textContent = actif ? (n.length ? 'Appareils : ' + n.join(' · ') : 'Aucun appareil MIDI détecté') : 'MIDI inactif';
+      const bpmAff = (typeof params.tempo === 'number' && params.tempo >= 60) ? Math.round(params.tempo)
+        : (function () { const el = $('#parcours-tempo') || $('#rep-tempo') || $('#js-tempo'); return el ? el.value : '—'; })();
+      const degAff = (typeof params.teinte === 'number') ? Math.round(params.teinte) : 0;
+      etatParams.textContent = 'Tempo visé : ' + bpmAff + ' BPM  ·  Teinte : ' + (degAff > 0 ? '+' : '') + degAff + '°';
       dernier.textContent = apprend ? '… appuie sur le contrôle à associer à « ' + PAR_ID[apprend].lib + ' »' : 'Dernier : ' + dernierMsg;
       liste.querySelectorAll('[data-id]').forEach(function (l) {
         const e = PAR_ID[l.dataset.id];

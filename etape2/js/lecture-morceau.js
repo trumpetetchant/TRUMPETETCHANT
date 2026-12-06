@@ -10,6 +10,10 @@
   let enCours = false;
   let monAppel = 0;
   let tempoOverride = null;
+  let attenteReplan = false;
+  let optsCourants = null;
+  let mesureSignalee = null;
+  let tourSignale = null;
 
   function tempoDe(p, opts) {
     if (opts && typeof opts.tempo === 'number' && isFinite(opts.tempo) && opts.tempo > 0) {
@@ -97,8 +101,13 @@
     return liste[n - 1] || null;
   }
 
-  function indexDebutPlan(plan, depuis) {
+  function indexDebutPlan(plan, depuis, tour) {
     depuis = Math.max(1, depuis || 1);
+    if (tour != null) {
+      for (let i = 0; i < plan.length; i++) {
+        if (plan[i].mesure === depuis && plan[i].tour === tour) return i;
+      }
+    }
     for (let i = 0; i < plan.length; i++) {
       if (plan[i].mesure === depuis) return i;
     }
@@ -256,7 +265,7 @@
     if (!p) return null;
     const debut = Math.max(1, depuisMesure || 1);
     const plan = planLecture(p, opts);
-    const startIdx = indexDebutPlan(plan, debut);
+    const startIdx = indexDebutPlan(plan, debut, opts.depuisTour);
     const notes = [];
     const pads = [];
     const basses = [];
@@ -320,8 +329,9 @@
       return Promise.resolve();
     }
     if (opts.id) idCourant = opts.id;
+    optsCourants = opts;
     const mode = opts.mode || 'melodie';
-    const prep = construire(opts.depuisMesure || 1, { nbTours: opts.nbTours, id: opts.id });
+    const prep = construire(opts.depuisMesure || 1, { nbTours: opts.nbTours, id: opts.id, depuisTour: opts.depuisTour, tempo: opts.tempo });
     if (!prep) {
       if (typeof opts.onErreur === 'function') opts.onErreur(new Error('Partition introuvable'));
       return Promise.resolve();
@@ -350,8 +360,16 @@
       marquesMesure: prep.marquesMesure,
       onMesure: function (m, ev) {
         if (tourAppel !== monAppel) return;
-        if (ev && ev.tour) signaleTour(ev.tour);
-        if (typeof opts.onMesure === 'function') opts.onMesure(m, ev && ev.tour, ev);
+        const tour = (ev && ev.tour) || null;
+        if (tour) signaleTour(tour);
+        if (attenteReplan && mesureSignalee != null && (m !== mesureSignalee || (tour != null && tour !== tourSignale))) {
+          attenteReplan = false;
+          jouer(Object.assign({}, optsCourants, { depuisMesure: m, depuisTour: tour }));
+          return;
+        }
+        mesureSignalee = m;
+        tourSignale = tour;
+        if (typeof opts.onMesure === 'function') opts.onMesure(m, tour, ev);
       },
       onFin: function () {
         if (tourAppel !== monAppel) return;
@@ -389,6 +407,9 @@
   function arreter() {
     monAppel += 1;
     enCours = false;
+    attenteReplan = false;
+    mesureSignalee = null;
+    tourSignale = null;
     if (global.TEC.Audio && global.TEC.Audio.couper) global.TEC.Audio.couper();
   }
 
@@ -398,6 +419,7 @@
     setTempo: function (bpm) {
       if (typeof bpm === 'number' && isFinite(bpm) && bpm > 0) tempoOverride = bpm;
       else tempoOverride = null;
+      if (enCours) attenteReplan = true;
     },
     getTempo: function (id) {
       return tempoDe(partition(id), null);

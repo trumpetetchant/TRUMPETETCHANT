@@ -1182,10 +1182,7 @@
     if (temps > duree) temps = duree;
     majChrono();
     if (page === 'plus') rendreTimeline();
-    if (enCours) {
-      const reprise = mesureEnCours || 1;
-      lancer(reprise);
-    }
+    /* Le nouveau tempo s'applique à la mesure suivante (LectureMorceau.setTempo), sans couper la mesure en cours. */
   }
 
   function init(opts) {
