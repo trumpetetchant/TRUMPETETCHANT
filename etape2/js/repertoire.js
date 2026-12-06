@@ -8,8 +8,8 @@
   'use strict';
 
   const STOCK_OPTS = 'tec-lecture-opts';
-  const TEMPO_MIN = 50;
-  const TEMPO_MAX = 140;
+  const TEMPO_MIN = 60;
+  const TEMPO_MAX = 180;
   let catalogue = [];
   let morceau = null;
   let tempoChoisi = null;

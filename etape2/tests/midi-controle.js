@@ -97,18 +97,42 @@ test('muet : bascule avec valeur booléenne', () => {
   assert.ok(m1 === true);
 });
 test('diffusion BroadcastChannel', () => { envoyer(0x99, 46, 90); assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].action, 'boucle'); assert.strictEqual(posts[0].valeur, -1); assert.strictEqual(posts[0].tec, 'commande'); });
-test('potards bank B puis A (mêmes CC 70-77 canal 1)', () => {
+test('potards bank B puis A (CC 70-77 canal 1, nouvelle table)', () => {
   envoyer(0x99, 36, 90); // bank B
-  envoyer(0xb0, 71, 127); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'halo', v: 1 } });
-  envoyer(0xb0, 75, 0); assert.strictEqual(dernier().valeur.nom, 'teinte');
-  envoyer(0xb0, 76, 127); assert.strictEqual(dernier().valeur.nom, 'zoom');
+  const B = [['glow', 1], ['ambiance', 1], ['persist', 1], ['eteint', 1], ['flashInt', 1], ['halo', 1]];
+  B.forEach(function (att, i) {
+    envoyer(0xb0, 70 + i, 127);
+    assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: att[0], v: att[1] } }, 'B K' + (i + 1));
+  });
+  T.journal.length = 0;
+  envoyer(0xb0, 76, 127); assert.strictEqual(T.journal.length, 0, 'B K7 réservé');
+  envoyer(0xb0, 77, 0); assert.strictEqual(T.journal.length, 0, 'B K8 réservé');
   envoyer(0x99, 48, 90); // bank A
   now.t += 500;
-  envoyer(0xb0, 70, 127); assert.strictEqual(dernier().valeur.nom, 'tempo');
-  envoyer(0xb0, 77, 127); assert.strictEqual(dernier().valeur.nom, 'teinte');
-  envoyer(0xb0, 74, 127); assert.strictEqual(dernier().valeur.nom, 'glow');
-  envoyer(0xb0, 75, 127); assert.strictEqual(dernier().valeur.nom, 'eteint');
-  envoyer(0xb0, 73, 127); assert.strictEqual(dernier().valeur.nom, 'persist');
+  envoyer(0xb0, 70, 127); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'tempo', v: 180 } });
+  envoyer(0xb0, 70, 0); assert.strictEqual(dernier().valeur.v, 60);
+  envoyer(0xb0, 70, 64); assert.strictEqual(dernier().valeur.v, 120);
+  envoyer(0xb0, 71, 127); assert.strictEqual(dernier().valeur.nom, 'sens');
+  envoyer(0xb0, 72, 0); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'volume', v: 0 } });
+  envoyer(0xb0, 73, 64); assert.deepStrictEqual(dernier(), { action: 'param', valeur: { nom: 'teinte', v: 0 } });
+  envoyer(0xb0, 73, 0); assert.strictEqual(dernier().valeur.v, -180);
+  envoyer(0xb0, 73, 127); assert.strictEqual(dernier().valeur.v, 180);
+  T.journal.length = 0;
+  envoyer(0xb0, 74, 127); assert.strictEqual(T.journal.length, 0, 'A K5 réservé');
+});
+test('K1 tempo relatif (crans Akai)', () => {
+  T.setK1Relatif(true);
+  T.params.tempo = 100;
+  envoyer(0x99, 48, 90); // bank A
+  now.t += 500;
+  envoyer(0xb0, 70, 3); assert.strictEqual(dernier().valeur.v, 103);
+  envoyer(0xb0, 70, 125); assert.strictEqual(dernier().valeur.v, 100); // 125 → -(128-125) = -3
+  envoyer(0xb0, 70, 64); assert.strictEqual(dernier().valeur.v, 100); // centre : pas de changement
+  T.params.tempo = 170;
+  envoyer(0xb0, 70, 20); assert.strictEqual(dernier().valeur.v, 180); // borné
+  T.params.tempo = 65;
+  envoyer(0xb0, 70, 70); assert.strictEqual(dernier().valeur.v, 60); // 70 → -(128-70) = -58
+  T.setK1Relatif(false);
 });
 test('pédale CC 80-83 (tout canal), 0 ignoré', () => {
   const att = ['mesure+', 'muet', 'mesure-', 'gel'];

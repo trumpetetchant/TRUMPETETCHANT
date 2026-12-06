@@ -20,6 +20,7 @@
   const STOCK_PROP = 'tec-midi-proprietaire';
   const STOCK_ACTIF = 'tec-midi-actif';
   const STOCK_MUET = 'tec-audio-muet';
+  const STOCK_K1REL = 'tec-midi-k1-relatif';
   const STOCK_FEN = 'tec-midi-fenetres';
   const CANAL = 'tec-commande';
 
@@ -32,15 +33,17 @@
     ['fenetre3', 'Détacher / fermer fenêtre 3'], ['fenetre4', 'Détacher / fermer fenêtre 4'],
     ['scene', 'Ouvrir / fermer la scène'], ['reserve', 'Réservé (aucune action)'],
     ['fenetre1', 'Détacher / fermer fenêtre 1'], ['fenetre2', 'Détacher / fermer fenêtre 2']];
-  const POT_A = [['tempo', 'Tempo'], ['ambiance', 'Intensité ambiance + halo'], ['sens', 'Sensibilité micro'],
-    ['persist', 'Persistance figures'], ['glow', 'Intensité glow'], ['eteint', 'Opacité quartiers éteints'],
-    ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale']];
-  const POT_B = [['glow', 'Intensité glow'], ['halo', 'Halo micro'], ['persist', 'Persistance figures'],
-    ['eteint', 'Opacité quartiers'], ['vitesse', 'Vitesse défilement'], ['teinte', 'Teinte globale'],
-    ['zoom', 'Zoom portée'], ['flashInt', 'Intensité flash']];
+  const POT_A = [['tempo', 'Tempo (60–180 BPM)'], ['sens', 'Sensibilité micro'],
+    ['volume', 'Volume général'], ['teinte', 'Teinte globale (−180° à +180°)'],
+    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)'],
+    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)']];
+  const POT_B = [['glow', 'Intensité du glow'], ['ambiance', 'Intensité de l’ambiance'],
+    ['persist', 'Persistance des figures (0–5 s)'], ['eteint', 'Opacité des quartiers éteints'],
+    ['flashInt', 'Intensité du flash'], ['halo', 'Halo du micro'],
+    ['reserve', 'Réservé (aucune action)'], ['reserve', 'Réservé (aucune action)']];
   const PEDALE = [['mesure+', 'FS1 gauche : mesure / parole suivante'], ['muet', 'FS2 centre : Mute'],
     ['mesure-', 'FS3 droite : mesure / parole précédente'], ['gel', 'FS4 : Freeze']];
-  const INACTIFS = { vitesse: true, reserve: true };
+  const INACTIFS = { reserve: true };
 
   const EMPLACEMENTS = [];
   PADS_A.forEach(function (a, i) { EMPLACEMENTS.push({ id: 'pA' + (i + 1), groupe: 'Pads bank A (vert)', lib: (i + 1) + ' · ' + a[1], action: a[0], type: 'bouton', bank: 'A' }); });
@@ -72,6 +75,8 @@
   let index = {};
   let bank = 'A';
   let apprend = null;
+  let k1Relatif = false;
+  try { k1Relatif = global.localStorage && global.localStorage.getItem(STOCK_K1REL) === '1'; } catch (e) { /* ignore */ }
   let suite = [];
   let actif = false;
   let acces = null;
@@ -124,23 +129,55 @@
     sel.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  function tempoDepuisCC(d2) {
+    if (k1Relatif) {
+      let delta = 0;
+      if (d2 >= 1 && d2 <= 63) delta = d2;
+      else if (d2 >= 65 && d2 <= 127) delta = -(128 - d2);
+      const actuel = (typeof params.tempo === 'number' && params.tempo >= 60) ? params.tempo : 80;
+      return Math.max(60, Math.min(180, actuel + delta));
+    }
+    return 60 + Math.round(d2 * 120 / 127);
+  }
+  function teinteDepuisCC(d2) {
+    if (d2 === 63 || d2 === 64) return 0;
+    return Math.max(-180, Math.min(180, Math.round(d2 * 360 / 127 - 180)));
+  }
+  function valeurParam(action, d2) {
+    if (action === 'tempo') return tempoDepuisCC(d2);
+    if (action === 'teinte') return teinteDepuisCC(d2);
+    return d2 / 127;
+  }
+
   function appliquerParam(nom, v, depuisStock) {
     params[nom] = v;
     if (!DOM) return;
-    const tempo = ['#parcours-tempo', '#rep-tempo', '#js-tempo'];
-    if (nom === 'tempo' && !depuisStock) tempo.forEach(function (s) { regler($(s), v); });
-    else if (nom === 'sens' && !depuisStock) { regler($('#rn-sens'), v); regler($('#amb-sens'), v); }
-    else if (nom === 'persist' && !depuisStock) regler($('#rn-persist'), v);
-    else if (nom === 'teinte') {
+    if (nom === 'tempo') {
+      const bpm = Math.max(60, Math.min(180, Math.round(v)));
+      params.tempo = bpm;
+      ['#parcours-tempo', '#rep-tempo', '#js-tempo', '#rep-tempo-champ'].forEach(function (sel) {
+        const el = $(sel);
+        if (!el) return;
+        if (String(el.value) === String(bpm)) return;
+        el.value = String(bpm);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const val = $('#parcours-tempo-val') || $('#js-tempo-val');
+      if (val) val.textContent = String(bpm);
+    } else if (nom === 'sens' && !depuisStock) { regler($('#rn-sens'), v); regler($('#amb-sens'), v); }
+    else if (nom === 'persist') {
+      params.persistMs = Math.max(0, Math.min(5000, (typeof v === 'number' && v <= 1 ? v * 5000 : v)));
+    } else if (nom === 'volume') {
+      if (TEC.Audio && TEC.Audio.setVolume) TEC.Audio.setVolume(v);
+    } else if (nom === 'teinte') {
+      const deg = Math.max(-180, Math.min(180, Math.round(v)));
       const conteneur = /\/(index\.html|scene\.html)?$/.test(location.pathname);
-      if (!conteneur) document.documentElement.style.filter = v * 360 < 2 ? '' : 'hue-rotate(' + Math.round(v * 360) + 'deg)';
+      if (!conteneur) document.documentElement.style.filter = deg === 0 ? '' : 'hue-rotate(' + deg + 'deg)';
     } else if (nom === 'ambiance' || nom === 'halo') {
       const halo = $('#amb-halo');
       if (halo) halo.style.opacity = String(v);
       if (nom === 'ambiance') document.querySelectorAll('.amb-video').forEach(function (el) { el.style.filter = 'brightness(' + (0.1 + 0.9 * v).toFixed(2) + ')'; });
-    } else if (nom === 'zoom') {
-      const p = $('#proj-portee');
-      if (p) p.style.zoom = String((0.5 + 1.5 * v).toFixed(2));
     }
     try { global.dispatchEvent(new CustomEvent('tec-params', { detail: { nom: nom, valeur: v } })); } catch (e) { /* ignore */ }
   }
@@ -478,7 +515,12 @@
     const params_ = cibles.filter(function (e) { return e.type === 'param'; });
     if (params_.length) {
       const pb = params_.filter(function (e) { return e.bank === bank; })[0] || params_[0];
-      envoyerParam(pb.action, d2 / 127);
+      if (pb.action === 'reserve') {
+        dernierMsg = decrire(type, ch, d1, d2) + ' → ' + pb.lib + ' (bank ' + bank + ', sans action)';
+        fonctionsUI.maj();
+        return;
+      }
+      envoyerParam(pb.action, valeurParam(pb.action, d2));
       dernierMsg = decrire(type, ch, d1, d2) + ' → ' + pb.lib + ' (bank ' + bank + ')';
       fonctionsUI.maj();
       return;
@@ -595,7 +637,16 @@
     const liste = document.createElement('div');
     const aide = document.createElement('p'); aide.className = 'tm-cle';
     aide.textContent = 'Apprentissage : clique « Apprendre » sur une ligne, puis touche le pad, le potard ou la pédale.';
-    pan.append(tete, ligneActif, appareils, dernier, outils, aide, liste);
+    const ligneK1 = document.createElement('label'); ligneK1.className = 'tm-ligne';
+    const cbK1 = document.createElement('input'); cbK1.type = 'checkbox'; cbK1.checked = k1Relatif;
+    const lblK1 = document.createElement('span'); lblK1.textContent = 'K1 en mode relatif (crans)';
+    ligneK1.title = 'En relatif Akai : 1–63 = +n BPM, 65–127 = −n BPM, crans de 1, borné 60–180.';
+    ligneK1.append(cbK1, ' ', lblK1);
+    cbK1.addEventListener('change', function () {
+      k1Relatif = cbK1.checked;
+      try { global.localStorage.setItem(STOCK_K1REL, k1Relatif ? '1' : '0'); } catch (e) { /* ignore */ }
+    });
+    pan.append(tete, ligneActif, ligneK1, appareils, dernier, outils, aide, liste);
 
     const groupes = {};
     EMPLACEMENTS.forEach(function (e) {
@@ -671,8 +722,10 @@
 
   TEC.MidiControle = {
     traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre, cibleBasculeOnglet: cibleBasculeOnglet,
+    tempoDepuisCC: tempoDepuisCC, teinteDepuisCC: teinteDepuisCC,
     _test: {
       journal: journal, params: params, activer: function () { actif = true; }, getBank: function () { return bank; },
+      setK1Relatif: function (v) { k1Relatif = !!v; },
       setCanal: function (c) { canal = c; }, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },
       reset: function () { mapping = defauts(); reindexer(); bank = 'A'; apprend = null; Object.keys(derniereFois).forEach(function (k) { delete derniereFois[k]; }); Object.keys(refs).forEach(function (k) { delete refs[k]; }); },
       derniereMsg: function () { return dernierMsg; }

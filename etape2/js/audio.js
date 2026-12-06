@@ -18,6 +18,12 @@
   const STOCK_MUET = 'tec-audio-muet';
   let muet = false;
   try { muet = localStorage.getItem(STOCK_MUET) === '1'; } catch (e) { /* ignore */ }
+  const STOCK_VOL = 'tec-audio-volume';
+  let volumeNiv = 1;
+  try {
+    const xv = parseFloat(localStorage.getItem(STOCK_VOL));
+    if (xv === xv && xv >= 0) volumeNiv = Math.max(0, Math.min(1, xv));
+  } catch (e) { /* ignore */ }
   const sourcesActives = [];
   let generation = 0;
   let rappelFin = null;
@@ -31,17 +37,24 @@
     }
     ctx = new AC();
     volumeMaitre = ctx.createGain();
-    volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL;
+    volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL * volumeNiv;
     volumeMaitre.connect(ctx.destination);
     return ctx;
   }
 
   function appliquerMuet() {
-    if (volumeMaitre) volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL;
+    if (volumeMaitre) volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL * volumeNiv;
     if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-muet]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(muet));
     });
+  }
+  function setVolume(v) {
+    volumeNiv = Math.max(0, Math.min(1, Number(v)));
+    if (volumeNiv !== volumeNiv) volumeNiv = 1;
+    try { localStorage.setItem(STOCK_VOL, String(volumeNiv)); } catch (e) { /* ignore */ }
+    appliquerMuet();
+    return volumeNiv;
   }
   function setMuet(v) {
     muet = !!v;
@@ -458,6 +471,8 @@
     reveiller: reveiller,
     couper: couper,
     setMuet: setMuet,
+    setVolume: setVolume,
+    volume: function () { return volumeNiv; },
     estMuet: function () { return muet; },
     jouerGamme: jouerGamme,
     jouerAccord: jouerAccord,

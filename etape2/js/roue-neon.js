@@ -56,6 +56,13 @@
   function dureePersistMs(persistN) {
     return Math.max(1, persistN || PERSIST_DEFAUT) * PERSIST_MS_PAR_ACCORD;
   }
+  function persistMsCourant() {
+    if (TEC.params && TEC.params.persistMs != null) return TEC.params.persistMs;
+    return dureePersistMs(persistN);
+  }
+  function persistNCourant() {
+    return (TEC.params && TEC.params.persistMs != null) ? MAX_LIENS : persistN;
+  }
 
   /**
    * Énergie d’un lien : le plus restrictif entre l’âge en nombre de changements
@@ -397,7 +404,7 @@
     const c = nouveau ? caseDeAccord(nouveau.pc, nouveau.mineur) : null;
     if (c != null && caseAvant != null && c !== caseAvant) {
       generation += 1;
-      ajouterLien(liens, caseAvant, c, generation, persistN, teinteTonalite(), performance.now(), dureePersistMs(persistN));
+      ajouterLien(liens, caseAvant, c, generation, persistNCourant(), teinteTonalite(), performance.now(), persistMsCourant());
     }
     if (c != null) caseAvant = c;
     accord = nouveau;
@@ -673,10 +680,11 @@
     const nv = micro.actif() ? S.niveau : 0.35;
     const f = 0.7 + 1.0 * nv + 0.9 * pulsation;
     const maintenant = (typeof performance !== 'undefined' && performance.now) ? performance.now() : t;
-    const persistMs = dureePersistMs(persistN);
-    liens = liens.filter(function (l) { return energieLien(l, generation, persistN, maintenant, persistMs) > 0; });
+    const persistMs = persistMsCourant();
+    const pN = persistNCourant();
+    liens = liens.filter(function (l) { return energieLien(l, generation, pN, maintenant, persistMs) > 0; });
     liens.forEach(function (l) {
-      let e = energieLien(l, generation, persistN, maintenant, persistMs);
+      let e = energieLien(l, generation, pN, maintenant, persistMs);
       if (S.faux > 0.05 && micro.actif()) {
         const scint = 0.5 + 0.5 * Math.sin(t / 21 + l.phase * 5) * Math.sin(t / 47 + l.phase);
         e *= 1 - S.faux * 0.65 * (1 - scint);
@@ -891,6 +899,9 @@
       const pos = c % 12;
       const pc = c < 12 ? (7 * pos) % 12 : (7 * pos + 9) % 12;
       changerAccord({ pc: pc, mineur: c >= 12, symbole: '' });
+    });
+    window.addEventListener('tec-params', function (ev) {
+      if (ev.detail && ev.detail.nom === 'persist') { /* redessin au prochain frame via persistMsCourant */ }
     });
     document.addEventListener('keydown', function (ev) {
       const tag = ev.target && ev.target.tagName;
