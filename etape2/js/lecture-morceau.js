@@ -14,6 +14,22 @@
   let optsCourants = null;
   let mesureSignalee = null;
   let tourSignale = null;
+  let session = null;
+
+
+  /**
+   * Première marque de mesure strictement après l’instant relatif tRelatif (secondes
+   * depuis le début du planning courant). Marge 20 ms pour ne pas recouper la barre
+   * qui commence tout juste.
+   */
+  function prochaineBarre(marques, tRelatif) {
+    const t = tRelatif + 0.02;
+    const liste = marques || [];
+    for (let i = 0; i < liste.length; i++) {
+      if (liste[i].t > t) return liste[i];
+    }
+    return null;
+  }
 
   function tempoDe(p, opts) {
     if (opts && typeof opts.tempo === 'number' && isFinite(opts.tempo) && opts.tempo > 0) {
@@ -321,6 +337,46 @@
     };
   }
 
+  function optsAudioDe(prep, opts, tourAppel) {
+    const mode = opts.mode || 'melodie';
+    const avecMelodie = mode !== 'backtrack';
+    const avecAccords = mode !== 'melodie';
+    let dernierTourSignale = 0;
+    function signaleTour(t) {
+      if (t && t !== dernierTourSignale && typeof opts.onTour === 'function') {
+        dernierTourSignale = t;
+        opts.onTour(t, prep.nbTours);
+      }
+    }
+    if (prep.marquesMesure[0] && prep.marquesMesure[0].tour) signaleTour(prep.marquesMesure[0].tour);
+    return {
+      pads: avecAccords ? prep.pads : [],
+      basses: (avecAccords && opts.basse) ? prep.basses : [],
+      clics: (avecAccords && opts.clic) ? prep.clics : [],
+      ampMelodie: 1,
+      ampPad: 0.42,
+      marquesMesure: prep.marquesMesure,
+      marquesNotes: (avecMelodie && typeof opts.onNote === 'function') ? prep.notes : [],
+      marquesParoles: opts.marquesParoles || [],
+      onNote: opts.onNote,
+      onParole: opts.onParole,
+      onMesure: function (m, ev) {
+        if (tourAppel !== monAppel) return;
+        const tour = (ev && ev.tour) || null;
+        if (tour) signaleTour(tour);
+        mesureSignalee = m;
+        tourSignale = tour;
+        if (typeof opts.onMesure === 'function') opts.onMesure(m, tour, ev);
+      },
+      onFin: function () {
+        if (tourAppel !== monAppel) return;
+        enCours = false;
+        session = null;
+        if (typeof opts.onFin === 'function') opts.onFin();
+      }
+    };
+  }
+
   function jouer(opts) {
     opts = opts || {};
     const Audio = global.TEC.Audio;
@@ -339,61 +395,20 @@
     monAppel += 1;
     const tourAppel = monAppel;
     enCours = true;
-    let dernierTourSignale = 0;
-    function signaleTour(t) {
-      if (t && t !== dernierTourSignale && typeof opts.onTour === 'function') {
-        dernierTourSignale = t;
-        opts.onTour(t, prep.nbTours);
-      }
-    }
-    if (prep.marquesMesure[0] && prep.marquesMesure[0].tour) {
-      signaleTour(prep.marquesMesure[0].tour);
-    }
+    attenteReplan = false;
     const avecMelodie = mode !== 'backtrack';
     const avecAccords = mode !== 'melodie';
-    return Audio.jouerMelodie(avecMelodie ? prep.notes : [], {
-      pads: avecAccords ? prep.pads : [],
-      basses: (avecAccords && opts.basse) ? prep.basses : [],
-      clics: (avecAccords && opts.clic) ? prep.clics : [],
-      ampMelodie: 1,
-      ampPad: 0.42,
-      marquesMesure: prep.marquesMesure,
-      onMesure: function (m, ev) {
-        if (tourAppel !== monAppel) return;
-        const tour = (ev && ev.tour) || null;
-        if (tour) signaleTour(tour);
-        if (attenteReplan && mesureSignalee != null && (m !== mesureSignalee || (tour != null && tour !== tourSignale))) {
-          attenteReplan = false;
-          jouer(Object.assign({}, optsCourants, { depuisMesure: m, depuisTour: tour }));
-          return;
-        }
-        mesureSignalee = m;
-        tourSignale = tour;
-        if (typeof opts.onMesure === 'function') opts.onMesure(m, tour, ev);
-      },
-      onFin: function () {
-        if (tourAppel !== monAppel) return;
-        enCours = false;
-        if (typeof opts.onFin === 'function') opts.onFin();
-      }
-    }).then(function () {
+    const oa = optsAudioDe(prep, opts, tourAppel);
+    return Audio.jouerMelodie(avecMelodie ? prep.notes : [], oa).then(function (res) {
       if (tourAppel !== monAppel) return { notes: 0, pads: 0, duree: 0, nbTours: prep.nbTours };
-      if (typeof opts.onNote === 'function' && avecMelodie) {
-        prep.notes.forEach(function (n) {
-          window.setTimeout(function () {
-            if (tourAppel !== monAppel) return;
-            opts.onNote(n);
-          }, (0.05 + n.t) * 1000);
-        });
-      }
-      if (typeof opts.onParole === 'function' && opts.marquesParoles) {
-        opts.marquesParoles.forEach(function (ev) {
-          window.setTimeout(function () {
-            if (tourAppel !== monAppel) return;
-            opts.onParole(ev);
-          }, (0.05 + ev.t) * 1000);
-        });
-      }
+      session = {
+        tourAppel: tourAppel,
+        t0: (res && res.t0) || (Audio.t0Melodie && Audio.t0Melodie()),
+        prep: prep,
+        opts: opts,
+        avecMelodie: avecMelodie,
+        avecAccords: avecAccords
+      };
       return {
         notes: avecMelodie ? prep.notes.length : 0,
         pads: avecAccords ? prep.pads.length : 0,
@@ -404,12 +419,55 @@
     });
   }
 
+  function replanifierTempo(bpm) {
+    const Audio = global.TEC.Audio;
+    if (!enCours || !session || !Audio || !Audio.remplacerAPartir || !Audio.heure) return null;
+    const t0 = session.t0;
+    if (t0 == null) return null;
+    const now = Audio.heure();
+    const barre = prochaineBarre(session.prep.marquesMesure, now - t0);
+    if (!barre) return null;
+    if (session.replanCible
+        && session.replanCible.bpm === bpm
+        && session.replanCible.mesure === barre.mesure
+        && session.replanCible.tour === barre.tour) {
+      return session.replanCible.info;
+    }
+    const quand = t0 + barre.t;
+    const opts = session.opts || {};
+    if (typeof opts.parolesDepuis === 'function') {
+      opts.marquesParoles = opts.parolesDepuis(barre.mesure, barre.tour) || [];
+    }
+    const nouveau = construire(barre.mesure, {
+      nbTours: opts.nbTours,
+      id: opts.id,
+      depuisTour: barre.tour,
+      tempo: bpm
+    });
+    if (!nouveau) return null;
+    const oa = optsAudioDe(nouveau, opts, session.tourAppel);
+    Audio.remplacerAPartir(quand, session.avecMelodie ? nouveau.notes : [], oa);
+    session.t0 = quand;
+    session.prep = nouveau;
+    const info = {
+      mesure: barre.mesure,
+      tour: barre.tour,
+      dureeRestante: nouveau.duree,
+      tBarre: quand,
+      delaiBarre: Math.max(0, quand - now)
+    };
+    session.replanCible = { bpm: bpm, mesure: barre.mesure, tour: barre.tour, info: info };
+    if (typeof opts.onReplan === 'function') opts.onReplan(info);
+    return info;
+  }
+
   function arreter() {
     monAppel += 1;
     enCours = false;
     attenteReplan = false;
     mesureSignalee = null;
     tourSignale = null;
+    session = null;
     if (global.TEC.Audio && global.TEC.Audio.couper) global.TEC.Audio.couper();
   }
 
@@ -419,7 +477,7 @@
     setTempo: function (bpm) {
       if (typeof bpm === 'number' && isFinite(bpm) && bpm > 0) tempoOverride = bpm;
       else tempoOverride = null;
-      if (enCours) attenteReplan = true;
+      if (enCours && typeof bpm === 'number' && isFinite(bpm) && bpm > 0) replanifierTempo(bpm);
     },
     getTempo: function (id) {
       return tempoDe(partition(id), null);
@@ -435,6 +493,8 @@
     jouer: jouer,
     arreter: arreter,
     enCours: function () { return enCours; },
+    prochaineBarre: prochaineBarre,
+    replanifierTempo: replanifierTempo,
     dureeMesure: function (id, opts) {
       const p = partition(id);
       if (!p) return 3;

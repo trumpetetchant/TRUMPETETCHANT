@@ -422,11 +422,10 @@
     return dureeScore() * tours;
   }
 
-  function marquesParolesDepuis(debut) {
+  function marquesParolesDepuis(debut, tour) {
     const p = partition();
     if (!p) return [];
-    appliquerTempoLecture();
-    const t0abs = tempsLocal(p, debut, 0, 1);
+    const t0abs = tempsLocal(p, debut, 0, tour || 1);
     const out = [];
     parolesSync().forEach(function (e) {
       const tour = e.tour || 1;
@@ -794,7 +793,17 @@
           depuisMesure: debut,
           nbTours: nbTours(),
           tempo: tempoEffectif(),
-          marquesParoles: marquesParolesDepuis(debut),
+          marquesParoles: marquesParolesDepuis(debut, 1),
+          parolesDepuis: function (mesure, tour) {
+            return marquesParolesDepuis(mesure, tour);
+          },
+          onReplan: function (info) {
+            try {
+              const delai = (info && info.delaiBarre) || 0;
+              duree = temps + delai + ((info && info.dureeRestante) || 0);
+              majChrono();
+            } catch (err) { console.error(err); }
+          },
           onTour: function (t, n) {
             try { tourCourant = t; majTour(); } catch (err) { console.error(err); }
           },
@@ -1178,11 +1187,13 @@
     appliquerTempoLecture();
     majTempoUI();
     rendreEntete();
-    duree = dureeLecture(1);
-    if (temps > duree) temps = duree;
+    if (!enCours) {
+      duree = dureeLecture(1);
+      if (temps > duree) temps = duree;
+    }
+    /* Si lecture en cours : onReplan recalcule duree (temps jusqu’à la prochaine barre + reste au nouveau tempo), sans recaler temps ni relancer. */
     majChrono();
     if (page === 'plus') rendreTimeline();
-    /* Le nouveau tempo s'applique à la mesure suivante (LectureMorceau.setTempo), sans couper la mesure en cours. */
   }
 
   function init(opts) {

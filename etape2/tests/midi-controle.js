@@ -144,5 +144,19 @@ test('apprentissage pad + potard + pédale', () => {
   envoyer(0x90, 100, 50); assert.strictEqual(dernier().action, 'muet');
   T.reset();
 });
+require(path.join(__dirname, '..', 'js', 'lecture-morceau.js'));
+test('prochaineBarre : mesure suivante, jamais de saut arrière', () => {
+  const pb = global.TEC.LectureMorceau.prochaineBarre;
+  const marques = [];
+  for (let i = 0; i < 8; i++) marques.push({ mesure: i + 1, t: i * 2, tour: 1 });
+  assert.strictEqual(pb(marques, 0).mesure, 2);
+  assert.strictEqual(pb(marques, 2.5).mesure, 3);
+  assert.strictEqual(pb(marques, 2.5).t, 4);
+  assert.strictEqual(pb(marques, 5).mesure, 4);
+  assert.ok(pb(marques, 5).mesure > 2, 'ne revient pas 2-3 mesures en arrière');
+  assert.strictEqual(pb(marques, 14), null);
+  assert.strictEqual(pb([], 1), null);
+});
+
 Date.now = realNow;
 console.log('MIDI : ' + ok + ' tests OK');

@@ -25,8 +25,10 @@
     if (xv === xv && xv >= 0) volumeNiv = Math.max(0, Math.min(1, xv));
   } catch (e) { /* ignore */ }
   const sourcesActives = [];
+  let timersActifs = [];
   let generation = 0;
   let rappelFin = null;
+  let t0Melodie = 0;
   const journal = [];
 
   function contexte() {
@@ -73,6 +75,7 @@
 
   function couper() {
     generation += 1;
+    viderTimers();
     sourcesActives.slice().forEach(function (s) {
       try { s.stop(); } catch (e) { /* déjà arrêtée */ }
     });
@@ -82,6 +85,44 @@
       rappelFin = null;
       fin();
     }
+  }
+
+
+  function viderTimers() {
+    timersActifs.forEach(function (tm) { try { clearTimeout(tm.id); } catch (e) { /* ignore */ } });
+    timersActifs.length = 0;
+  }
+  function ajouterTimer(fn, delaiMs, quandAudio) {
+    const tm = { id: null, quand: quandAudio };
+    tm.id = window.setTimeout(function () {
+      const i = timersActifs.indexOf(tm);
+      if (i >= 0) timersActifs.splice(i, 1);
+      fn();
+    }, Math.max(0, delaiMs));
+    timersActifs.push(tm);
+    return tm.id;
+  }
+  function viderTimersApres(quand) {
+    const rest = [];
+    timersActifs.forEach(function (tm) {
+      if (tm.quand != null && tm.quand >= quand - 0.0005) {
+        try { clearTimeout(tm.id); } catch (e) { /* ignore */ }
+      } else rest.push(tm);
+    });
+    timersActifs = rest;
+  }
+  function couperApres(quand) {
+    viderTimersApres(quand);
+    sourcesActives.slice().forEach(function (src) {
+      if (src._debut != null && src._debut >= quand - 0.0005) {
+        try { src.stop(); } catch (e) { /* déjà arrêtée */ }
+        const i = sourcesActives.indexOf(src);
+        if (i >= 0) sourcesActives.splice(i, 1);
+      }
+    });
+  }
+  function heurAudio() {
+    try { return contexte().currentTime; } catch (e) { return 0; }
   }
 
   /**
@@ -137,6 +178,7 @@
 
     osc.start(quand);
     osc.stop(quand + duree + 0.02);
+    osc._debut = quand;
     sourcesActives.push(osc);
     osc.onended = function () {
       const i = sourcesActives.indexOf(osc);
@@ -318,6 +360,7 @@
     osc2.start(quand);
     osc1.stop(quand + duree + 0.02);
     osc2.stop(quand + duree + 0.02);
+    osc1._debut = quand; osc2._debut = quand;
     sourcesActives.push(osc1, osc2);
     osc1.onended = function () {
       const i = sourcesActives.indexOf(osc1);
@@ -361,6 +404,7 @@
     });
     osc.start(quand);
     osc.stop(quand + duree + 0.02);
+    osc._debut = quand;
     sourcesActives.push(osc);
     osc.onended = function () {
       const i = sourcesActives.indexOf(osc);
@@ -392,6 +436,7 @@
     });
     osc.start(quand);
     osc.stop(quand + 0.04);
+    osc._debut = quand;
     sourcesActives.push(osc);
     osc.onended = function () {
       const i = sourcesActives.indexOf(osc);
@@ -406,79 +451,115 @@
    * @param {{pads?:{freqs:number[], t:number, duree:number, mesure?:number}[],
    *          onMesure?:Function, onFin?:Function, ampMelodie?:number, ampPad?:number}} [opts]
    */
+  function evenementsMesureDe(notes, opts) {
+    const evenementsMesure = (opts.marquesMesure && opts.marquesMesure.length)
+      ? opts.marquesMesure.slice()
+      : [];
+    if (!evenementsMesure.length) {
+      (notes || []).concat(opts.pads || []).forEach(function (n) {
+        if (n && n.mesure != null) evenementsMesure.push({ t: n.t, mesure: n.mesure, tour: n.tour });
+      });
+    }
+    evenementsMesure.sort(function (a, b) { return a.t - b.t || a.mesure - b.mesure; });
+    return evenementsMesure;
+  }
+
+  function dureeMelodie(notes, opts) {
+    let fin = 0;
+    (notes || []).forEach(function (n) { if (n) fin = Math.max(fin, n.t + (n.duree || 0)); });
+    (opts.pads || []).forEach(function (n) { if (n) fin = Math.max(fin, n.t + (n.duree || 0)); });
+    (opts.basses || []).forEach(function (n) { if (n) fin = Math.max(fin, n.t + (n.duree || 0)); });
+    (opts.clics || []).forEach(function (n) { if (n) fin = Math.max(fin, n.t); });
+    (opts.marquesParoles || []).forEach(function (n) { if (n) fin = Math.max(fin, n.t); });
+    return fin;
+  }
+
+  function programmerMelodieA(t0, notes, opts, monTour) {
+    opts = opts || {};
+    const ampMel = opts.ampMelodie == null ? 1 : opts.ampMelodie;
+    const ampPad = opts.ampPad == null ? 0.28 : opts.ampPad;
+    (notes || []).forEach(function (n) {
+      if (!n || !n.freq || n.duree <= 0) return;
+      programmerNote(n.freq, t0 + n.t, n.duree, ampMel);
+    });
+    (opts.pads || []).forEach(function (pad) {
+      const freqs = pad.freqs || [];
+      const amp = ampPad / Math.sqrt(Math.max(freqs.length, 1));
+      const typ = pad.type || 'pad';
+      freqs.forEach(function (f) {
+        if (typ === 'note') programmerNote(f, t0 + pad.t, pad.duree, amp);
+        else programmerPad(f, t0 + pad.t, pad.duree, amp);
+      });
+    });
+    (opts.basses || []).forEach(function (b) {
+      if (!b || !b.freq || b.duree <= 0) return;
+      programmerBasse(b.freq, t0 + b.t, b.duree, opts.ampBasse == null ? 0.55 : opts.ampBasse);
+    });
+    (opts.clics || []).forEach(function (cl) {
+      if (!cl) return;
+      programmerClic(t0 + cl.t, !!cl.accent);
+    });
+    const now = contexte().currentTime;
+    evenementsMesureDe(notes, opts).forEach(function (ev, idx, arr) {
+      if (idx && ev.mesure === arr[idx - 1].mesure && ev.tour === arr[idx - 1].tour) return;
+      if (typeof opts.onMesure === 'function') {
+        const mes = ev.mesure;
+        const quand = t0 + ev.t;
+        ajouterTimer(function () {
+          if (monTour !== generation) return;
+          opts.onMesure(mes, ev);
+        }, (quand - now) * 1000, quand);
+      }
+    });
+    (opts.marquesNotes || []).forEach(function (n) {
+      if (typeof opts.onNote !== 'function') return;
+      const quand = t0 + n.t;
+      ajouterTimer(function () {
+        if (monTour !== generation) return;
+        opts.onNote(n);
+      }, (quand - now) * 1000, quand);
+    });
+    (opts.marquesParoles || []).forEach(function (ev) {
+      if (typeof opts.onParole !== 'function') return;
+      const quand = t0 + ev.t;
+      ajouterTimer(function () {
+        if (monTour !== generation) return;
+        opts.onParole(ev);
+      }, (quand - now) * 1000, quand);
+    });
+    const fin = t0 + dureeMelodie(notes, opts);
+    rappelFin = opts.onFin || null;
+    ajouterTimer(function () {
+      if (monTour !== generation) return;
+      const cb = rappelFin;
+      rappelFin = null;
+      if (typeof cb === 'function') cb();
+    }, (fin + 0.08 - now) * 1000, fin + 0.08);
+    t0Melodie = t0;
+  }
+
+  /**
+   * Remplace uniquement les notes à venir (à partir de l’instant audio `quand`).
+   * Les notes déjà commencées continuent. Ne déclenche pas onFin.
+   */
+  function remplacerAPartir(quand, notes, opts) {
+    if (!ctx) return null;
+    couperApres(quand);
+    const monTour = generation;
+    programmerMelodieA(quand, notes, opts, monTour);
+    return { t0: quand };
+  }
+
   function jouerMelodie(notes, opts) {
     opts = opts || {};
     couper();
     const monTour = generation;
     journal.length = 0;
-    const ampMel = opts.ampMelodie == null ? 1 : opts.ampMelodie;
-    const ampPad = opts.ampPad == null ? 0.28 : opts.ampPad;
     return reveiller().then(function () {
       if (monTour !== generation) return;
-      const c = contexte();
-      const t0 = c.currentTime + 0.05;
-      (notes || []).forEach(function (n) {
-        if (!n || !n.freq || n.duree <= 0) return;
-        programmerNote(n.freq, t0 + n.t, n.duree, ampMel);
-      });
-      (opts.pads || []).forEach(function (pad) {
-        const freqs = pad.freqs || [];
-        const amp = ampPad / Math.sqrt(Math.max(freqs.length, 1));
-        const typ = pad.type || 'pad';
-        freqs.forEach(function (f) {
-          if (typ === 'note') programmerNote(f, t0 + pad.t, pad.duree, amp);
-          else programmerPad(f, t0 + pad.t, pad.duree, amp);
-        });
-      });
-      (opts.basses || []).forEach(function (b) {
-        if (!b || !b.freq || b.duree <= 0) return;
-        programmerBasse(b.freq, t0 + b.t, b.duree, opts.ampBasse == null ? 0.55 : opts.ampBasse);
-      });
-      (opts.clics || []).forEach(function (cl) {
-        if (!cl) return;
-        programmerClic(t0 + cl.t, !!cl.accent);
-      });
-      const evenementsMesure = (opts.marquesMesure && opts.marquesMesure.length)
-        ? opts.marquesMesure.slice()
-        : [];
-      if (!evenementsMesure.length) {
-        (notes || []).concat(opts.pads || []).forEach(function (n) {
-          if (n && n.mesure != null) evenementsMesure.push({ t: n.t, mesure: n.mesure });
-        });
-      }
-      evenementsMesure.sort(function (a, b) { return a.t - b.t || a.mesure - b.mesure; });
-      let derniere = null;
-      evenementsMesure.forEach(function (ev) {
-        if (ev.mesure === derniere) return;
-        derniere = ev.mesure;
-        if (typeof opts.onMesure === 'function') {
-          const mes = ev.mesure;
-          window.setTimeout(function () {
-            if (monTour !== generation) return;
-            opts.onMesure(mes, ev);
-          }, (0.05 + ev.t) * 1000);
-        }
-      });
-      let fin = 0.05;
-      (notes || []).forEach(function (n) {
-        if (n) fin = Math.max(fin, 0.05 + n.t + (n.duree || 0));
-      });
-      (opts.pads || []).forEach(function (n) {
-        if (n) fin = Math.max(fin, 0.05 + n.t + (n.duree || 0));
-      });
-      (opts.basses || []).forEach(function (n) {
-        if (n) fin = Math.max(fin, 0.05 + n.t + (n.duree || 0));
-      });
-      (opts.clics || []).forEach(function (n) {
-        if (n) fin = Math.max(fin, 0.05 + n.t);
-      });
-      rappelFin = opts.onFin || null;
-      window.setTimeout(function () {
-        if (monTour !== generation) return;
-        const cb = rappelFin;
-        rappelFin = null;
-        if (typeof cb === 'function') cb();
-      }, (fin + 0.08) * 1000);
+      const t0 = contexte().currentTime + 0.05;
+      programmerMelodieA(t0, notes, opts, monTour);
+      return { t0: t0 };
     });
   }
 
@@ -493,6 +574,9 @@
     jouerAccord: jouerAccord,
     jouerSequence: jouerSequence,
     jouerMelodie: jouerMelodie,
+    remplacerAPartir: remplacerAPartir,
+    heure: heurAudio,
+    t0Melodie: function () { return t0Melodie; },
     journalNotes: function () { return journal.slice(); },
     viderJournal: function () { journal.length = 0; },
     disponible: function () {
