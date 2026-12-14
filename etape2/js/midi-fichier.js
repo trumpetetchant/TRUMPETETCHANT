@@ -227,8 +227,8 @@
       }
       courante.texte += s;
     });
-    return lignes.filter(function (l) { return l.texte.trim() && l.texte.trim() !== 'Start'; })
-      .map(function (l) { return { tick: l.tick, texte: l.texte.replace(/^\s+/, '') }; });
+    return lignes.map(function (l) { return { tick: l.tick, texte: l.texte.replace(/^\s*Start\s*/i, '').replace(/^\s+/, '') }; })
+      .filter(function (l) { return l.texte.trim(); });
   }
 
   const NOMS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
