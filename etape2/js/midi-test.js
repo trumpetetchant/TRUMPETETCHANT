@@ -1,0 +1,281 @@
+/**
+ * midi-test.js — Page d’essai : charger un .mid local, pistes, lecture, accords estimés.
+ */
+(function () {
+  'use strict';
+  const $ = function (s) { return document.querySelector(s); };
+  const zone = $('#zone');
+  let analyse = null;
+  let grille = null;
+  let ctx = null;
+  let maitre = null;
+  let sources = [];
+  let joue = false;
+  let departCtx = 0;
+  let departMusical = 0;
+  let vitesse = 1;
+  let raf = 0;
+  const etatPistes = [];
+
+  function volumeSite() {
+    let v = 1;
+    try { const x = parseFloat(localStorage.getItem('tec-audio-volume')); if (x === x && x >= 0) v = Math.max(0, Math.min(1, x)); } catch (e) {}
+    let muet = false;
+    try { muet = localStorage.getItem('tec-audio-muet') === '1'; } catch (e) {}
+    const curseur = Number($('#volume').value) / 100;
+    return muet ? 0 : 0.22 * v * curseur;
+  }
+
+  function audio() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      maitre = ctx.createGain();
+      maitre.gain.value = volumeSite();
+      maitre.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    maitre.gain.value = volumeSite();
+    return ctx;
+  }
+
+  function audible(i) {
+    const e = etatPistes[i];
+    if (!e) return false;
+    const solo = etatPistes.some(function (x) { return x.solo; });
+    if (solo) return e.solo && !e.muet;
+    return !e.muet;
+  }
+
+  function forme(choix, piste) {
+    if (choix && choix !== 'auto') return choix;
+    if (piste.batterie) return 'batterie';
+    const p = piste.programme || 0;
+    if (p >= 32 && p <= 39) return 'sine';
+    if (p >= 56 && p <= 63) return 'sawtooth';
+    if (p >= 64 && p <= 71) return 'square';
+    return 'triangle';
+  }
+
+  function noteOn(freq, quand, duree, type, vel) {
+    const c = audio();
+    const g = c.createGain();
+    const amp = 0.18 * Math.max(0.15, vel / 127);
+    g.gain.setValueAtTime(0.0001, quand);
+    g.gain.exponentialRampToValueAtTime(amp, quand + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, quand + Math.max(0.04, duree));
+    g.connect(maitre);
+    if (type === 'batterie') {
+      const n = Math.floor(c.sampleRate * 0.05);
+      const buf = c.createBuffer(1, n, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.connect(g);
+      src.start(quand);
+      sources.push(src);
+      return;
+    }
+    const osc = c.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, quand);
+    osc.connect(g);
+    osc.start(quand);
+    osc.stop(quand + Math.max(0.05, duree) + 0.02);
+    sources.push(osc);
+  }
+
+  function stopSources() {
+    sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
+    sources = [];
+  }
+
+  function position() {
+    if (!joue || !ctx) return departMusical;
+    return departMusical + (ctx.currentTime - departCtx) * vitesse;
+  }
+
+  function planifier(depuis) {
+    stopSources();
+    const c = audio();
+    departCtx = c.currentTime + 0.05;
+    departMusical = depuis;
+    analyse.pistes.forEach(function (tr, i) {
+      if (!audible(i)) return;
+      const type = forme(etatPistes[i].son, tr);
+      tr.notes.forEach(function (n) {
+        if (n.fin <= depuis + 0.001) return;
+        const t0 = Math.max(n.t, depuis);
+        const quand = departCtx + (t0 - depuis) / vitesse;
+        const duree = Math.max(0.03, (n.fin - t0) / vitesse);
+        const freq = 440 * Math.pow(2, (n.note - 69) / 12);
+        noteOn(freq, quand, duree, type, n.vel);
+      });
+    });
+  }
+
+  function lecture() {
+    if (!analyse) return;
+    const depuis = joue ? position() : departMusical;
+    joue = true;
+    planifier(Math.min(depuis, analyse.duree));
+    $('#lecture').textContent = 'Reprendre / relancer';
+    boucle();
+  }
+
+  function arret() {
+    if (joue) departMusical = position();
+    joue = false;
+    stopSources();
+    $('#lecture').textContent = 'Lecture';
+    dessiner();
+  }
+
+  function boucle() {
+    cancelAnimationFrame(raf);
+    if (!joue) return;
+    if (position() >= analyse.duree) { departMusical = 0; arret(); return; }
+    dessiner();
+    raf = requestAnimationFrame(boucle);
+  }
+
+  function couleurAccord(acc) {
+    if (!acc || !globalThis.TEC || !TEC.Theorie || !TEC.Couleurs) return '#333';
+    const iq = TEC.Theorie.indexQuinteAccord(acc.fondamentale, acc.qualite);
+    const mineur = acc.qualite === 'm' || acc.qualite === 'm7' || acc.qualite === 'dim';
+    return TEC.Couleurs.couleurTonalite(iq, mineur ? 'mineur' : 'majeur');
+  }
+
+  function rendre() {
+    const tb = $('#pistes');
+    tb.innerHTML = '';
+    etatPistes.length = 0;
+    analyse.pistes.forEach(function (tr, i) {
+      const e = { muet: false, solo: false, son: tr.nom && /trumpet|trompette/i.test(tr.nom) ? 'sawtooth' : 'auto' };
+      etatPistes.push(e);
+      if (!tr.notes.length && !tr.nom) return;
+      const row = document.createElement('tr');
+      row.innerHTML = '<td></td><td></td><td></td><td></td><td><input type="checkbox" data-muet></td><td><input type="checkbox" data-solo></td><td></td>';
+      row.children[0].textContent = tr.nom;
+      row.children[1].textContent = tr.instrument || '—';
+      row.children[2].textContent = tr.canaux.map(function (c) { return c + 1; }).join(', ') || '—';
+      row.children[3].textContent = String(tr.notes.length);
+      const sel = document.createElement('select');
+      [['auto', 'Selon l’instrument'], ['sawtooth', 'Cuivre (dent de scie)'], ['triangle', 'Doux'], ['sine', 'Sinus'], ['square', 'Carré'], ['batterie', 'Percussion']].forEach(function (o) {
+        const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
+      });
+      sel.value = e.son;
+      sel.addEventListener('change', function () { e.son = sel.value; if (joue) planifier(position()); });
+      row.children[6].appendChild(sel);
+      row.querySelector('[data-muet]').addEventListener('change', function (ev) { e.muet = ev.target.checked; if (joue) planifier(position()); });
+      row.querySelector('[data-solo]').addEventListener('change', function (ev) { e.solo = ev.target.checked; if (joue) planifier(position()); });
+      tb.appendChild(row);
+    });
+
+    grille = TEC.MidiFichier.mesures(analyse);
+    const box = $('#mesures');
+    box.innerHTML = '';
+    grille.mesures.forEach(function (m) {
+      const d = document.createElement('div');
+      d.className = 'mes';
+      d.dataset.n = m.n;
+      d.style.background = couleurAccord(m.accord);
+      d.textContent = m.n + ' · ' + (m.accord ? m.accord.nom : '—');
+      box.appendChild(d);
+    });
+
+    const par = $('#paroles');
+    par.innerHTML = '';
+    if (!analyse.paroles.length) par.textContent = 'Pas de paroles dans ce fichier.';
+    else analyse.paroles.forEach(function (l, i) {
+      const d = document.createElement('div');
+      d.dataset.i = i;
+      d.textContent = l.texte;
+      par.appendChild(d);
+    });
+    dessiner();
+  }
+
+  function dessiner() {
+    if (!analyse) return;
+    const cv = $('#roll');
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    g.fillStyle = '#08090b';
+    g.fillRect(0, 0, W, H);
+    let min = 127, max = 0;
+    analyse.pistes.forEach(function (tr) { tr.notes.forEach(function (n) { min = Math.min(min, n.note); max = Math.max(max, n.note); }); });
+    if (max < min) { min = 48; max = 72; }
+    const span = Math.max(1, max - min + 1);
+    const couleurs = ['#e0a15a','#7ec8e3','#c9a0dc','#8fbc8f','#f08080','#f0e68c','#87cefa','#dda0dd'];
+    analyse.pistes.forEach(function (tr, i) {
+      if (!tr.notes.length) return;
+      g.fillStyle = couleurs[i % couleurs.length];
+      tr.notes.forEach(function (n) {
+        const x = (n.t / analyse.duree) * W;
+        const w = Math.max(1, ((n.fin - n.t) / analyse.duree) * W);
+        const y = H - ((n.note - min + 1) / span) * H;
+        g.globalAlpha = audible(i) ? 0.85 : 0.18;
+        g.fillRect(x, y, w, Math.max(1.5, H / span - 0.4));
+      });
+    });
+    g.globalAlpha = 1;
+    const t = position();
+    const x = (t / Math.max(0.001, analyse.duree)) * W;
+    g.strokeStyle = '#fff';
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+
+    if (grille) {
+      let courante = 1;
+      grille.mesures.forEach(function (m) { if (t >= m.t) courante = m.n; });
+      document.querySelectorAll('.mes').forEach(function (el) { el.classList.toggle('encours', Number(el.dataset.n) === courante); });
+    }
+    if (analyse.paroles.length) {
+      let idx = -1;
+      analyse.paroles.forEach(function (l, i) {
+        if (analyse.secondes(l.tick) <= t) idx = i;
+      });
+      document.querySelectorAll('#paroles div').forEach(function (el) { el.classList.toggle('on', Number(el.dataset.i) === idx); });
+    }
+  }
+
+  function charger(file) {
+    if (!file) return;
+    file.arrayBuffer().then(function (buf) {
+      arret();
+      departMusical = 0;
+      analyse = TEC.MidiFichier.lire(buf);
+      const tempos = analyse.tempos.map(function (t) { return t.bpm; });
+      const tmin = Math.min.apply(null, tempos), tmax = Math.max.apply(null, tempos);
+      const sig = analyse.signatures[0];
+      const ton = analyse.tonalites[0];
+      $('#resume').textContent = (analyse.titre || file.name) + ' — ' + analyse.pistes.length + ' pistes, '
+        + analyse.pistes.reduce(function (s, p) { return s + p.notes.length; }, 0) + ' notes, '
+        + (sig ? sig.num + '/' + sig.den : 'signature ?') + ', tonalité '
+        + (ton ? ton.nom : 'non indiquée') + ', tempo '
+        + (tmin === tmax ? tempos[0] : tmin + '–' + tmax) + ' BPM, durée '
+        + Math.round(analyse.duree) + ' s, paroles : ' + (analyse.paroles.length ? analyse.paroles.length + ' lignes' : 'aucune');
+      rendre();
+    }).catch(function (err) {
+      $('#resume').textContent = 'Lecture impossible : ' + err.message;
+    });
+  }
+
+  $('#fichier').addEventListener('change', function (ev) { charger(ev.target.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.add('survol'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.remove('survol'); }); });
+  zone.addEventListener('drop', function (ev) { charger(ev.dataTransfer.files[0]); });
+  $('#lecture').addEventListener('click', lecture);
+  $('#arret').addEventListener('click', function () { departMusical = 0; arret(); });
+  $('#vitesse').addEventListener('input', function () {
+    const pos = position();
+    vitesse = Number($('#vitesse').value) / 100;
+    $('#vitesse-val').textContent = $('#vitesse').value + ' %';
+    if (joue) { departMusical = pos; planifier(pos); }
+  });
+  $('#volume').addEventListener('input', function () { if (maitre) maitre.gain.value = volumeSite(); });
+  try {
+    const x = parseFloat(localStorage.getItem('tec-audio-volume'));
+    if (x === x) $('#volume').value = String(Math.round(Math.max(0, Math.min(1, x)) * 100));
+  } catch (e) {}
+})();

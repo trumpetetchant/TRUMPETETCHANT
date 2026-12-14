@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TRUMPET&amp;CHANT — Test MIDI (essai)</title>
+  <link rel="stylesheet" href="css/style.css?v=e25midi1">
+  <style>
+    body { background:#0b0d10; color:#e8e2d6; font-family: system-ui, sans-serif; margin:0; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; }
+    .aide { color:#b7b0a4; font-size:.92rem; }
+    #zone { border:1px dashed #6a6258; border-radius:10px; padding:14px; margin:12px 0; }
+    #zone.survol { border-color:#e0a15a; background:#16120e; }
+    table { width:100%; border-collapse: collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:4px 6px; border-bottom:1px solid #2a2a2a; }
+    button, select, input { font: inherit; }
+    button { background:#2a241c; color:#f3eadc; border:1px solid #6a5844; border-radius:6px; padding:4px 10px; cursor:pointer; }
+    #mesures { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+    .mes { min-width:52px; padding:4px; border-radius:6px; background:#1a1d22; font-size:.78rem; text-align:center; }
+    .mes.encours { outline:2px solid #fff; }
+    #roll { width:100%; height:220px; background:#08090b; border-radius:8px; display:block; }
+    #paroles { white-space:pre-wrap; line-height:1.45; max-height:220px; overflow:auto; }
+    #paroles .on { color:#ffd27a; }
+    .barre { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="aide"><a href="index.html">← Retour au site</a> · page d’essai, séparée du Répertoire</p>
+    <h1>Test d’intégration MIDI</h1>
+    <p class="aide">Choisissez un fichier <code>.mid</code> sur votre appareil. Il n’est pas envoyé ni enregistré sur le site. Son synthétique (oscillateurs), volume général et muet du site repris s’ils sont déjà réglés.</p>
+    <div id="zone">
+      <label>Fichier MIDI <input id="fichier" type="file" accept=".mid,.midi,audio/midi"></label>
+      <span class="aide"> ou glisser-déposer ici</span>
+    </div>
+    <p id="resume" class="aide">Aucun fichier chargé.</p>
+    <div class="barre">
+      <button type="button" id="lecture">Lecture</button>
+      <button type="button" id="arret">Arrêt</button>
+      <label>Vitesse <input id="vitesse" type="range" min="50" max="160" value="100"> <span id="vitesse-val">100 %</span></label>
+      <label>Volume <input id="volume" type="range" min="0" max="100" value="100"></label>
+    </div>
+    <table>
+      <thead><tr><th>Piste</th><th>Instrument</th><th>Canal</th><th>Notes</th><th>Muet</th><th>Solo</th><th>Son</th></tr></thead>
+      <tbody id="pistes"></tbody>
+    </table>
+    <h2>Mesures et accords estimés</h2>
+    <p class="aide">Estimation par mesure à partir des notes hors batterie, coloriée avec les couleurs de la roue. Ce n’est pas une grille validée.</p>
+    <div id="mesures"></div>
+    <h2>Piano-roll</h2>
+    <canvas id="roll" width="1000" height="220"></canvas>
+    <h2>Paroles</h2>
+    <div id="paroles" class="aide">—</div>
+  </main>
+  <script src="js/couleurs.js?v=e25midi1"></script>
+  <script src="js/theorie.js?v=e25midi1"></script>
+  <script src="js/midi-fichier.js?v=e25midi1"></script>
+  <script src="js/midi-test.js?v=e25midi1"></script>
+</body>
+</html>
