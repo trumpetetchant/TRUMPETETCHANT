@@ -18,12 +18,10 @@
   const etatPistes = [];
 
   function volumeSite() {
-    let v = 1;
-    try { const x = parseFloat(localStorage.getItem('tec-audio-volume')); if (x === x && x >= 0) v = Math.max(0, Math.min(1, x)); } catch (e) {}
-    let muet = false;
-    try { muet = localStorage.getItem('tec-audio-muet') === '1'; } catch (e) {}
+    // Page de test : seul le curseur de la page compte (pré-réglé sur le volume du site),
+    // le muet du site est ignoré ici pour éviter une page silencieuse.
     const curseur = Number($('#volume').value) / 100;
-    return muet ? 0 : 0.22 * v * curseur;
+    return 0.4 * curseur;
   }
 
   function audio() {
@@ -116,11 +114,16 @@
 
   function lecture() {
     if (!analyse) return;
+    const c = audio();
     const depuis = joue ? position() : departMusical;
-    joue = true;
-    planifier(Math.min(depuis, analyse.duree));
-    $('#lecture').textContent = 'Reprendre / relancer';
-    boucle();
+    const go = function () {
+      joue = true;
+      planifier(Math.min(depuis, analyse.duree));
+      $('#lecture').textContent = 'Reprendre / relancer';
+      boucle();
+    };
+    if (c.state !== 'running') { c.resume().then(go, go); return; }
+    go();
   }
 
   function arret() {
@@ -274,8 +277,4 @@
     if (joue) { departMusical = pos; planifier(pos); }
   });
   $('#volume').addEventListener('input', function () { if (maitre) maitre.gain.value = volumeSite(); });
-  try {
-    const x = parseFloat(localStorage.getItem('tec-audio-volume'));
-    if (x === x) $('#volume').value = String(Math.round(Math.max(0, Math.min(1, x)) * 100));
-  } catch (e) {}
 })();
