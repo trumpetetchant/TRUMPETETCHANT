@@ -15,6 +15,9 @@
   let departMusical = 0;
   let vitesse = 1;
   let raf = 0;
+  let file = [];
+  let curseurFile = 0;
+  let pompe = 0;
   const etatPistes = [];
 
   function volumeSite() {
@@ -80,6 +83,7 @@
     osc.connect(g);
     osc.start(quand);
     osc.stop(quand + Math.max(0.05, duree) + 0.02);
+    osc.onended = function () { const k = sources.indexOf(osc); if (k >= 0) sources.splice(k, 1); try { g.disconnect(); } catch (e) {} };
     sources.push(osc);
   }
 
@@ -93,23 +97,41 @@
     return departMusical + (ctx.currentTime - departCtx) * vitesse;
   }
 
+  // Planification au fil de l'eau : seulement ~1,5 s d'avance, toutes les 100 ms
+  // (préparer les 2 600 notes d'un coup peut étouffer le moteur audio de Chrome).
   function planifier(depuis) {
     stopSources();
+    clearInterval(pompe);
     const c = audio();
-    departCtx = c.currentTime + 0.05;
+    departCtx = c.currentTime + 0.1;
     departMusical = depuis;
+    file = [];
     analyse.pistes.forEach(function (tr, i) {
       if (!audible(i)) return;
       const type = forme(etatPistes[i].son, tr);
       tr.notes.forEach(function (n) {
         if (n.fin <= depuis + 0.001) return;
-        const t0 = Math.max(n.t, depuis);
-        const quand = departCtx + (t0 - depuis) / vitesse;
-        const duree = Math.max(0.03, (n.fin - t0) / vitesse);
-        const freq = 440 * Math.pow(2, (n.note - 69) / 12);
-        noteOn(freq, quand, duree, type, n.vel);
+        file.push({ t0: Math.max(n.t, depuis), fin: n.fin, note: n.note, vel: n.vel, type: type });
       });
     });
+    file.sort(function (a, b) { return a.t0 - b.t0; });
+    curseurFile = 0;
+    pomper();
+    pompe = setInterval(pomper, 100);
+  }
+
+  function pomper() {
+    if (!joue || !ctx) return;
+    const limite = ctx.currentTime + 1.5;
+    while (curseurFile < file.length) {
+      const n = file[curseurFile];
+      const quand = departCtx + (n.t0 - departMusical) / vitesse;
+      if (quand > limite) break;
+      curseurFile++;
+      if (quand < ctx.currentTime) continue;
+      const duree = Math.max(0.03, (n.fin - n.t0) / vitesse);
+      noteOn(440 * Math.pow(2, (n.note - 69) / 12), quand, duree, n.type, n.vel);
+    }
   }
 
   function lecture() {
@@ -129,6 +151,7 @@
   function arret() {
     if (joue) departMusical = position();
     joue = false;
+    clearInterval(pompe);
     stopSources();
     $('#lecture').textContent = 'Lecture';
     dessiner();
