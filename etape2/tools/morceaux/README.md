@@ -9,4 +9,4 @@
 4. Incrémenter `?v=` dans les pages HTML, tester (`#repertoire/<id>`), commit, push.
 
 Accords et départs de vers sont **proposés** (harmonisation automatique, alignement sur les syllabes) : à valider à l'écoute.
-Morceaux de la fournée du 14 déc. 2026 non encore ajoutés : `l_hymne_a_l_amour.json`, `fio_maravilha.json` (structure à clarifier).
+Lot 2 : Les princes des villes ajouté. Non ajoutés (structure à décider avec Mathieu) : l_hymne_a_l_amour, fio_maravilha, voyage_voyage, la_tendresse, ca_fait_rire_les_oiseaux, le_bal_masque, laissons_entrer_le_soleil, madame_nature, c_est_bon_pour_le_moral, ma_plus_belle_histoire_d_amour.

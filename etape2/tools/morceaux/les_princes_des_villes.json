@@ -1,0 +1,225 @@
+{
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/",
+ "mscz": "les_princes_des_villes.mscz",
+ "odt": "les_princes_des_villes_paroles.odt",
+ "id": "les-princes-des-villes",
+ "fichier": "les_princes_des_villes",
+ "constParoles": "PRINCES_VILLES_PAROLES",
+ "titre": "Les princes des villes",
+ "compositeur": "Michel Berger",
+ "titreParoles": "LES PRINCES DES VILLES",
+ "credit": "Paroliers : Michel Berger",
+ "tempo": {
+  "noire": 116,
+  "origine": "aucun tempo dans le .mscz : noire = 116 proposée, à valider"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 9,
+   "lignes": [
+    1,
+    4
+   ]
+  },
+  {
+   "mesures": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "lignes": [
+    5,
+    9
+   ]
+  },
+  {
+   "de": 11,
+   "a": 21,
+   "lignes": [
+    10,
+    21
+   ],
+   "groupe": "B1"
+  },
+  {
+   "mesures": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "lignes": [
+    10,
+    21
+   ],
+   "groupe": "B1"
+  },
+  {
+   "de": 1,
+   "a": 9,
+   "lignes": [
+    22,
+    25
+   ]
+  },
+  {
+   "mesures": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "lignes": [
+    26,
+    30
+   ]
+  },
+  {
+   "de": 11,
+   "a": 21,
+   "lignes": [
+    31,
+    42
+   ],
+   "groupe": "B2"
+  },
+  {
+   "mesures": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "lignes": [
+    31,
+    42
+   ],
+   "groupe": "B2"
+  },
+  {
+   "de": 31,
+   "a": 37,
+   "lignes": [
+    43,
+    45
+   ],
+   "forcer": [
+    [
+     43,
+     32,
+     0
+    ],
+    [
+     44,
+     35,
+     720
+    ],
+    [
+     45,
+     37,
+     960
+    ]
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    46,
+    48
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    49,
+    51
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    52,
+    54
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    55,
+    57
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    58,
+    60
+   ]
+  },
+  {
+   "de": 32,
+   "a": 37,
+   "lignes": [
+    61,
+    63
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Couplet 1 (a)",
+  "Couplet 1 (b)",
+  "Refrain 1 (a)",
+  "Refrain 1 (b) et pont",
+  "Couplet 2 (a)",
+  "Couplet 2 (b)",
+  "Refrain 2 (a)",
+  "Refrain 2 (b) et pont",
+  "Coda 1",
+  "Coda 2",
+  "Coda 3",
+  "Coda 4",
+  "Coda 5",
+  "Coda 6",
+  "Coda 7"
+ ],
+ "description": "4/4, 37 mesures écrites. Couplet : mesures 2–9 avec barre de reprise ×2 et voltas (1re fin m. 9, 2e fin m. 10) ; refrain : m. 11–21 avec reprise des mesures 14–21 (voltas m. 21 / m. 22), pont m. 22–30 puis « D.C. al Coda » (m. 30) : retour au début, lecture jusqu'à la m. 29 puis saut à la coda (m. 31–37, reprise ×2). Déroulé suivi : couplet 1 (2 tours), refrain 1 + pont (2 tours), couplet 2 (2 tours), refrain 2 + pont (2 tours), puis la coda rejouée 7 fois pour les 7 groupes de 3 vers de la fin du texte = 15 tours.",
+ "ecarts": "Le texte donne 2 couplets, 2 refrains et une coda de 24 vers (8 groupes de 3) : la coda du fichier (m. 31–37, reprise ×2) est donc rejouée 7 fois au lieu de 2, à valider. La répartition des vers du refrain entre les deux tours (m. 11–21 puis m. 14–20 et 22–30) et le découpage de la coda en groupes de 3 vers sont proposés, à valider. Le saut « D.C. al Coda » est suivi (lecture jusqu'à la m. 29 puis m. 31)."
+}

@@ -56,7 +56,7 @@ def construire(cfg, rapport=False):
     if passes:
         ordre = []; starts = []
         for p in passes:
-            starts.append(len(ordre)); ordre += list(range(p['de'], p['a'] + 1))
+            starts.append(len(ordre)); ordre += (p['mesures'] if p.get('mesures') else list(range(p['de'], p['a'] + 1)))
     else:
         ordre = ordre_fichier; starts = [0]
         tt = L.tours_du_plan(ordre)
@@ -70,25 +70,51 @@ def construire(cfg, rapport=False):
     # alignement
     entrees = []; strophes = []; compte_rendu = []
     # alignement conjoint des tours qui rejouent la même musique avec le même nombre de vers (sans forçage)
+    # et alignement de groupe : plusieurs tours consécutifs (clé "groupe") alignés comme une seule suite d'attaques
+    def borne(k): return starts[k + 1] if k + 1 < len(starts) else len(ordre)
+    debuts_par_tour = {}
     groupes = {}
     for k, p in enumerate(passes):
+        if p.get('groupe') or p.get('forcer'): continue
         la, lb = p['lignes']
-        if not p.get('forcer'): groupes.setdefault((p['de'], p['a'], lb - la + 1), []).append(k)
-    debuts_par_tour = {}
+        groupes.setdefault((tuple(p.get('mesures') or (p['de'], p['a'])), lb - la + 1), []).append(k)
     for cle, ks in groupes.items():
-        s0 = starts[ks[0]]; e0 = starts[ks[0] + 1] if ks[0] + 1 < len(starts) else len(ordre)
-        a_p = [a for a in att if s0 <= a['pos'] < e0]
+        a_p = [a for a in att if starts[ks[0]] <= a['pos'] < borne(ks[0])]
         vers = [[corps[i - 1] for i in range(passes[k]['lignes'][0], passes[k]['lignes'][1] + 1)] for k in ks]
         deb, _ = L.aligner(a_p, vers, cfg.get('alignement', 'attaques'))
         for k in ks: debuts_par_tour[k] = (deb, a_p)
+    grp = {}
     for k, p in enumerate(passes):
-        s = starts[k]; e = starts[k + 1] if k + 1 < len(starts) else len(ordre)
-        a_p = [a for a in att if s <= a['pos'] < e]
+        if p.get('groupe'): grp.setdefault(p['groupe'], []).append(k)
+    entrees_groupe = {}
+    for gname, ks in grp.items():
+        a_p = [a for a in att if starts[ks[0]] <= a['pos'] < borne(ks[-1])]
+        la, lb = passes[ks[0]]['lignes']; sel = list(range(la, lb + 1))
+        deb, sy = L.aligner(a_p, [corps[i - 1] for i in sel], cfg.get('alignement', 'attaques'))
+        for j, i in enumerate(sel):
+            at = a_p[deb[j]]
+            k = [kk for kk in ks if starts[kk] <= at['pos'] < borne(kk)][0]
+            entrees_groupe[i] = (k, at, sy[j], (deb[j + 1] if j + 1 < len(deb) else len(a_p)) - deb[j])
+    for k, p in enumerate(passes):
         la, lb = p['lignes']
         sel = list(range(la, lb + 1))
+        if p.get('groupe'):
+            mine = [i for i in sel if entrees_groupe.get(i, (None,))[0] == k] if k == grp[p['groupe']][0] else []
+            if k == grp[p['groupe']][0]:
+                gk = grp[p['groupe']]
+                tous = list(range(la, passes[gk[0]]['lignes'][1] + 1))
+            # lignes du groupe : affectées à leur tour réel
+            for i in sorted(entrees_groupe):
+                kk, at, s_, n_ = entrees_groupe[i]
+                if kk != k or k not in grp[p['groupe']]: continue
+                entrees.append({'tour': k + 1, 'strophe': k + 1, 'ligne': i, 'mesure': at['mesure'], 'tick': at['tick']})
+                compte_rendu.append('T%d L%-2d m%-2d.%-4d (%d syll, %d att.) %s' % (k + 1, i, at['mesure'], at['tick'], s_, n_, corps[i - 1]))
+            strophes.append({'n': k + 1, 'lignes': [i for i in sorted(entrees_groupe) if entrees_groupe[i][0] == k], 'tour': k + 1})
+            continue
         if k in debuts_par_tour:
-            deb = debuts_par_tour[k][0]; sy = [L.syllabes(corps[i - 1]) for i in sel]
+            a_p = debuts_par_tour[k][1]; deb = debuts_par_tour[k][0]; sy = [L.syllabes(corps[i - 1]) for i in sel]
         else:
+            a_p = [a for a in att if starts[k] <= a['pos'] < borne(k)]
             deb, sy = L.aligner(a_p, [corps[i - 1] for i in sel], cfg.get('alignement', 'attaques'))
         forc = {int(x[0]): x for x in p.get('forcer', [])}
         for j, i in enumerate(sel):

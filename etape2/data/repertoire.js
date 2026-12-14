@@ -39,6 +39,8 @@
 
   const FILLES_AURORE_PAROLES = "LES FILLES DE L'AURORE\nLes filles de l'aurore\nJe peux encore, les retrouver\nElles ont autour du corps\nDe l'amour et de l'or\nQue l'on peut jouer aux dés\nElles ont au fond des yeux\nDes rêves que l'on ignore\nQuand vous dormez encore\nQuand l'aube les voit passer par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes garçons de l'aurore\nGlissent leur corps\nDans des jeans usés\nIls passent des doigts nerveux\nDans leurs cheveux\nEt s'en vont au-dehors\nIls ont au fond des yeux\nLes rêves des plus forts\nLes guerres qu'ils font encore\nQuand l'aube les voit marcher par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes amants de l'aurore\nSe donnent encore\nDans des lits froissés\nAu cœur qui cogne encore\nEst-ce l'amour ou la mort\nQui les garde enlacés\nIls ont au fond des yeux\nDes rêves que j'rêvais fort\nPour que tu restes encore\nQuand l'aube nous gardait tous les deux\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nParoliers : William Sheller / Muriel Teodori\n";
 
+  const PRINCES_VILLES_PAROLES = "LES PRINCES DES VILLES\nBriller comme une étoile filante\nC'est l'aventure qui les tente\nEt puis cet étrange pouvoir\nQui s'est glissé dans leur regard\nVivre plus vite que les autres\nAvoir un pied dans le futur\nVivre les rêves qui sont les nôtres\nEt obéir à sa nature\nPuisque rien ne dure vraiment\nEt les princes des villes\nN'ont pas besoin d'armure\nDans les grandes voitures\nLes rêves sont faciles\nEt leurs nuits de vinyl\nSont collées sur les murs\nMais rien n'est vraiment sûr\nEt l'avenir fragile\nPour les princes des villes\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nQu'on les adore, qu'on les jalouse\nComme des maîtresses andalouses\nQu'on leur élève des statues\nQu'on les affiche dans les rues\nMais au matin d'un nouveau jour\nQu'on les piétine, qu'on les insulte\nQu'on établisse de nouveaux cultes\nEt qu'on les oublie pour toujours\nPuisque rien ne dure vraiment\nMais les princes des villes\nN'ont pas besoin d'armure\nDans les grandes voitures\nLes rêves sont faciles\nEt leurs nuits de vinyl\nSont collées sur les murs\nMais rien n'est vraiment sûr\nEt l'avenir fragile\nPour les princes des villes\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nParoliers : Michel Berger\n";
+
     const morceaux = [
     {
       id: 'la-the-nana',
@@ -180,6 +182,33 @@
         { id: "s4", nom: "Refrain final", temps: 281.2 },
         { id: "s5", nom: "Fin (dernier vers repris)", temps: 315.0 },
         { id: "fin", nom: "Fin", temps: 333.8 }
+      ]
+    },
+    {
+      id: 'les-princes-des-villes',
+      titre: 'Les princes des villes',
+      auteur: "Michel Berger",
+      tonalite: 'Gm',
+      tempo: 116,
+      fichier: 'data/partitions/les_princes_des_villes.js',
+      paroles: PRINCES_VILLES_PAROLES,
+      points: [
+        { id: "s1", nom: "Couplet 1 (a)", temps: 0.0 },
+        { id: "s2", nom: "Couplet 1 (b)", temps: 18.6 },
+        { id: "s3", nom: "Refrain 1 (a)", temps: 35.2 },
+        { id: "s4", nom: "Refrain 1 (b) et pont", temps: 56.9 },
+        { id: "s5", nom: "Couplet 2 (a)", temps: 90.0 },
+        { id: "s6", nom: "Couplet 2 (b)", temps: 108.6 },
+        { id: "s7", nom: "Refrain 2 (a)", temps: 125.2 },
+        { id: "s8", nom: "Refrain 2 (b) et pont", temps: 146.9 },
+        { id: "s9", nom: "Coda 1", temps: 177.9 },
+        { id: "s10", nom: "Coda 2", temps: 192.4 },
+        { id: "s11", nom: "Coda 3", temps: 204.8 },
+        { id: "s12", nom: "Coda 4", temps: 217.2 },
+        { id: "s13", nom: "Coda 5", temps: 229.7 },
+        { id: "s14", nom: "Coda 6", temps: 242.1 },
+        { id: "s15", nom: "Coda 7", temps: 254.5 },
+        { id: "fin", nom: "Fin", temps: 266.9 }
       ]
     }
   ];
