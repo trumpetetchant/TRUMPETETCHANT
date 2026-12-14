@@ -1,0 +1,43 @@
+{
+ "id": "les-filles-de-l-aurore",
+ "titre": "Les filles de l'aurore",
+ "auteur": "William Sheller / Muriel Teodori",
+ "tonalite": "Fm",
+ "tempo": 96,
+ "fichier": "data/partitions/les_filles_de_l_aurore.js",
+ "points": [
+  {
+   "id": "s1",
+   "nom": "Couplet 1",
+   "temps": 0.0
+  },
+  {
+   "id": "s2",
+   "nom": "Couplet 2",
+   "temps": 93.8
+  },
+  {
+   "id": "s3",
+   "nom": "Couplet 3",
+   "temps": 187.5
+  },
+  {
+   "id": "s4",
+   "nom": "Refrain final",
+   "temps": 281.2
+  },
+  {
+   "id": "s5",
+   "nom": "Fin (dernier vers repris)",
+   "temps": 315.0
+  },
+  {
+   "id": "fin",
+   "nom": "Fin",
+   "temps": 333.8
+  }
+ ],
+ "paroles": "LES FILLES DE L'AURORE\nLes filles de l'aurore\nJe peux encore, les retrouver\nElles ont autour du corps\nDe l'amour et de l'or\nQue l'on peut jouer aux dés\nElles ont au fond des yeux\nDes rêves que l'on ignore\nQuand vous dormez encore\nQuand l'aube les voit passer par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes garçons de l'aurore\nGlissent leur corps\nDans des jeans usés\nIls passent des doigts nerveux\nDans leurs cheveux\nEt s'en vont au-dehors\nIls ont au fond des yeux\nLes rêves des plus forts\nLes guerres qu'ils font encore\nQuand l'aube les voit marcher par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes amants de l'aurore\nSe donnent encore\nDans des lits froissés\nAu cœur qui cogne encore\nEst-ce l'amour ou la mort\nQui les garde enlacés\nIls ont au fond des yeux\nDes rêves que j'rêvais fort\nPour que tu restes encore\nQuand l'aube nous gardait tous les deux\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nParoliers : William Sheller / Muriel Teodori\n",
+ "constParoles": "FILLES_AURORE_PAROLES",
+ "duree": 333.8
+}

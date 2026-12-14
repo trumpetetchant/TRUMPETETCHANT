@@ -1,0 +1,43 @@
+{
+ "id": "rock-n-dollars",
+ "titre": "Rock'n'dollars",
+ "auteur": "William Sheller",
+ "tonalite": "Eb",
+ "tempo": 120,
+ "fichier": "data/partitions/rock_n_dollars.js",
+ "points": [
+  {
+   "id": "s1",
+   "nom": "Couplet 1",
+   "temps": 0.0
+  },
+  {
+   "id": "s2",
+   "nom": "Couplet 2",
+   "temps": 32.0
+  },
+  {
+   "id": "s3",
+   "nom": "Pont 1",
+   "temps": 64.0
+  },
+  {
+   "id": "s4",
+   "nom": "Pont 2",
+   "temps": 96.0
+  },
+  {
+   "id": "s5",
+   "nom": "Fin (reprise des mesures 17–20)",
+   "temps": 128.0
+  },
+  {
+   "id": "fin",
+   "nom": "Fin",
+   "temps": 136.0
+  }
+ ],
+ "paroles": "ROCK'N'DOLLARS\nDonnez-moi, madame, s'il vous plaît\nDu ketchup pour mon hamburger\nDonnez-moi, madame, s'il vous plaît\nDu gasoline pour mon chopper\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nDonnez-moi, madame, s'il vous plaît\nDes décibels pour mon tuner\nDonnez-moi, madame, s'il vous plaît\nDes boots made in Angleterre\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nOh, oh, oh, Madame\nEncore un petit effort\nOh, oh, oh, Madame\nJ'ai tant besoin de réconfort\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nOh, oh, oh, madame\nDu ketchup pour mon hamburger\nOh, oh, oh, madame\nDu gasoline pour mon chopper\nOh, oh, oh, madame\nEncore un petit effort\nOh, oh, oh, madame\nJ'ai tant besoin de réconfort\nOh, oh, oh, madame\nDes décibels pour mon tuner\nParoliers : William Sheller\n",
+ "constParoles": "ROCK_N_DOLLARS_PAROLES",
+ "duree": 136.0
+}

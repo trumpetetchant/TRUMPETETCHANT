@@ -1,0 +1,205 @@
+{
+ "mscz": "rock'n'dollars.mscz",
+ "odt": "rock'n'dollars_paroles.odt",
+ "id": "rock-n-dollars",
+ "fichier": "rock_n_dollars",
+ "constParoles": "ROCK_N_DOLLARS_PAROLES",
+ "titre": "Rock'n'dollars",
+ "compositeur": "William Sheller",
+ "titreParoles": "ROCK'N'DOLLARS",
+ "credit": "Paroliers : William Sheller",
+ "tempo": {
+  "noire": 120,
+  "origine": "aucun tempo dans le .mscz : noire = 120 proposée (défaut MuseScore), à valider"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 16,
+   "lignes": [
+    1,
+    8
+   ],
+   "forcer": [
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     2,
+     2,
+     240
+    ],
+    [
+     3,
+     5,
+     0
+    ],
+    [
+     4,
+     6,
+     240
+    ],
+    [
+     5,
+     9,
+     0
+    ],
+    [
+     6,
+     10,
+     240
+    ],
+    [
+     7,
+     13,
+     0
+    ],
+    [
+     8,
+     14,
+     240
+    ]
+   ]
+  },
+  {
+   "de": 1,
+   "a": 16,
+   "lignes": [
+    9,
+    16
+   ],
+   "forcer": [
+    [
+     9,
+     1,
+     0
+    ],
+    [
+     10,
+     2,
+     240
+    ],
+    [
+     11,
+     5,
+     0
+    ],
+    [
+     12,
+     6,
+     240
+    ],
+    [
+     13,
+     9,
+     0
+    ],
+    [
+     14,
+     10,
+     240
+    ],
+    [
+     15,
+     13,
+     0
+    ],
+    [
+     16,
+     14,
+     240
+    ]
+   ]
+  },
+  {
+   "de": 17,
+   "a": 32,
+   "lignes": [
+    17,
+    24
+   ]
+  },
+  {
+   "de": 17,
+   "a": 32,
+   "lignes": [
+    25,
+    32
+   ],
+   "forcer": [
+    [
+     25,
+     17,
+     0
+    ],
+    [
+     26,
+     18,
+     240
+    ],
+    [
+     27,
+     21,
+     0
+    ],
+    [
+     28,
+     22,
+     240
+    ],
+    [
+     29,
+     25,
+     0
+    ],
+    [
+     30,
+     26,
+     240
+    ],
+    [
+     31,
+     29,
+     0
+    ],
+    [
+     32,
+     30,
+     240
+    ]
+   ]
+  },
+  {
+   "de": 17,
+   "a": 20,
+   "lignes": [
+    33,
+    34
+   ],
+   "forcer": [
+    [
+     33,
+     17,
+     0
+    ],
+    [
+     34,
+     18,
+     240
+    ]
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Couplet 1",
+  "Couplet 2",
+  "Pont 1",
+  "Pont 2",
+  "Fin (reprise des mesures 17–20)"
+ ],
+ "description": "4/4, 32 mesures écrites : section A (mesures 1–16) avec barre de reprise ×2, puis section B (mesures 17–32) avec barre de reprise ×2. Déroulé suivi : A, A, B, B = 4 tours pour les 4 blocs du texte, plus un 5e tour de fin (mesures 17–20 rejouées) pour le dernier couple de vers « Oh, oh, oh, madame / Des décibels pour mon tuner », absent de la musique écrite.",
+ "ecarts": "Aucune parole ni chiffrage dans le .mscx. Reprises du fichier suivies (2 × A puis 2 × B). Le texte compte un couple de vers de plus que la musique de B : un 5e tour court (mesures 17–20) est ajouté, à valider.",
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/"
+}

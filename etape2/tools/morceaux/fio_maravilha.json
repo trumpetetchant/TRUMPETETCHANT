@@ -1,0 +1,28 @@
+{
+ "mscz": "fio_maravilha.mscz",
+ "odt": "fio_maravilha_paroles.odt",
+ "id": "fio-maravilha",
+ "fichier": "fio_maravilha",
+ "constParoles": "FIO_MARAVILHA_PAROLES",
+ "titre": "Fio Maravilha",
+ "compositeur": "Jorge Ben",
+ "auteur": "Jorge Ben / Jorge Menezes",
+ "titreParoles": "FIO MARAVILHA",
+ "credit": "Paroliers : Jorge Menezes",
+ "passes": [
+  {
+   "de": 1,
+   "a": 32,
+   "lignes": [
+    1,
+    28
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Chanson entière"
+ ],
+ "description": "4/4 en doubles-croches, 32 mesures écrites (3 mesures de silence en introduction), sans reprise : un seul tour pour tout le texte.",
+ "ecarts": "Aucune parole ni chiffrage dans le .mscx ni reprise : un seul tour.",
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/"
+}

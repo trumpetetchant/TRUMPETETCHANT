@@ -1,0 +1,33 @@
+{
+ "id": "l-ile-saint-louis",
+ "titre": "L'île Saint-Louis",
+ "auteur": "Léo Ferré",
+ "tonalite": "A",
+ "tempo": 76,
+ "fichier": "data/partitions/l_ile_saint_louis.js",
+ "points": [
+  {
+   "id": "s1",
+   "nom": "Couplet 1",
+   "temps": 0.0
+  },
+  {
+   "id": "s2",
+   "nom": "Couplet 2",
+   "temps": 120.0
+  },
+  {
+   "id": "s3",
+   "nom": "Couplet 3",
+   "temps": 240.0
+  },
+  {
+   "id": "fin",
+   "nom": "Fin",
+   "temps": 360.0
+  }
+ ],
+ "paroles": "L'ÎLE SAINT-LOUIS\nL'île Saint-Louis en ayant marre\nD'être à côté de la Cité\nun jour a rompu ses amarres\nElle avait soif de liberté\nAvec ses joies avec ses peines\nQui s'en allaient au fil de l'eau\nOn la vie descendre la Seine\nElle se prenait pour un bateau\nQuand on est une île\nOn reste tranquille\nAu coeur de la ville\nC'est ce que l'on dit\nMais un jour arrive\nOn quitte la rive\nEn douce on s'esquive\nPour voir du pays\nDe la mer Noire à la mer Rouge\nDes îles blanches aux îles d'or\nVers l'horizon où rien ne bouge\nPoint n'a trouvé l'île aux trésors\nMais tout au bout de son voyage\nDans un endroit peu fréquenté\nOn lui raconta le naufrage\nL'île au trésor s'était noyée\nQuand on est une île\nOn vogue tranquille\nTrop loin de la ville\nMalgré ce qu'on dit\nMais un jour arrive\nOù l'âme en dérive\nOn songe à la rive\nDu bon vieux Paris\nL'île Saint-Louis a de la peine\nDu pôle Sud au pôle Nord\nL'océan ne vaut pas la Seine\nLe large ne vaut pas le port\nSi l'on a trop de vague à l'âme\nMourir un peu n'est pas partir\nQuand on est île à Notre-Dame\nOn prend le temps de réfléchir\nQuand on est une île\nOn reste tranquille\nAu coeur de la ville\nMoi je vous le dis\nPour les îles sages\nPoint de grands voyages\nLes livres d'images\nSe font à Paris\nParoliers : Francis Claude / Léo Ferré\n",
+ "constParoles": "ILE_SAINT_LOUIS_PAROLES",
+ "duree": 360.0
+}

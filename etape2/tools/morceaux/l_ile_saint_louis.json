@@ -1,0 +1,52 @@
+{
+ "mscz": "l'ile_saint-louis.mscz",
+ "odt": "l'ile_saint-louis_paroles.odt",
+ "id": "l-ile-saint-louis",
+ "fichier": "l_ile_saint_louis",
+ "constParoles": "ILE_SAINT_LOUIS_PAROLES",
+ "titre": "L'île Saint-Louis",
+ "compositeur": "Léo Ferré",
+ "titreParoles": "L'ÎLE SAINT-LOUIS",
+ "credit": "Paroliers : Francis Claude / Léo Ferré",
+ "corrections": {
+  "L''île": "L'île"
+ },
+ "tempo": {
+  "noire": 76,
+  "origine": "aucun tempo dans le .mscz : noire = 76 proposée, à valider"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 38,
+   "lignes": [
+    1,
+    16
+   ]
+  },
+  {
+   "de": 1,
+   "a": 38,
+   "lignes": [
+    17,
+    32
+   ]
+  },
+  {
+   "de": 1,
+   "a": 38,
+   "lignes": [
+    33,
+    48
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Couplet 1",
+  "Couplet 2",
+  "Couplet 3"
+ ],
+ "description": "4/4 avec triolets, 38 mesures écrites (un couplet de 8 vers + son refrain de 8 vers), sans reprise dans le fichier. Le texte compte 3 couplets de 16 vers sur la même musique : 3 tours proposés.",
+ "ecarts": "Le .mscx ne contient ni reprise ni parole : une seule fois la musique est écrite. Trois tours (38 mesures chacun) sont proposés pour les trois couplets du texte, à valider.",
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/"
+}

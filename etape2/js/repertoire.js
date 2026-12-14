@@ -13,6 +13,10 @@
   let catalogue = [];
   let morceau = null;
   let tempoChoisi = null;
+  /* Avance d’affichage des paroles (s) : une ligne apparaît avant sa place réelle. Défaut du site ; réglable par morceau (stocké). */
+  const AVANCE_PAROLES_DEFAUT = 2.5;
+  const AVANCE_PAROLES_MAX = 8;
+  let avanceChoisie = null;
   let page = 'sommaire'; /* sommaire | live | plus */
   let lignes = [];
   let ligneCourante = null;
@@ -124,6 +128,32 @@
     return p.nbMesures * beats * 60 / bpm;
   }
 
+  function bornesAvance(v) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    if (!isFinite(n)) return null;
+    return Math.max(0, Math.min(AVANCE_PAROLES_MAX, Math.round(n * 2) / 2));
+  }
+
+  function avanceParoles() {
+    const b = bornesAvance(avanceChoisie);
+    if (b != null) return b;
+    const m = morceau && bornesAvance(morceau.avanceParoles);
+    return m != null ? m : AVANCE_PAROLES_DEFAUT;
+  }
+
+  function majAvanceUI() {
+    const champ = $('#rep-avance');
+    const val = String(avanceParoles());
+    if (champ && champ.value !== val) champ.value = val;
+  }
+
+  function onAvanceChange(valeur) {
+    const b = bornesAvance(valeur);
+    if (b == null) { majAvanceUI(); return; }
+    avanceChoisie = b;
+    sauver();
+  }
+
   function chargerStockage() {
     try {
       const brut = localStorage.getItem(stockageCle());
@@ -136,7 +166,8 @@
     try {
       localStorage.setItem(stockageCle(), JSON.stringify({
         paroles: morceau.paroles,
-        tempo: tempoEffectif()
+        tempo: tempoEffectif(),
+        avance: avanceParoles()
       }));
     } catch (e) { /* quota / mode privé */ }
   }
@@ -426,20 +457,33 @@
     const p = partition();
     if (!p) return [];
     const t0abs = tempsLocal(p, debut, 0, tour || 1);
+    const avance = avanceParoles();
     const out = [];
+    let reelPrec = 0;
+    let tPrec = -1;
     parolesSync().forEach(function (e) {
-      const tour = e.tour || 1;
-      const tAbs = tempsLocal(p, e.mesure, e.tick || 0, tour) - t0abs;
+      const tr = e.tour || 1;
+      const tAbs = tempsLocal(p, e.mesure, e.tick || 0, tr) - t0abs;
       if (tAbs >= -0.02) {
+        const reel = Math.max(0, tAbs);
+        /* Avance : la ligne s’affiche `avance` s plus tôt, mais jamais avant la moitié de l’intervalle qui la sépare de la ligne
+           précédente (sinon une ligne courte ne serait presque pas affichée pendant qu’on la chante). */
+        let t = Math.max(0, reel - avance);
+        if (tPrec >= 0) t = Math.max(t, (reelPrec + reel) / 2);
+        if (t <= tPrec) t = tPrec + 0.001;
         out.push({
           ligne: e.ligne,
-          t: Math.max(0, tAbs),
+          t: t,
+          tReel: reel,
+          avance: avance,
           mesure: e.mesure,
           tick: e.tick || 0,
-          tour: tour,
+          tour: tr,
           strophe: e.strophe,
           ouverture: !!e.ouverture
         });
+        reelPrec = reel;
+        tPrec = t;
       }
     });
     return out;
@@ -709,10 +753,12 @@
     } catch (err) { console.error(err); }
   }
 
-  function surlignerMesure(n, tick, tour) {
+  function surlignerMesure(n, tick, tour, suivreLecture) {
     mesureEnCours = n;
     if (tour != null) tourCourant = tour;
-    if (n != null) {
+    if (suivreLecture && enCours && entreeCourante) {
+      /* Pendant la lecture, la ligne affichée suit les marques de paroles (avance) : on ne la recalcule pas d’après la mesure. */
+    } else if (n != null) {
       entreeCourante = entreeAuPoint(n, tick == null ? 0 : tick, tourCourant);
       ligneCourante = entreeCourante ? entreeCourante.ligne : null;
     } else {
@@ -731,8 +777,9 @@
   function appliquerParole(ev) {
     if (!ev) return;
     ligneCourante = ev.ligne;
-    if (ev.mesure != null) mesureEnCours = ev.mesure;
-    if (ev.tour != null) tourCourant = ev.tour;
+    /* Avec l’avance, la parole peut appartenir au tour ou à la mesure suivants : en lecture, mesure et tour viennent de la lecture. */
+    if (!enCours && ev.mesure != null) mesureEnCours = ev.mesure;
+    if (!enCours && ev.tour != null) tourCourant = ev.tour;
     entreeCourante = ev;
     rendreParoleCourante();
     rendreApercu();
@@ -808,7 +855,7 @@
             try { tourCourant = t; majTour(); } catch (err) { console.error(err); }
           },
           onMesure: function (m, tour) {
-            try { surlignerMesure(m, 0, tour); } catch (err) { console.error(err); }
+            try { surlignerMesure(m, 0, tour, true); } catch (err) { console.error(err); }
           },
           onNote: function (n) {
             try {
@@ -1068,6 +1115,8 @@
     if (sauve && bornesTempo(sauve.tempo) != null) {
       tempoChoisi = bornesTempo(sauve.tempo);
     }
+    avanceChoisie = (sauve && bornesAvance(sauve.avance) != null) ? bornesAvance(sauve.avance) : null;
+    majAvanceUI();
     appliquerTempoLecture();
     lignes = lignesDe(morceau.paroles || '');
     duree = dureeLecture(1);
@@ -1277,6 +1326,11 @@
     const c = $('#rep-opt-clic');
     if (b) b.addEventListener('change', function () { avecBasse = !!b.checked; sauverOpts(); });
     if (c) c.addEventListener('change', function () { avecClic = !!c.checked; sauverOpts(); });
+    const avanceChamp = $('#rep-avance');
+    if (avanceChamp) {
+      avanceChamp.addEventListener('input', function () { onAvanceChange(avanceChamp.value); });
+      avanceChamp.addEventListener('change', function () { onAvanceChange(avanceChamp.value); majAvanceUI(); });
+    }
     const tempoRange = $('#rep-tempo');
     const tempoChamp = $('#rep-tempo-champ');
     if (tempoRange) {

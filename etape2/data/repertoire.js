@@ -14,6 +14,9 @@
  * couplet 4/4 puis refrain 3/4, 20 mesures écrites, 34 s.
  * « Les feuilles mortes » (Joseph Kosma / Jacques Prévert) : noire = 70, 29 mesures
  * avec reprise et voltas (44 mesures entendues, 2 min 31 s).
+ * Ajouts du 14 déc. 2026 (zip de Mathieu, générés par tools/mscz_vers_partition.py) : « Rock'n'dollars » (4 tours + fin),
+ * « L'île Saint-Louis » (3 tours), « Les filles de l'aurore » (5 tours). Paroles : texte des .odt fournis, mêmes règles que ci-dessus.
+ * Avance des paroles : 2,5 s par défaut (AVANCE_PAROLES_DEFAUT dans repertoire.js), réglable par morceau (champ « Avance paroles »).
  * « Les passantes » (Georges Brassens / Antoine Pol) : 6/8, noire = 120 (défaut, à
  * valider), 21 mesures écrites, 7 tours proposés pour les 7 strophes (2 min 52 s).
  */
@@ -29,6 +32,12 @@
   const FEUILLES_MORTES_PAROLES = "LES FEUILLES MORTES\nOh, je voudrais tant que tu te souviennes\nDes jours heureux où nous étions amis\nEn ce temps-là, la vie était plus belle\nEt le soleil plus brûlant qu'aujourd'hui\nLes feuilles mortes se ramassent à la pelle\nTu vois, je n'ai pas oublié\nLes feuilles mortes se ramassent à la pelle\nLes souvenirs et les regrets aussi\nEt le vent du Nord les emporte\nDans la nuit froide de l'oubli\nTu vois, je n'ai pas oublié\nLa chanson que tu me chantais\nC'est une chanson qui nous ressemble\nToi tu m'aimais, et je t'aimais\nNous vivions tous les deux ensemble\nToi qui m'aimais, moi qui t'aimais\nMais la vie sépare ceux qui s'aiment\nTout doucement, sans faire de bruit\nEt la mer efface sur le sable\nLes pas des amants désunis\nMais la vie sépare ceux qui s'aiment\nTout doucement, sans faire de bruit\nEt la mer efface sur le sable\nLes pas des amants désunis\nParoliers : Jacques Prévert / Joseph Kosma\n";
 
   const PASSANTES_PAROLES = "LES PASSANTES\nJe veux dédier ce poème\nÀ toutes les femmes qu'on aime\nPendant quelques instants secrets\nÀ celles qu'on connaît à peine\nQu'un destin différent entraîne\nEt qu'on ne retrouve jamais\nÀ celle qu'on voit apparaître\nUne seconde à sa fenêtre\nEt qui, preste, s'évanouit\nMais dont la svelte silhouette\nEst si gracieuse et fluette\nQu'on en demeure épanoui\nÀ la compagne de voyage\nDont les yeux, charmant paysage\nFont paraître court le chemin\nQu'on est seul, peut-être, à comprendre\nEt qu'on laisse pourtant descendre\nSans avoir effleuré la main\nÀ celles qui sont déjà prises\nEt qui, vivant des heures grises\nPrès d'un être trop différent\nVous ont, inutile folie\nLaissé voir la mélancolie\nD'un avenir désespérant\nChères images aperçues\nEspérances d'un jour déçues\nVous serez dans l'oubli demain\nPour peu que le bonheur survienne\nIl est rare qu'on se souvienne\nDes épisodes du chemin\nMais si l'on a manqué sa vie\nOn songe avec un peu d'envie\nÀ tous ces bonheurs entrevus\nAux baisers qu'on n'osa pas prendre\nAux cœurs qui doivent vous attendre\nAux yeux qu'on n'a jamais revus\nAlors, aux soirs de lassitude\nTout en peuplant sa solitude\nDes fantômes du souvenir\nOn pleure les lèvres absentes\nDe toutes ces belles passantes\nQue l'on n'a pas su retenir\nParoliers : Georges Charles Brassens / Antoine Pol\n";
+
+  const ROCK_N_DOLLARS_PAROLES = "ROCK'N'DOLLARS\nDonnez-moi, madame, s'il vous plaît\nDu ketchup pour mon hamburger\nDonnez-moi, madame, s'il vous plaît\nDu gasoline pour mon chopper\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nDonnez-moi, madame, s'il vous plaît\nDes décibels pour mon tuner\nDonnez-moi, madame, s'il vous plaît\nDes boots made in Angleterre\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nOh, oh, oh, Madame\nEncore un petit effort\nOh, oh, oh, Madame\nJ'ai tant besoin de réconfort\nJe serai votre pop star\nJe serai votre king\nC'est une question de dollars\nUne affaire de feeling\nOh, oh, oh, madame\nDu ketchup pour mon hamburger\nOh, oh, oh, madame\nDu gasoline pour mon chopper\nOh, oh, oh, madame\nEncore un petit effort\nOh, oh, oh, madame\nJ'ai tant besoin de réconfort\nOh, oh, oh, madame\nDes décibels pour mon tuner\nParoliers : William Sheller\n";
+
+  const ILE_SAINT_LOUIS_PAROLES = "L'ÎLE SAINT-LOUIS\nL'île Saint-Louis en ayant marre\nD'être à côté de la Cité\nUn jour a rompu ses amarres\nElle avait soif de liberté\nAvec ses joies avec ses peines\nQui s'en allaient au fil de l'eau\nOn la vit descendre la Seine\nElle se prenait pour un bateau\nQuand on est une île\nOn reste tranquille\nAu coeur de la ville\nC'est ce que l'on dit\nMais un jour arrive\nOn quitte la rive\nEn douce on s'esquive\nPour voir du pays\nDe la mer Noire à la mer Rouge\nDes îles blanches aux îles d'or\nVers l'horizon où rien ne bouge\nPoint n'a trouvé l'île aux trésors\nMais tout au bout de son voyage\nDans un endroit peu fréquenté\nOn lui raconta le naufrage\nL'île au trésor s'était noyée\nQuand on est une île\nOn vogue tranquille\nTrop loin de la ville\nMalgré ce qu'on dit\nMais un jour arrive\nOù l'âme en dérive\nOn songe à la rive\nDu bon vieux Paris\nL'île Saint-Louis a de la peine\nDu pôle Sud au pôle Nord\nL'océan ne vaut pas la Seine\nLe large ne vaut pas le port\nSi l'on a trop de vague à l'âme\nMourir un peu n'est pas partir\nQuand on est île à Notre-Dame\nOn prend le temps de réfléchir\nQuand on est une île\nOn reste tranquille\nAu coeur de la ville\nMoi je vous le dis\nPour les îles sages\nPoint de grands voyages\nLes livres d'images\nSe font à Paris\nParoliers : Francis Claude / Léo Ferré\n";
+
+  const FILLES_AURORE_PAROLES = "LES FILLES DE L'AURORE\nLes filles de l'aurore\nJe peux encore, les retrouver\nElles ont autour du corps\nDe l'amour et de l'or\nQue l'on peut jouer aux dés\nElles ont au fond des yeux\nDes rêves que l'on ignore\nQuand vous dormez encore\nQuand l'aube les voit passer par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes garçons de l'aurore\nGlissent leur corps\nDans des jeans usés\nIls passent des doigts nerveux\nDans leurs cheveux\nEt s'en vont au-dehors\nIls ont au fond des yeux\nLes rêves des plus forts\nLes guerres qu'ils font encore\nQuand l'aube les voit marcher par deux\nEt moi je viens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nLes amants de l'aurore\nSe donnent encore\nDans des lits froissés\nAu cœur qui cogne encore\nEst-ce l'amour ou la mort\nQui les garde enlacés\nIls ont au fond des yeux\nDes rêves que j'rêvais fort\nPour que tu restes encore\nQuand l'aube nous gardait tous les deux\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nEt je reviens bien après l'aurore\nQuand le soleil, monte à Saint-Jean\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nJ'voudrais leur dire que je t'aime encore\nToi qui t'en vas tout le temps\nParoliers : William Sheller / Muriel Teodori\n";
 
     const morceaux = [
     {
@@ -122,6 +131,55 @@
         { id: "s6", nom: "Strophe 6", temps: 123 },
         { id: "s7", nom: "Strophe 7", temps: 147 },
         { id: "fin", nom: "Fin", temps: 173 }
+      ]
+    },
+    {
+      id: 'rock-n-dollars',
+      titre: "Rock'n'dollars",
+      auteur: "William Sheller",
+      tonalite: 'Eb',
+      tempo: 120,
+      fichier: 'data/partitions/rock_n_dollars.js',
+      paroles: ROCK_N_DOLLARS_PAROLES,
+      points: [
+        { id: "s1", nom: "Couplet 1", temps: 0.0 },
+        { id: "s2", nom: "Couplet 2", temps: 32.0 },
+        { id: "s3", nom: "Pont 1", temps: 64.0 },
+        { id: "s4", nom: "Pont 2", temps: 96.0 },
+        { id: "s5", nom: "Fin (reprise des mesures 17–20)", temps: 128.0 },
+        { id: "fin", nom: "Fin", temps: 136.0 }
+      ]
+    },
+    {
+      id: 'l-ile-saint-louis',
+      titre: "L'île Saint-Louis",
+      auteur: "Léo Ferré",
+      tonalite: 'A',
+      tempo: 76,
+      fichier: 'data/partitions/l_ile_saint_louis.js',
+      paroles: ILE_SAINT_LOUIS_PAROLES,
+      points: [
+        { id: "s1", nom: "Couplet 1", temps: 0.0 },
+        { id: "s2", nom: "Couplet 2", temps: 120.0 },
+        { id: "s3", nom: "Couplet 3", temps: 240.0 },
+        { id: "fin", nom: "Fin", temps: 360.0 }
+      ]
+    },
+    {
+      id: 'les-filles-de-l-aurore',
+      titre: "Les filles de l'aurore",
+      auteur: "William Sheller / Muriel Teodori",
+      tonalite: 'Fm',
+      tempo: 96,
+      fichier: 'data/partitions/les_filles_de_l_aurore.js',
+      paroles: FILLES_AURORE_PAROLES,
+      points: [
+        { id: "s1", nom: "Couplet 1", temps: 0.0 },
+        { id: "s2", nom: "Couplet 2", temps: 93.8 },
+        { id: "s3", nom: "Couplet 3", temps: 187.5 },
+        { id: "s4", nom: "Refrain final", temps: 281.2 },
+        { id: "s5", nom: "Fin (dernier vers repris)", temps: 315.0 },
+        { id: "fin", nom: "Fin", temps: 333.8 }
       ]
     }
   ];

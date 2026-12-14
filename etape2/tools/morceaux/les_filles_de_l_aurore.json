@@ -1,0 +1,102 @@
+{
+ "mscz": "les_filles_de_l'aurore.mscz",
+ "odt": "les_filles_de_l'aurore_paroles.odt",
+ "id": "les-filles-de-l-aurore",
+ "fichier": "les_filles_de_l_aurore",
+ "constParoles": "FILLES_AURORE_PAROLES",
+ "titre": "Les filles de l'aurore",
+ "compositeur": "William Sheller",
+ "auteur": "William Sheller / Muriel Teodori",
+ "titreParoles": "LES FILLES DE L'AURORE",
+ "credit": "Paroliers : William Sheller / Muriel Teodori",
+ "tempo": {
+  "noire": 96,
+  "origine": "aucun tempo dans le .mscz : noire = 96 proposée (12/8), à valider"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 25,
+   "lignes": [
+    1,
+    13
+   ]
+  },
+  {
+   "de": 1,
+   "a": 25,
+   "lignes": [
+    14,
+    27
+   ]
+  },
+  {
+   "de": 1,
+   "a": 25,
+   "lignes": [
+    28,
+    41
+   ]
+  },
+  {
+   "de": 17,
+   "a": 25,
+   "lignes": [
+    42,
+    45
+   ],
+   "forcer": [
+    [
+     42,
+     17,
+     480
+    ],
+    [
+     43,
+     19,
+     480
+    ],
+    [
+     44,
+     21,
+     480
+    ],
+    [
+     45,
+     23,
+     480
+    ]
+   ]
+  },
+  {
+   "de": 21,
+   "a": 25,
+   "lignes": [
+    46,
+    47
+   ],
+   "forcer": [
+    [
+     46,
+     21,
+     480
+    ],
+    [
+     47,
+     23,
+     480
+    ]
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Couplet 1",
+  "Couplet 2",
+  "Couplet 3",
+  "Refrain final",
+  "Fin (dernier vers repris)"
+ ],
+ "description": "12/8, 25 mesures écrites : couplet (mesures 1–16) puis refrain (mesures 17–25), barre de reprise ×2 pour toute la pièce. Le texte compte 3 couplets, chacun suivi du refrain, puis un refrain final et la reprise des deux derniers vers : 3 tours complets (1–25), un tour de refrain (17–25) et un dernier tour court (21–25) = 5 tours.",
+ "ecarts": "La reprise du fichier ne donne que 2 passages ; le texte en demande 3, puis le refrain, puis ses deux derniers vers repris. Le plan joue donc 1–25 ×3, puis 17–25, puis 21–25, à valider.",
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/"
+}

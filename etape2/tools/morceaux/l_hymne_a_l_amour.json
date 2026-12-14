@@ -1,0 +1,33 @@
+{
+ "mscz": "l'hymne_à_l'amour.mscz",
+ "odt": "l'hymne_a_l'amour_paroles.odt",
+ "id": "l-hymne-a-l-amour",
+ "fichier": "l_hymne_a_l_amour",
+ "constParoles": "HYMNE_AMOUR_PAROLES",
+ "titre": "L'hymne à l'amour",
+ "compositeur": "Marguerite Monnot",
+ "auteur": "Marguerite Monnot / Édith Piaf",
+ "titreParoles": "L'HYMNE À L'AMOUR",
+ "credit": "Paroliers : Marguerite Monnot / Édith Piaf",
+ "tempo": {
+  "noire": 72,
+  "origine": "aucun tempo dans le .mscz : noire = 72 proposée (ballade), à valider"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 43,
+   "lignes": [
+    1,
+    28
+   ]
+  }
+ ],
+ "nomsTours": [
+  "Chanson entière"
+ ],
+ "description": "4/4, 43 mesures écrites, sans reprise : la chanson est écrite en entier, un seul tour pour tout le texte.",
+ "ecarts": "Aucune parole ni chiffrage dans le .mscx ni reprise : un seul tour.",
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/",
+ "alignement": "temps"
+}
