@@ -489,6 +489,65 @@
     fonctionsUI.maj();
   }
 
+  /* ---------- Clavier du MPK : choix de la tonalité dans Parcours (TRU-27) ---------- */
+  const PC_CLAVIER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const REBOND_CLAVIER_MS = 150;
+  let derniereToucheClavier = 0;
+
+  function pcDe(nom) {
+    const Th = global.TEC.Theorie;
+    if (Th && Th.pitchClass) { try { return Th.pitchClass(nom); } catch (e) { /* suite */ } }
+    const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[String(nom).charAt(0)];
+    let pc = base;
+    for (let i = 1; i < String(nom).length; i++) { if (nom[i] === '#') pc++; else if (nom[i] === 'b') pc--; }
+    return ((pc % 12) + 12) % 12;
+  }
+
+  /**
+   * Note MIDI → tonalité de même classe de hauteur que la touche, dans le mode de la tonalité courante.
+   * Enharmonies : on garde l'orthographe de la tonalité courante si elle correspond (Sol♭ reste Sol♭),
+   * sinon l'orthographe principale de la roue (Fa♯ en majeur, etc.). Renvoie null si rien ne correspond.
+   */
+  function tonalitePourNote(note, idCourant) {
+    const Th = global.TEC.Theorie;
+    if (!Th || !Th.TONALITES) return null;
+    const T = Th.TONALITES;
+    const courant = T[idCourant] || T.C;
+    if (!courant) return null;
+    const pc = ((note % 12) + 12) % 12;
+    const cands = Object.keys(T).map(function (k) { return T[k]; })
+      .filter(function (t) { return t.mode === courant.mode && pcDe(t.tonique) === pc; });
+    if (!cands.length) return null;
+    let choisi = cands.filter(function (t) { return t.id === courant.id; })[0];
+    if (!choisi && cands.length > 1) {
+      /* Orthographe principale de la roue (celle qu'atteignent les pads 7/8). */
+      const roue = Th.EMPLACEMENTS_ROUE || [];
+      const principal = roue.map(function (e) { return courant.mode === 'majeur' ? e.majeur : e.mineur; });
+      choisi = cands.filter(function (t) { return principal.indexOf(t.id) >= 0; })[0];
+    }
+    if (!choisi) choisi = cands[0];
+    return {
+      id: choisi.id,
+      touche: PC_CLAVIER[pc],
+      enharmonie: cands.length > 1,
+      orthographeDifferente: choisi.tonique !== PC_CLAVIER[pc]
+    };
+  }
+
+  function clavierTonalite(ch, note) {
+    if (!estIndex()) return false;
+    if (vueCourante() !== 'parcours') return false;
+    const maint = Date.now();
+    if (maint - derniereToucheClavier < REBOND_CLAVIER_MS) { dernierMsg = 'Note ' + note + ' : anti-rebond'; return true; }
+    derniereToucheClavier = maint;
+    const UI = global.TEC.UIParcours;
+    if (!UI || !UI.tonaliteDepuisClavier) return false;
+    const r = UI.tonaliteDepuisClavier(note);
+    dernierMsg = 'Clavier note ' + note + ' → ' + (r && r.message ? r.message : 'tonalité inchangée');
+    fonctionsUI.maj();
+    return true;
+  }
+
   function traiter(octets) {
     if (!actif || !octets || octets.length < 2) return;
     const st = octets[0] & 0xf0;
@@ -503,6 +562,10 @@
       if (type === 'c' && emp && emp.type === 'bouton' && d2 === 0) return;
       apprendre(type, ch, d1);
       return;
+    }
+    /* Touches du clavier (Note On hors canal 10) : tonalité dans Parcours, seulement si la note n'est pas déjà associée. */
+    if (type === 'n' && ch !== 10 && !trouver('n', ch, d1).length) {
+      if (clavierTonalite(ch, d1)) return;
     }
     const ids = trouver(type, ch, d1);
     if (!ids.length) { dernierMsg = decrire(type, ch, d1, d2) + ' → (non associé)'; fonctionsUI.maj(); return; }
@@ -632,6 +695,9 @@
     const liste = document.createElement('div');
     const aide = document.createElement('p'); aide.className = 'tm-cle';
     aide.textContent = 'Apprentissage : clique « Apprendre » sur une ligne, puis touche le pad, le potard ou la pédale.';
+    const aideClavier = document.createElement('p'); aideClavier.className = 'tm-cle';
+    aideClavier.textContent = 'Clavier (touches piano, hors canal 10) : dans l’onglet Parcours, une touche choisit la tonalité de même nom (Do → Do, toute octave), en gardant le mode majeur/mineur et l’exercice. Pendant la lecture, le changement s’applique à l’étape suivante, sans arrêt. Hors Parcours, les touches ne font rien.';
+    pan.appendChild(aideClavier);
     const ligneK1 = document.createElement('label'); ligneK1.className = 'tm-ligne';
     const cbK1 = document.createElement('input'); cbK1.type = 'checkbox'; cbK1.checked = k1Relatif;
     const lblK1 = document.createElement('span'); lblK1.textContent = 'K1 en mode relatif (crans)';
@@ -721,12 +787,12 @@
   }
 
   TEC.MidiControle = {
-    traiter: traiter, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre, cibleBasculeOnglet: cibleBasculeOnglet,
+    traiter: traiter, tonalitePourNote: tonalitePourNote, defauts: defauts, EMPLACEMENTS: EMPLACEMENTS, basculerFenetre: basculerFenetre, cibleBasculeOnglet: cibleBasculeOnglet,
     tempoDepuisCC: tempoDepuisCC, teinteDepuisCC: teinteDepuisCC,
     _test: {
       journal: journal, params: params, activer: function () { actif = true; }, getBank: function () { return bank; },
       setK1Relatif: function (v) { k1Relatif = !!v; },
-      setCanal: function (c) { canal = c; }, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },
+      setCanal: function (c) { canal = c; }, tonalitePourNote: tonalitePourNote, apprendre: function (id) { apprend = id; }, getMapping: function () { return mapping; },
       reset: function () { mapping = defauts(); reindexer(); bank = 'A'; apprend = null; Object.keys(derniereFois).forEach(function (k) { delete derniereFois[k]; }); Object.keys(refs).forEach(function (k) { delete refs[k]; }); },
       derniereMsg: function () { return dernierMsg; }
     }

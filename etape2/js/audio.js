@@ -359,14 +359,16 @@
     const monTour = generation;
     return pret().then(function () {
       if (monTour !== generation) return;
-      const groupes = [];
-      (items || []).forEach(function (item) {
-        const k = item.etape;
-        if (!groupes.length || groupes[groupes.length - 1].etape !== k) {
-          groupes.push({ etape: k, items: [] });
-        }
-        groupes[groupes.length - 1].items.push(item);
-      });
+      function grouper(liste) {
+        const g = [];
+        (liste || []).forEach(function (item) {
+          const k = item.etape;
+          if (!g.length || g[g.length - 1].etape !== k) g.push({ etape: k, items: [] });
+          g[g.length - 1].items.push(item);
+        });
+        return g;
+      }
+      let groupes = grouper(items);
       let i = 0;
       rappelFin = opts.onFin || null;
       function noireActuelle() {
@@ -392,6 +394,15 @@
           rappelFin = null;
           if (typeof fin === 'function') fin();
           return;
+        }
+        /* Changement de tonalité demandé pendant la lecture : remplace les étapes à partir de celle-ci. */
+        if (typeof opts.avantEtape === 'function') {
+          let nouveaux = null;
+          try { nouveaux = opts.avantEtape(i); } catch (e) { nouveaux = null; }
+          if (nouveaux && nouveaux.length) {
+            const ng = grouper(nouveaux);
+            if (i < ng.length) groupes = ng;
+          }
         }
         const g = groupes[i++];
         const noire = noireActuelle();

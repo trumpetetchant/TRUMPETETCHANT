@@ -596,6 +596,7 @@
     if (global.TEC.UIParcours) {
       global.TEC.UIParcours.init({
         getEtat: function () { return ETAT; },
+        selectionnerTonalite: function (id) { selectionner(id, { garderAudio: true }); },
         setType: function (type) { ETAT.parcoursType = type; rafraichirParcours(); },
         setSens: function (sens) { ETAT.parcoursSens = sens; rafraichirParcours(); },
         setVariante: function (v) { ETAT.parcoursVariante = v; rafraichirParcours(); },

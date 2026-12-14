@@ -166,6 +166,9 @@
     if (e.vue !== 'parcours') return;
     if (enCours && realisationCourante) {
       if (api.majHash) api.majHash();
+      /* Tonalité changée pendant la lecture : on la prépare, elle sera jouée à partir de l’étape suivante. */
+      const e2 = etat();
+      if (e2.tonaliteId !== tonaliteLecture) changementEnAttente = e2.tonaliteId;
       return;
     }
     try {
@@ -284,6 +287,8 @@
 
   function arreter() {
     relancerApresFin = false;
+    changementEnAttente = null;
+    generationSequence += 1;
     if (global.TEC.Audio) global.TEC.Audio.couper();
     enCours = false;
     surligner(null);
@@ -292,6 +297,84 @@
   }
 
   function stop() { arreter(); }
+
+  let tonaliteLecture = null;       // tonalité réellement jouée
+  let changementEnAttente = null;   // tonalité choisie pendant la lecture (appliquée à l’étape suivante)
+  let generationSequence = 0;
+
+  function itemsDe(realisation, noire) {
+    const items = [];
+    realisation.etapes.forEach(function (et) {
+      items.push({ type: 'accord', notes: et.triade, duree: noire * 2, dureeBeats: 2, etape: et.etape, meta: et });
+      et.arpege.forEach(function (n) {
+        items.push({ type: 'note', note: n, duree: noire / 2, dureeBeats: 0.5, etape: et.etape, meta: et });
+      });
+    });
+    return items;
+  }
+
+  /** Appelé par audio.js avant chaque étape : renvoie les nouveaux items si la tonalité a changé. */
+  function avantEtape(i) {
+    if (!changementEnAttente) return null;
+    const id = changementEnAttente;
+    changementEnAttente = null;
+    const e = etat();
+    try {
+      const calc = global.TEC.Parcours.calculer(id, e.parcoursType, e.parcoursSens, { variante: e.parcoursVariante });
+      const real = global.TEC.Parcours.realiser(calc, e.instrumentId);
+      if (!real || real.etapes.length !== realisationCourante.etapes.length) return null;
+      realisationCourante = real;
+      tonaliteLecture = id;
+      rendreSuite(real);
+      legendePortee(real);
+      dessinerPortee(real);
+      return itemsDe(real, 60 / Math.max(40, Math.min(180, e.tempo || 80)));
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  }
+
+  function messageTonalite(texte) {
+    const el = $('#portee-legende');
+    if (!el) return;
+    let m = document.getElementById('parcours-msg-tonalite');
+    if (!m) {
+      m = document.createElement('span');
+      m.id = 'parcours-msg-tonalite';
+      m.setAttribute('role', 'status');
+      m.style.cssText = 'margin-left:.6em;color:#e0a15a;font-weight:600';
+      el.parentNode.insertBefore(m, el.nextSibling);
+    }
+    m.textContent = texte || '';
+    clearTimeout(m._t);
+    if (texte) m._t = setTimeout(function () { m.textContent = ''; }, 2600);
+  }
+
+  const NOMS_FR = { C: 'Do', D: 'Ré', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+  function nomToucheFr(n) {
+    return NOMS_FR[n.charAt(0)] + (n.indexOf('#') > 0 ? '♯' : (n.indexOf('b') > 0 ? '♭' : ''));
+  }
+
+  /** Touche du clavier MIDI → tonalité (dans Parcours). Renvoie { id, message }. */
+  function tonaliteDepuisClavier(note) {
+    const M = global.TEC.MidiControle;
+    const Th = global.TEC.Theorie;
+    if (!api || !Th) return null;
+    const e = etat();
+    const r = M && M.tonalitePourNote ? M.tonalitePourNote(note, e.tonaliteId) : null;
+    if (!r) return { id: null, message: 'aucune tonalité correspondante' };
+    const cible = Th.getTonalite(r.id);
+    const nom = Th.nomCompletFr ? typo(Th.nomCompletFr(cible)) : r.id;
+    let msg = nom;
+    if (r.orthographeDifferente) msg = nomToucheFr(r.touche) + (Th.getTonalite(e.tonaliteId).mode === 'mineur' ? ' mineur' : '') + ' → ' + nom;
+    if (r.id !== e.tonaliteId) {
+      if (api.selectionnerTonalite) api.selectionnerTonalite(r.id);
+    }
+    if (enCours && r.id !== tonaliteLecture) msg += ' (à l’étape suivante)';
+    messageTonalite('Tonalité : ' + msg);
+    return { id: r.id, message: msg };
+  }
 
   function demarrer() {
     if (global.TEC.cederAudio) global.TEC.cederAudio('parcours');
@@ -302,13 +385,11 @@
       return 60 / Math.max(40, Math.min(180, e.tempo || 80));
     };
     const noire = noireDe();
-    const items = [];
-    realisationCourante.etapes.forEach(function (et) {
-      items.push({ type: 'accord', notes: et.triade, duree: noire * 2, dureeBeats: 2, etape: et.etape, meta: et });
-      et.arpege.forEach(function (n) {
-        items.push({ type: 'note', note: n, duree: noire / 2, dureeBeats: 0.5, etape: et.etape, meta: et });
-      });
-    });
+    const items = itemsDe(realisationCourante, noire);
+    tonaliteLecture = etat().tonaliteId;
+    changementEnAttente = null;
+    generationSequence += 1;
+    const genSeq = generationSequence;
     enCours = true;
     relancerApresFin = boucleActive;
     majBoutonLecture();
@@ -316,10 +397,12 @@
     if (global.TEC.Audio.reveiller) global.TEC.Audio.reveiller();
     global.TEC.Audio.jouerSequence(items, {
       noire: noireDe,
+      avantEtape: avantEtape,
       onEtape: function (index) {
         try { surligner(index); } catch (err) { console.error(err); }
       },
       onFin: function () {
+        if (genSeq !== generationSequence) return;
         try {
           if (relancerApresFin && boucleActive) {
             demarrer();
@@ -420,6 +503,7 @@
     setBoucle: setBoucle,
     estEnBoucle: function () { return boucleActive; },
     surligner: surligner,
-    estEnCours: function () { return enCours; }
+    estEnCours: function () { return enCours; },
+    tonaliteDepuisClavier: tonaliteDepuisClavier
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -158,5 +158,35 @@ test('prochaineBarre : mesure suivante, jamais de saut arrière', () => {
   assert.strictEqual(pb([], 1), null);
 });
 
+require(path.join(__dirname, '..', 'js', 'couleurs.js'));
+require(path.join(__dirname, '..', 'js', 'theorie.js'));
+test('clavier → tonalité : même classe de hauteur, mode conservé, enharmonies', () => {
+  const f = T.tonalitePourNote;
+  assert.strictEqual(f(60, 'C').id, 'C');
+  assert.strictEqual(f(72, 'G').id, 'C');          // autre octave
+  assert.strictEqual(f(62, 'C').id, 'D');
+  assert.strictEqual(f(63, 'C').id, 'Eb');         // Ré♯ n'existe pas en majeur : Mi♭
+  assert.strictEqual(f(63, 'C').orthographeDifferente, true);
+  assert.strictEqual(f(68, 'C').id, 'Ab');
+  assert.strictEqual(f(70, 'C').id, 'Bb');
+  assert.strictEqual(f(61, 'C').id, 'Db');         // enharmonie : orthographe principale de la roue (Ré♭)
+  assert.strictEqual(f(61, 'Db').id, 'Db');        // … sauf si la tonalité courante est déjà en bémols
+  assert.strictEqual(f(66, 'Gb').id, 'Gb');
+  assert.strictEqual(f(71, 'Cb').id, 'Cb');
+  assert.strictEqual(f(69, 'Am').id, 'Am');        // mineur conservé
+  assert.strictEqual(f(60, 'Am').id, 'Cm');
+  assert.strictEqual(f(63, 'Am').id, 'D#m');
+  assert.strictEqual(f(63, 'Ebm').id, 'Ebm');
+  assert.strictEqual(f(68, 'Abm').id, 'Abm');
+  assert.strictEqual(f(66, 'F#m').id, 'F#m');
+});
+test('clavier hors page Parcours : aucune action nouvelle (note non associée)', () => {
+  T.reset(); T.activer();
+  envoyer(0x90, 60, 100);
+  assert.strictEqual(T.journal.length, 0);
+  envoyer(0x80, 60, 0); envoyer(0x90, 60, 0);
+  assert.strictEqual(T.journal.length, 0);
+});
+
 Date.now = realNow;
 console.log('MIDI : ' + ok + ' tests OK');
