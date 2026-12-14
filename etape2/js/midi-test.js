@@ -268,6 +268,14 @@
   ['dragenter', 'dragover'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.add('survol'); }); });
   ['dragleave', 'drop'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.remove('survol'); }); });
   zone.addEventListener('drop', function (ev) { charger(ev.dataTransfer.files[0]); });
+  $('#bip').addEventListener('click', function () {
+    const c = audio();
+    const go = function () {
+      noteOn(880, c.currentTime + 0.05, 0.5, 'sine', 127);
+      $('#etat-audio').textContent = 'Son du navigateur : ' + c.state + ', volume ' + $('#volume').value + ' %';
+    };
+    if (c.state !== 'running') c.resume().then(go, go); else go();
+  });
   $('#lecture').addEventListener('click', lecture);
   $('#arret').addEventListener('click', function () { departMusical = 0; arret(); });
   $('#vitesse').addEventListener('input', function () {
