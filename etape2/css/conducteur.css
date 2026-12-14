@@ -1,0 +1,35 @@
+/* Conducteur — néon discret, fond noir. Couleurs d’instruments NEUTRES (blanc, gris, bleu acier) :
+   aucune teinte de tonalité ici, pour ne jamais fausser la couleur de la scène. */
+:root { --cd-fond: #030305; --cd-texte: #dfe6ee; --cd-doux: #7f8a97; --cd-acier: #8fa9c2; --cd-ligne: rgba(160,180,200,.22); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: var(--cd-fond); color: var(--cd-texte);
+  font-family: "Segoe UI", "Avenir Next", "Helvetica Neue", system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.cd-entete { text-align: center; padding: .6rem 1rem .1rem; }
+.cd-titre { margin: 0; font-weight: 400; font-size: clamp(1.1rem, 2.6vmin + .8vw, 2rem); letter-spacing: .08em;
+  color: #eef3f8; text-shadow: 0 0 8px rgba(150,190,230,.35); }
+.cd-meta { margin: .15rem 0 0; color: var(--cd-doux); font-size: clamp(.75rem, 1.3vmin + .3vw, .95rem); }
+.cd-ui { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; justify-content: center; padding: .35rem .8rem; }
+.cd-champ { display: flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--cd-doux); }
+.cd-champ[hidden] { display: none; }
+.cd-champ select, .cd-champ input { background: #0b0d11; color: var(--cd-texte); border: 1px solid var(--cd-ligne); border-radius: 6px; padding: .25rem .4rem; font: inherit; max-width: 16rem; }
+.cd-transport { display: inline-flex; gap: .3rem; }
+.cd-btn { background: #0b0d11; color: #e8eef5; border: 1px solid rgba(170,195,220,.4); border-radius: 8px; min-width: 2.4rem; padding: .3rem .6rem;
+  font-size: 1rem; cursor: pointer; box-shadow: 0 0 6px rgba(140,180,220,.18); }
+.cd-btn:hover, .cd-btn:focus-visible { border-color: #cfe3f7; box-shadow: 0 0 10px rgba(160,200,240,.4); outline: none; }
+.cd-jouer { min-width: 3.2rem; }
+.cd-suivi { font-size: .78rem; color: var(--cd-doux); }
+.cd-scene { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 0 .6rem .6rem; gap: .35rem; }
+#cd-roll { flex: 1 1 auto; width: 100%; min-height: 120px; background: #05060a; border: 1px solid var(--cd-ligne); border-radius: 8px; cursor: ew-resize; touch-action: none; }
+#cd-vue { flex: 0 0 38px; width: 100%; height: 38px; background: #05060a; border: 1px solid var(--cd-ligne); border-radius: 6px; cursor: pointer; touch-action: none; }
+.cd-bandeau { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; min-height: 2.6rem; }
+.cd-accord { min-width: 3.6rem; text-align: center; font-size: 1.1rem; color: #dfe9f3; border: 1px solid rgba(170,195,220,.35); border-radius: 6px; padding: .1rem .5rem; }
+.cd-position { font-size: .8rem; color: var(--cd-doux); min-width: 9rem; }
+.cd-paroles { flex: 1 1 18rem; }
+.cd-parole { font-size: clamp(1rem, 2.2vmin + .6vw, 1.7rem); color: #f2f6fa; text-shadow: 0 0 6px rgba(150,190,230,.3); }
+.cd-parole-suite { font-size: clamp(.8rem, 1.5vmin + .4vw, 1.1rem); color: var(--cd-doux); }
+/* Cellule de la scène : compact, sans en-tête */
+.cd-embed .cd-entete { display: none; }
+.cd-embed .cd-ui { padding: .2rem .4rem; gap: .25rem .45rem; }
+.cd-embed .cd-scene { padding: 0 .3rem .3rem; }
+.cd-embed .cd-parole { font-size: clamp(.8rem, 2vmin, 1.2rem); }
