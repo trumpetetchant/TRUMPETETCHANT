@@ -18,13 +18,15 @@
   let file = [];
   let curseurFile = 0;
   let pompe = 0;
+  let bruit = null;
+  let dernierDessin = 0;
   const etatPistes = [];
 
   function volumeSite() {
     // Page de test : seul le curseur de la page compte (pré-réglé sur le volume du site),
     // le muet du site est ignoré ici pour éviter une page silencieuse.
     const curseur = Number($('#volume').value) / 100;
-    return 0.4 * curseur;
+    return 0.6 * curseur;
   }
 
   function audio() {
@@ -32,7 +34,16 @@
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       maitre = ctx.createGain();
       maitre.gain.value = volumeSite();
-      maitre.connect(ctx.destination);
+      const comp = ctx.createDynamicsCompressor();   // limiteur : évite la saturation quand tout joue
+      comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 8;
+      comp.attack.value = 0.005; comp.release.value = 0.15;
+      maitre.connect(comp);
+      comp.connect(ctx.destination);
+      // bruit de batterie calculé une seule fois
+      const nb = Math.floor(ctx.sampleRate * 0.05);
+      bruit = ctx.createBuffer(1, nb, ctx.sampleRate);
+      const dd = bruit.getChannelData(0);
+      for (let i = 0; i < nb; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / nb);
     }
     if (ctx.state === 'suspended') ctx.resume();
     maitre.gain.value = volumeSite();
@@ -60,18 +71,14 @@
   function noteOn(freq, quand, duree, type, vel) {
     const c = audio();
     const g = c.createGain();
-    const amp = 0.18 * Math.max(0.15, vel / 127);
+    const amp = 0.07 * Math.max(0.15, vel / 127);
     g.gain.setValueAtTime(0.0001, quand);
     g.gain.exponentialRampToValueAtTime(amp, quand + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, quand + Math.max(0.04, duree));
     g.connect(maitre);
     if (type === 'batterie') {
-      const n = Math.floor(c.sampleRate * 0.05);
-      const buf = c.createBuffer(1, n, c.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
       const src = c.createBufferSource();
-      src.buffer = buf;
+      src.buffer = bruit;
       src.connect(g);
       src.start(quand);
       sources.push(src);
@@ -80,7 +87,11 @@
     const osc = c.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, quand);
-    osc.connect(g);
+    if (type === 'sawtooth' || type === 'square') {   // adoucit les timbres brillants
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = Math.min(4000, freq * 4); f.Q.value = 0.7;
+      osc.connect(f); f.connect(g);
+    } else osc.connect(g);
     osc.start(quand);
     osc.stop(quand + Math.max(0.05, duree) + 0.02);
     osc.onended = function () { const k = sources.indexOf(osc); if (k >= 0) sources.splice(k, 1); try { g.disconnect(); } catch (e) {} };
@@ -161,7 +172,8 @@
     cancelAnimationFrame(raf);
     if (!joue) return;
     if (position() >= analyse.duree) { departMusical = 0; arret(); return; }
-    dessiner();
+    const now = performance.now();
+    if (now - dernierDessin > 66) { dernierDessin = now; dessiner(); }   // ~15 images/s
     raf = requestAnimationFrame(boucle);
   }
 
