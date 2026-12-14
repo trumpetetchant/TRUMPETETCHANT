@@ -52,7 +52,7 @@
   ],
   "forme": {
     "origine": "lecture du .mscz fourni par Mathieu, 2026-12-02",
-    "description": "Couplet en 4/4 (mesures 1–8) cadencé à la mesure 9 (Fa tenu), deux mesures de silence (10–11), puis refrain en 3/4 (mesures 12–20, levée Ré♭ à la mesure 12). Le fichier n'a ni reprise ni volta : une seule strophe et un refrain sont écrits. Les autres strophes et refrains du texte réutilisent cette musique ; ils ne sont pas enchaînés automatiquement (à valider).",
+    "description": "Couplet en 4/4 (mesures 1–8) cadencé à la mesure 9 (Fa tenu), deux mesures de silence (10–11), puis refrain en 3/4 (mesures 12–20, levée Ré♭ à la mesure 12). Le fichier n'a ni reprise ni volta. Le déroulé complet suit l'ordre du texte .odt : couplet, couplet, refrain, couplet, couplet, refrain, couplet, couplet, refrain, couplet, refrain, puis le dernier vers « Comme des soleils révolus » sur la cadence (mesures 9–11). 12 tours.",
     "couplet": {
       "deMesure": 1,
       "aMesure": 9,
@@ -76,7 +76,152 @@
       "de": "4/4",
       "vers": "3/4"
     },
-    "ecartsAvecFichier": "Aucune parole ni chiffrage dans le .mscx. La métrique passe à 3/4 à la mesure 9. L'harmonisation et la synchro (première strophe + premier refrain) sont proposées, à valider."
+    "ecartsAvecFichier": "Le fichier ne contient ni reprise ni parole : une seule strophe et un refrain sont écrits. Les tours sont construits d'après le texte : couplet = mesures 1–8, refrain = mesures 9–20. Le couplet 5 (« Le ciel était gris de nuages ») n'a que 7 vers dans le texte : il est chanté sur les mesures 1–7 et la mesure 8 reste sans nouveau vers. Le dernier vers, isolé dans le texte, n'a pas de musique propre : il est placé sur la cadence finale (mesures 9–11), à valider.",
+    "ordreLecture": [
+      {
+        "mesure": 1,
+        "tour": 1
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 1,
+        "tour": 2
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 9,
+        "tour": 3
+      },
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      {
+        "mesure": 1,
+        "tour": 4
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 1,
+        "tour": 5
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 9,
+        "tour": 6
+      },
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      {
+        "mesure": 1,
+        "tour": 7
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 1,
+        "tour": 8
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 9,
+        "tour": 9
+      },
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      {
+        "mesure": 1,
+        "tour": 10
+      },
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      {
+        "mesure": 9,
+        "tour": 11
+      },
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      {
+        "mesure": 9,
+        "tour": 12
+      },
+      10,
+      11
+    ]
   },
   "harmonisation": {
     "aValider": true,
@@ -254,10 +399,10 @@
       }
     ],
     "parolesSync": {
-      "commentaire": "Texte exact du fichier fourni par Mathieu. Seuls la première strophe (8 vers, mesures 1–8) et le premier refrain (2 vers, mesures 12–20) sont synchronisés : c'est tout ce que la partition écrite couvre. Le titre et la ligne « Paroliers : … » ne sont pas chantés.",
-      "nbStrophes": 2,
-      "strophesParTour": 2,
-      "nbTours": 1,
+      "commentaire": "Texte du fichier .odt fourni par Mathieu (identique au texte du site). Déroulé complet en 12 tours : 7 couplets (le 5e n'a que 7 vers), 4 refrains de 2 vers (mesures 12–20) et le dernier vers sur la cadence (mesure 9). Le titre et la ligne « Paroliers : … » ne sont pas chantés.",
+      "nbStrophes": 12,
+      "strophesParTour": 1,
+      "nbTours": 12,
       "strophes": [
         {
           "n": 1,
@@ -277,11 +422,135 @@
         {
           "n": 2,
           "lignes": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "tour": 2,
+          "role": "couplet"
+        },
+        {
+          "n": 3,
+          "lignes": [
             17,
             18
           ],
-          "tour": 1,
+          "tour": 3,
           "role": "refrain"
+        },
+        {
+          "n": 4,
+          "lignes": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26
+          ],
+          "tour": 4,
+          "role": "couplet"
+        },
+        {
+          "n": 5,
+          "lignes": [
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "tour": 5,
+          "role": "couplet"
+        },
+        {
+          "n": 6,
+          "lignes": [
+            35,
+            36
+          ],
+          "tour": 6,
+          "role": "refrain"
+        },
+        {
+          "n": 7,
+          "lignes": [
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "tour": 7,
+          "role": "couplet"
+        },
+        {
+          "n": 8,
+          "lignes": [
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51
+          ],
+          "tour": 8,
+          "role": "couplet"
+        },
+        {
+          "n": 9,
+          "lignes": [
+            52,
+            53
+          ],
+          "tour": 9,
+          "role": "refrain"
+        },
+        {
+          "n": 10,
+          "lignes": [
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ],
+          "tour": 10,
+          "role": "couplet"
+        },
+        {
+          "n": 11,
+          "lignes": [
+            62,
+            63
+          ],
+          "tour": 11,
+          "role": "refrain"
+        },
+        {
+          "n": 12,
+          "lignes": [
+            64
+          ],
+          "tour": 12,
+          "role": "coda"
         }
       ],
       "entrees": [
@@ -342,20 +611,397 @@
           "tick": 0
         },
         {
-          "tour": 1,
+          "tour": 2,
           "strophe": 2,
-          "ligne": 17,
-          "mesure": 12,
-          "tick": 960,
-          "note": "Levée « Est-ce » sur le Ré♭ de la mesure 12 (3/4)."
+          "ligne": 9,
+          "mesure": 1,
+          "tick": 240
         },
         {
-          "tour": 1,
+          "tour": 2,
           "strophe": 2,
+          "ligne": 10,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 11,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 12,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 13,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 14,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 15,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 2,
+          "strophe": 2,
+          "ligne": 16,
+          "mesure": 8,
+          "tick": 0
+        },
+        {
+          "tour": 3,
+          "strophe": 3,
+          "ligne": 17,
+          "mesure": 12,
+          "tick": 960
+        },
+        {
+          "tour": 3,
+          "strophe": 3,
           "ligne": 18,
           "mesure": 17,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 19,
+          "mesure": 1,
+          "tick": 240
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 20,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 21,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 22,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 23,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 24,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 25,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 4,
+          "strophe": 4,
+          "ligne": 26,
+          "mesure": 8,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 27,
+          "mesure": 1,
+          "tick": 240
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 28,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 29,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 30,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 31,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 32,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 33,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 5,
+          "strophe": 5,
+          "ligne": 34,
+          "mesure": 8,
+          "tick": 0
+        },
+        {
+          "tour": 6,
+          "strophe": 6,
+          "ligne": 35,
+          "mesure": 12,
+          "tick": 960
+        },
+        {
+          "tour": 6,
+          "strophe": 6,
+          "ligne": 36,
+          "mesure": 17,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 37,
+          "mesure": 1,
+          "tick": 240
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 38,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 39,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 40,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 41,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 42,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 7,
+          "strophe": 7,
+          "ligne": 43,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 44,
+          "mesure": 1,
+          "tick": 240
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 45,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 46,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 47,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 48,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 49,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 50,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 8,
+          "strophe": 8,
+          "ligne": 51,
+          "mesure": 8,
+          "tick": 0
+        },
+        {
+          "tour": 9,
+          "strophe": 9,
+          "ligne": 52,
+          "mesure": 12,
+          "tick": 960
+        },
+        {
+          "tour": 9,
+          "strophe": 9,
+          "ligne": 53,
+          "mesure": 17,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 54,
+          "mesure": 1,
+          "tick": 240
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 55,
+          "mesure": 2,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 56,
+          "mesure": 3,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 57,
+          "mesure": 4,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 58,
+          "mesure": 5,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 59,
+          "mesure": 6,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 60,
+          "mesure": 7,
+          "tick": 0
+        },
+        {
+          "tour": 10,
+          "strophe": 10,
+          "ligne": 61,
+          "mesure": 8,
+          "tick": 0
+        },
+        {
+          "tour": 11,
+          "strophe": 11,
+          "ligne": 62,
+          "mesure": 12,
+          "tick": 960
+        },
+        {
+          "tour": 11,
+          "strophe": 11,
+          "ligne": 63,
+          "mesure": 17,
+          "tick": 0
+        },
+        {
+          "tour": 12,
+          "strophe": 12,
+          "ligne": 64,
+          "mesure": 9,
           "tick": 0,
-          "note": "Second vers du refrain, même motif que la mesure 13."
+          "note": "Dernier vers sur la cadence finale (Fa tenu), proposé."
         }
       ]
     }

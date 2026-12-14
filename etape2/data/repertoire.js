@@ -93,10 +93,19 @@
       paroles: EST_CE_AINSI_PAROLES,
       /* 4/4 : 2 s / mesure (noire = 120) ; 3/4 à partir de la mesure 9 : 1,5 s / mesure. */
       points: [
-        { id: "s1", nom: "Strophe 1", temps: 0 },
-        { id: "cadence", nom: "Cadence", temps: 16 },
-        { id: "refrain", nom: "Refrain", temps: 20.5 },
-        { id: "fin", nom: "Fin", temps: 34 }
+        { id: "s1", nom: "Couplet 1", temps: 0.0 },
+        { id: "s2", nom: "Couplet 2", temps: 16.0 },
+        { id: "s3", nom: "Refrain 1", temps: 32.0 },
+        { id: "s4", nom: "Couplet 3", temps: 50.0 },
+        { id: "s5", nom: "Couplet 4", temps: 66.0 },
+        { id: "s6", nom: "Refrain 2", temps: 82.0 },
+        { id: "s7", nom: "Couplet 5", temps: 100.0 },
+        { id: "s8", nom: "Couplet 6", temps: 116.0 },
+        { id: "s9", nom: "Refrain 3", temps: 132.0 },
+        { id: "s10", nom: "Couplet 7", temps: 150.0 },
+        { id: "s11", nom: "Refrain 4", temps: 166.0 },
+        { id: "s12", nom: "Coda : « Comme des soleils révolus »", temps: 184.0 },
+        { id: "fin", nom: "Fin", temps: 188.5 }
       ]
     },
     {
