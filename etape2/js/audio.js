@@ -40,7 +40,15 @@
     ctx = new AC();
     volumeMaitre = ctx.createGain();
     volumeMaitre.gain.value = muet ? 0 : GAIN_NORMAL * volumeNiv;
-    volumeMaitre.connect(ctx.destination);
+    /* Limiteur commun : évite saturation et grésillement quand plusieurs voix s'additionnent. */
+    const limiteur = ctx.createDynamicsCompressor();
+    limiteur.threshold.value = -8;
+    limiteur.knee.value = 8;
+    limiteur.ratio.value = 10;
+    limiteur.attack.value = 0.004;
+    limiteur.release.value = 0.18;
+    volumeMaitre.connect(limiteur);
+    limiteur.connect(ctx.destination);
     return ctx;
   }
 
@@ -125,6 +133,88 @@
     try { return contexte().currentTime; } catch (e) { return 0; }
   }
 
+
+  /* ---------- Banque d'instruments (échantillons) ---------- */
+  function banque() { return (global.TEC && global.TEC.Banque) || null; }
+  function lierBanque() {
+    const B = banque();
+    if (B && B.lier) B.lier({ contexte: contexte });
+  }
+  function enregistrerSources(liste) {
+    liste.forEach(function (src) {
+      sourcesActives.push(src);
+      src.onended = function () {
+        const i = sourcesActives.indexOf(src);
+        if (i >= 0) sourcesActives.splice(i, 1);
+      };
+    });
+  }
+  function journalBanque(id, freq, quand, duree, amp, type) {
+    journal.push({
+      freq: freq, quand: quand, duree: duree, amplitude: amp, type: type || 'banque', banque: id,
+      tContexte: contexte().currentTime,
+      graphe: {
+        oscVersFiltre: false, filtreVersGain: true, gainVersMaitre: true,
+        maitreVersDestination: !!(volumeMaitre && volumeMaitre.numberOfOutputs >= 1),
+        gainMaitre: volumeMaitre ? volumeMaitre.gain.value : 0,
+        etat: contexte().state
+      }
+    });
+  }
+  /** Mélodie : instrument choisi s'il est chargé, sinon false (le synthé d'origine prend le relais). */
+  function melodieBanque(freq, quand, duree, amp) {
+    const B = banque();
+    if (!B) return false;
+    const id = B.choix().melodie;
+    if (!id || id === 'synthe' || !B.prete(id)) return false;
+    const srcs = B.jouer({ ctx: contexte(), dest: volumeMaitre, id: id, midi: B.midiDeFreq(freq), quand: quand, duree: duree, amp: Math.min(2, amp * 1.8) });
+    if (!srcs) return false;
+    enregistrerSources(srcs);
+    journalBanque(id, freq, quand, duree, amp, 'melodie');
+    return true;
+  }
+  /** Accord / backtrack : toutes les notes (accord) ou fondamentale seule repliée (instrument de basse). */
+  function accordBanque(freqs, quand, duree, ampPar) {
+    const B = banque();
+    if (!B || !freqs || !freqs.length) return false;
+    const id = B.choix().backtrack;
+    if (!id || id === 'synthe' || !B.prete(id)) return false;
+    const cat = B.info(id);
+    let ok = false;
+    if (cat && cat.mode === 'basse') {
+      const m = B.noteBasse(freqs, cat.lo, cat.hi);
+      if (m != null) {
+        const srcs = B.jouer({ ctx: contexte(), dest: volumeMaitre, id: id, midi: m, quand: quand, duree: duree, amp: 1.1 });
+        if (srcs) { enregistrerSources(srcs); journalBanque(id, 440 * Math.pow(2, (m - 69) / 12), quand, duree, 1.1, 'backtrack'); ok = true; }
+      }
+    } else {
+      const amp = 1.7 * Math.min(1, ampPar) / Math.sqrt(Math.max(freqs.length, 1));
+      freqs.forEach(function (f) {
+        const srcs = B.jouer({ ctx: contexte(), dest: volumeMaitre, id: id, midi: B.midiDeFreq(f), quand: quand, duree: duree, amp: amp });
+        if (srcs) { enregistrerSources(srcs); journalBanque(id, f, quand, duree, amp, 'backtrack'); ok = true; }
+      });
+    }
+    return ok;
+  }
+  function basseBanque(freq, quand, duree, amp) {
+    const B = banque();
+    if (!B || !B.prete('acoustic_bass')) return false;
+    const srcs = B.jouer({ ctx: contexte(), dest: volumeMaitre, id: 'acoustic_bass', midi: B.midiDeFreq(freq), quand: quand, duree: duree, amp: Math.min(1.6, amp * 2) });
+    if (!srcs) return false;
+    enregistrerSources(srcs);
+    journalBanque('acoustic_bass', freq, quand, duree, amp, 'basse');
+    return true;
+  }
+  /** Réveille le contexte et attend (au plus 4 s) le chargement des instruments choisis ; jamais bloquant. */
+  function pret() {
+    return reveiller().then(function () {
+      const B = banque();
+      if (!B) return null;
+      lierBanque();
+      return B.attendre(4000);
+    });
+  }
+
   /**
    * Joue une note à un instant donné du contexte.
    * @param {number} freq
@@ -135,6 +225,7 @@
   function programmerNote(freq, quand, duree, amplitude) {
     const c = contexte();
     const amp = amplitude == null ? 1 : amplitude;
+    if (melodieBanque(freq, quand, duree, amp)) return;
 
     const osc = c.createOscillator();
     osc.type = 'sawtooth';
@@ -198,7 +289,7 @@
     const pause = opts.pause == null ? 0.05 : opts.pause;
     const pas = dureeNote + pause;
 
-    return reveiller().then(function () {
+    return pret().then(function () {
       if (monTour !== generation) return;
       const c = contexte();
       const t0 = c.currentTime + 0.04;
@@ -234,14 +325,16 @@
     const monTour = generation;
     const duree = opts.duree || 1.15;
 
-    return reveiller().then(function () {
+    return pret().then(function () {
       if (monTour !== generation) return;
       const c = contexte();
       const t0 = c.currentTime + 0.04;
       const amp = 1 / Math.sqrt(notes.length);
-      notes.forEach(function (n) {
-        programmerNote(n.freq, t0, duree, amp);
-      });
+      if (!accordBanque(notes.map(function (n) { return n.freq; }), t0, duree, 0.9)) {
+        notes.forEach(function (n) {
+          programmerNote(n.freq, t0, duree, amp);
+        });
+      }
       rappelFin = opts.onFin || null;
       if (typeof opts.onDebut === 'function') {
         opts.onDebut(notes);
@@ -264,7 +357,7 @@
     opts = opts || {};
     couper();
     const monTour = generation;
-    return reveiller().then(function () {
+    return pret().then(function () {
       if (monTour !== generation) return;
       const groupes = [];
       (items || []).forEach(function (item) {
@@ -285,7 +378,9 @@
         if (item.type === 'accord') {
           const notes = item.notes || [];
           const amp = 1 / Math.sqrt(Math.max(notes.length, 1));
-          notes.forEach(function (n) { programmerNote(n.freq, debut, duree, amp); });
+          if (!accordBanque(notes.map(function (n) { return n.freq; }), debut, duree, 0.9)) {
+            notes.forEach(function (n) { programmerNote(n.freq, debut, duree, amp); });
+          }
         } else if (item.type === 'note' && item.note) {
           programmerNote(item.note.freq, debut, duree, 1);
         }
@@ -375,6 +470,7 @@
   function programmerBasse(freq, quand, duree, amplitude) {
     const c = contexte();
     const amp = amplitude == null ? 0.4 : amplitude;
+    if (basseBanque(freq, quand, duree, amp)) return;
     const osc = c.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, quand);
@@ -486,6 +582,7 @@
       const freqs = pad.freqs || [];
       const amp = ampPad / Math.sqrt(Math.max(freqs.length, 1));
       const typ = pad.type || 'pad';
+      if (accordBanque(freqs, t0 + pad.t, pad.duree, Math.min(1, ampPad * 2.2))) return;
       freqs.forEach(function (f) {
         if (typ === 'note') programmerNote(f, t0 + pad.t, pad.duree, amp);
         else programmerPad(f, t0 + pad.t, pad.duree, amp);
@@ -555,7 +652,7 @@
     couper();
     const monTour = generation;
     journal.length = 0;
-    return reveiller().then(function () {
+    return pret().then(function () {
       if (monTour !== generation) return;
       const t0 = contexte().currentTime + 0.05;
       programmerMelodieA(t0, notes, opts, monTour);
@@ -575,6 +672,9 @@
     jouerSequence: jouerSequence,
     jouerMelodie: jouerMelodie,
     remplacerAPartir: remplacerAPartir,
+    contexte: contexte,
+    sortie: function () { contexte(); return volumeMaitre; },
+    precharger: function () { const B = banque(); if (!B) return Promise.resolve(); lierBanque(); return B.precharger(); },
     heure: heurAudio,
     t0Melodie: function () { return t0Melodie; },
     journalNotes: function () { return journal.slice(); },

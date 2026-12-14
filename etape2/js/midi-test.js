@@ -58,8 +58,7 @@
     return !e.muet;
   }
 
-  function forme(choix, piste) {
-    if (choix && choix !== 'auto') return choix;
+  function formeOsc(piste) {
     if (piste.batterie) return 'batterie';
     const p = piste.programme || 0;
     if (p >= 32 && p <= 39) return 'sine';
@@ -67,9 +66,54 @@
     if (p >= 64 && p <= 71) return 'square';
     return 'triangle';
   }
+  /* Retourne { type, banque } : banque = identifiant d'instrument échantillonné (ou null = oscillateur). */
+  function forme(choix, piste) {
+    const B = window.TEC && TEC.Banque;
+    if (choix && choix.indexOf('banque:') === 0) return { type: formeOsc(piste), banque: choix.slice(7) };
+    if (choix && choix !== 'auto') return { type: choix, banque: null };
+    if (piste.batterie) return { type: 'batterie', banque: null };
+    return { type: formeOsc(piste), banque: B ? B.instrumentPourProgramme(piste.programme) : null };
+  }
 
-  function noteOn(freq, quand, duree, type, vel) {
+  function majEtatSons() {
+    const B = window.TEC && TEC.Banque;
+    const el = $('#sons-etat');
+    if (!B || !el) return;
+    const e = B.etat();
+    el.textContent = e.total - e.fait > 0 ? 'Chargement des sons… (' + e.fait + '/' + e.total + ')'
+      : (e.erreurs ? 'Certains sons indisponibles : oscillateurs utilisés' : (e.total ? 'Sons prêts' : ''));
+  }
+  function precharger(ids) {
+    const B = window.TEC && TEC.Banque;
+    if (!B) return Promise.resolve();
+    B.lier({ contexte: audio });
+    const uniques = ids.filter(function (x, i) { return x && ids.indexOf(x) === i; });
+    return Promise.all(uniques.map(function (id) { return B.charger(id); }));
+  }
+  function precharge_pistes() {
+    if (!analyse) return Promise.resolve();
+    const ids = [];
+    analyse.pistes.forEach(function (tr, i) {
+      if (!tr.notes.length || !etatPistes[i]) return;
+      const f = forme(etatPistes[i].son, tr);
+      if (f.banque) ids.push(f.banque);
+    });
+    return precharger(ids);
+  }
+
+  function noteOn(freq, quand, duree, type, vel, banque, midi) {
     const c = audio();
+    const B = window.TEC && TEC.Banque;
+    if (banque && B && B.prete(banque)) {
+      const srcs = B.jouer({ ctx: c, dest: maitre, id: banque, midi: midi, quand: quand, duree: duree, amp: 0.9 * Math.max(0.2, vel / 127) });
+      if (srcs) {
+        srcs.forEach(function (src) {
+          sources.push(src);
+          src.onended = function () { const k = sources.indexOf(src); if (k >= 0) sources.splice(k, 1); };
+        });
+        return;
+      }
+    }
     const g = c.createGain();
     const amp = 0.07 * Math.max(0.15, vel / 127);
     g.gain.setValueAtTime(0.0001, quand);
@@ -122,7 +166,7 @@
       const type = forme(etatPistes[i].son, tr);
       tr.notes.forEach(function (n) {
         if (n.fin <= depuis + 0.001) return;
-        file.push({ t0: Math.max(n.t, depuis), fin: n.fin, note: n.note, vel: n.vel, type: type });
+        file.push({ t0: Math.max(n.t, depuis), fin: n.fin, note: n.note, vel: n.vel, type: type.type, banque: type.banque });
       });
     });
     file.sort(function (a, b) { return a.t0 - b.t0; });
@@ -141,7 +185,7 @@
       curseurFile++;
       if (quand < ctx.currentTime) continue;
       const duree = Math.max(0.03, (n.fin - n.t0) / vitesse);
-      noteOn(440 * Math.pow(2, (n.note - 69) / 12), quand, duree, n.type, n.vel);
+      noteOn(440 * Math.pow(2, (n.note - 69) / 12), quand, duree, n.type, n.vel, n.banque, n.note);
     }
   }
 
@@ -149,11 +193,16 @@
     if (!analyse) return;
     const c = audio();
     const depuis = joue ? position() : departMusical;
-    const go = function () {
+    const demarrer = function () {
+      majEtatSons();
       joue = true;
       planifier(Math.min(depuis, analyse.duree));
       $('#lecture').textContent = 'Reprendre / relancer';
       boucle();
+    };
+    const go = function () {
+      // attend (au plus 4 s) le chargement des instruments ; sinon oscillateurs en repli
+      Promise.race([precharge_pistes(), new Promise(function (ok) { setTimeout(ok, 4000); })]).then(demarrer, demarrer);
     };
     if (c.state !== 'running') { c.resume().then(go, go); return; }
     go();
@@ -189,7 +238,7 @@
     tb.innerHTML = '';
     etatPistes.length = 0;
     analyse.pistes.forEach(function (tr, i) {
-      const e = { muet: false, solo: false, son: tr.nom && /trumpet|trompette/i.test(tr.nom) ? 'sawtooth' : 'auto' };
+      const e = { muet: false, solo: false, son: 'auto' };
       etatPistes.push(e);
       if (!tr.notes.length && !tr.nom) return;
       const row = document.createElement('tr');
@@ -199,11 +248,19 @@
       row.children[2].textContent = tr.canaux.map(function (c) { return c + 1; }).join(', ') || '—';
       row.children[3].textContent = String(tr.notes.length);
       const sel = document.createElement('select');
-      [['auto', 'Selon l’instrument'], ['sawtooth', 'Cuivre (dent de scie)'], ['triangle', 'Doux'], ['sine', 'Sinus'], ['square', 'Carré'], ['batterie', 'Percussion']].forEach(function (o) {
+      const options = [['auto', 'Selon le programme GM']];
+      const BQ = window.TEC && TEC.Banque;
+      if (BQ) BQ.CATALOGUE.forEach(function (c) { if (c.id !== 'synthe' && c.id !== 'cornet') options.push(['banque:' + c.id, c.nom]); });
+      options.push(['sawtooth', 'Synthé : cuivre'], ['triangle', 'Synthé : doux'], ['sine', 'Synthé : sinus'], ['square', 'Synthé : carré'], ['batterie', 'Percussion (bruit)']);
+      options.forEach(function (o) {
         const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
       });
       sel.value = e.son;
-      sel.addEventListener('change', function () { e.son = sel.value; if (joue) planifier(position()); });
+      sel.addEventListener('change', function () {
+        e.son = sel.value;
+        majEtatSons();
+        precharge_pistes().then(function () { majEtatSons(); if (joue) planifier(position()); });
+      });
       row.children[6].appendChild(sel);
       row.querySelector('[data-muet]').addEventListener('change', function (ev) { e.muet = ev.target.checked; if (joue) planifier(position()); });
       row.querySelector('[data-solo]').addEventListener('change', function (ev) { e.solo = ev.target.checked; if (joue) planifier(position()); });
@@ -294,11 +351,13 @@
         + (tmin === tmax ? tempos[0] : tmin + '–' + tmax) + ' BPM, durée '
         + Math.round(analyse.duree) + ' s, paroles : ' + (analyse.paroles.length ? analyse.paroles.length + ' lignes' : 'aucune');
       rendre();
+      precharge_pistes().then(majEtatSons);
     }).catch(function (err) {
       $('#resume').textContent = 'Lecture impossible : ' + err.message;
     });
   }
 
+  if (window.TEC && TEC.Banque) TEC.Banque.surEtat(majEtatSons);
   $('#fichier').addEventListener('change', function (ev) { charger(ev.target.files[0]); });
   ['dragenter', 'dragover'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.add('survol'); }); });
   ['dragleave', 'drop'].forEach(function (n) { zone.addEventListener(n, function (ev) { ev.preventDefault(); zone.classList.remove('survol'); }); });
