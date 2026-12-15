@@ -254,7 +254,7 @@
     if (renduPortee) renduPortee.surligner(index);
     const et = realisationCourante && realisationCourante.etapes[index];
     if (api.surlignerRoue) {
-      api.surlignerRoue(et ? et.couleurIndex : null);
+      api.surlignerRoue(et ? et.couleurIndex : null, !!(et && et.accordReel && et.accordReel.qualite === 'min'));
     }
     if (et && global.TEC.Midi && global.TEC.Midi.annoncerAccord) {
       try {

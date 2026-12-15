@@ -250,9 +250,13 @@
      * Surlignage temporaire de la fondamentale en cours dans un parcours
      * (index sur le cycle des quintes, ou null pour effacer).
      */
-    function majAccordEnCours(indexQuinte) {
+    function majAccordEnCours(indexQuinte, mineur) {
+      /* Un seul secteur : l'anneau (majeur/mineur) de l'accord joué ; la relative reste discrète. */
+      const variante = mineur ? 'mineur' : 'majeur';
       secteurs.forEach(function (s) {
-        s.el.classList.toggle('secteur-parcours', indexQuinte != null && s.index === indexQuinte);
+        const meme = indexQuinte != null && s.index === indexQuinte;
+        s.el.classList.toggle('secteur-parcours', meme && s.variante === variante);
+        s.el.classList.toggle('secteur-relative', meme && s.variante !== variante);
       });
     }
 

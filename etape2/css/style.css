@@ -717,6 +717,12 @@ html.mode-justesse .marque-sous::after {
   min-width: 0;
 }
 
+.secteur-relative {
+  stroke: rgba(247, 243, 234, 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
 .secteur-parcours {
   stroke: #f7f3ea;
   stroke-width: 3;

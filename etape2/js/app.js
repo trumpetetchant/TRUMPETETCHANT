@@ -602,8 +602,8 @@
         setVariante: function (v) { ETAT.parcoursVariante = v; rafraichirParcours(); },
         setTempo: function (n) { ETAT.tempo = n; },
         majHash: majHash,
-        surlignerRoue: function (indexQuinte) {
-          if (roue && roue.majAccordEnCours) roue.majAccordEnCours(indexQuinte);
+        surlignerRoue: function (indexQuinte, mineur) {
+          if (roue && roue.majAccordEnCours) roue.majAccordEnCours(indexQuinte, !!mineur);
         },
         onLecture: function (actif) { ETAT.lecture = actif ? 'parcours' : null; }
       });
