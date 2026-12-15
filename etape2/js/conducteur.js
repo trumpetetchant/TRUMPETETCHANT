@@ -268,7 +268,7 @@
       }
       if (pos >= modele.duree) { midiPause(); posPause = 0; }
     };
-    pomper(); midi.pompe = setInterval(pomper, 100);
+    pomper(); midi.pompe = setInterval(function () { pomper(); publierEtat(false); }, 100);
     majBoutonJouer(); demarrerRaf(); publierEtat(true);
   }
   function midiPause() {
