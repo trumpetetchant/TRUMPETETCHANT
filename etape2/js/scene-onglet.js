@@ -11,7 +11,7 @@
   'use strict';
 
   const FENETRE = 'tec-scene';
-  const URL_FENETRE = 'scene.html';
+  const URL_FENETRE = 'scene.html?v=e30scene4';
   const URL_CADRE = 'scene.html';
   let cadre = null;
 
@@ -49,6 +49,9 @@
       fenetre = window.open(URL_FENETRE, FENETRE, 'popup,width=1600,height=900');
     } catch (e) { fenetre = null; }
     if (fenetre && !fenetre.closed) {
+      /* Fenêtre déjà ouverte (même nom) : window.open ne la recharge pas toujours ; on force le rechargement
+         pour qu’elle prenne la dernière version et redemande l’état courant (demande). */
+      try { fenetre.location.reload(); } catch (e) { /* ignore */ }
       if (ev) ev.preventDefault();
       try { fenetre.focus(); } catch (e) { /* ignore */ }
       /* Une seule source de micro à la fois : on met le cadre de l’onglet en pause. */

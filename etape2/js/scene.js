@@ -25,7 +25,7 @@
     portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e23midi9',       libre: 'scene-vue.html?vue=portee&v=e23midi9',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
     grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
-    conducteur: { nom: 'Conducteur',   url: 'conducteur.html?embed=1&public=1&v=e30scene3', libre: 'conducteur.html', fenetre: 'tec-scene-conducteur' },
+    conducteur: { nom: 'Conducteur',   url: 'conducteur.html?embed=1&public=1&v=e30scene4', libre: 'conducteur.html', fenetre: 'tec-scene-conducteur' },
     vide:     { nom: 'Vide',           url: null }
   };
 
@@ -226,6 +226,14 @@
     if (d.tec !== 'scene') return;
     if (d.action === 'pause') { pauseGlobale = true; appliquerPauses(); }
     else if (d.action === 'reprendre') { pauseGlobale = false; appliquerPauses(); }
+  });
+
+  /* Même composition que l’autre scène (onglet intégré ou fenêtre séparée) : suit les changements de cellules. */
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== CLE) return;
+    const types = lire();
+    cellules.forEach(function (c, i) { if (types[i] && types[i] !== c.type) { c.type = types[i]; charger(c); } });
+    appliquerPauses();
   });
 
   construire();
