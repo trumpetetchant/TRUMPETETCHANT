@@ -635,7 +635,7 @@
     timerUi = window.setTimeout(function () {
       if (ui.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
       document.body.classList.add('ui-cachee');
-    }, 4500);
+    }, 1500);
   }
 
   function majHauteurUi() {

@@ -397,7 +397,7 @@
     if (!embed) return;
     document.body.classList.remove('ui-cachee');
     clearTimeout(montrerUi._t);
-    montrerUi._t = setTimeout(function () { document.body.classList.add('ui-cachee'); }, 3500);
+    montrerUi._t = setTimeout(function () { document.body.classList.add('ui-cachee'); }, 1500);
   }
 
   function init() {

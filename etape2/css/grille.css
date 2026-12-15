@@ -41,7 +41,7 @@ body {
   background: rgba(8, 8, 14, .72); border-bottom: 1px solid rgba(201,163,106,.28);
   backdrop-filter: blur(6px);
   position: sticky; top: 0; z-index: 5;
-  transition: opacity .4s ease, transform .4s ease;
+  transition: opacity .2s ease, transform .2s ease;
 }
 .gr-champ { display: flex; align-items: center; gap: .3rem; font-size: .78rem; color: #b3ab9c; }
 .gr-champ select, .gr-btn {
