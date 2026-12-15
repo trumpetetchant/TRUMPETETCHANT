@@ -35,3 +35,10 @@ La table des pads n’a **pas** été modifiée : aucune ligne « Conducteur » 
 - En Répertoire, le déplacement relance la lecture à la mesure choisie (la page de commande reste maîtresse) ; pendant un glisser, les ordres sont espacés de 120 ms.
 - Partitions sans accords : pas de piste Accords/Basse. Les chiffrages d’accord de la barre sont ceux de la page de commande (transposés pour l’instrument choisi) ; pour un fichier MIDI, accord estimé en sons réels.
 - Fenêtre en arrière-plan : le navigateur ralentit le dessin, mais la position se recale à partir de l’horloge au retour.
+
+## Onglet MIDI et diffusion vers la scène (TRU-30)
+- Onglet **MIDI** du site = `conducteur.html?embed=1&mode=midi` : import .mid, instrument / muet / solo par piste, piano roll, paroles dessous, transport (lecture, ←/→ mesure, début). Le fichier reste sur l’appareil. Les outils du MPK restent à part (non déplacés).
+- Pendant la lecture, l’onglet MIDI publie sur `tec-projection` un état `mode: 'midi'` (mesure, accord estimé + couleur, paroles du MIDI courante/suivante) : la cellule **Paroles** de la scène l’affiche, la cellule **Grille** reçoit la grille d’accords estimée par le canal `tec-midi` (modèle envoyé à la demande), la cellule **Conducteur** (`?public=1`, sans commandes) suit la position et dessine le piano roll.
+- Cellule Conducteur de la scène : Répertoire et MIDI = piano roll synchronisé ; Parcours = accord en cours en texte seulement (pas de piano roll).
+- **Portée MIDI : non faite** (la cellule Portée affiche « non disponible » pendant un MIDI). Il faudrait quantifier la mélodie par mesure et la dessiner avec VexFlow.
+

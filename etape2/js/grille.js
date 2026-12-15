@@ -321,7 +321,18 @@
     rendre(modele);
   }
 
+  let modeleMidiRecu = null;
+  function construireMidi(m) {
+    const cases = (m.grille || []).map(function (c) {
+      return { n: c.n, symbole: c.symbole, degre: '', couleur: c.couleur, vide: !!c.vide, metrique: { n: 4, d: 4 } };
+    });
+    const lignes = []; let l = [];
+    cases.forEach(function (c) { l.push(c); if (l.length >= 4) { lignes.push(l); l = []; } });
+    if (l.length) lignes.push(l);
+    return { kind: 'midi', id: m.id, titre: m.titre || 'Fichier MIDI', meta: (m.meta || ''), lignes: lignes, sections: [], voltas: [], ordre: null };
+  }
   function appliquerEtat(d) {
+    if (d && d.type === 'modele') { modeleMidiRecu = d; return; }
     if (!d || (d.type && d.type !== 'etat')) return;
     if (d.instrumentId === 'cornet-sib' || d.instrumentId === 'trompette-c') instrumentId = d.instrumentId;
     const joue = !!(d.enCours && d.mode && d.mode !== 'attente');
@@ -330,6 +341,13 @@
     $('#gr-ui').classList.toggle('gr-verrouille', joue);
     Array.prototype.forEach.call($('#gr-ui').querySelectorAll('select'), function (s) { s.disabled = joue; });
 
+    if (joue && d.mode === 'midi') {
+      if (!modeleMidiRecu) { try { canalMidiG.postMessage({ type: 'demande' }); } catch (e) { /* ignore */ } return; }
+      const cle = 'midi|' + modeleMidiRecu.id;
+      if (cle !== cleGrille) { cleGrille = cle; rendre(construireMidi(modeleMidiRecu)); }
+      surligner(d.mesure != null ? d.mesure : null);
+      return;
+    }
     if (joue && d.mode === 'morceau' && d.morceauId) {
       const cle = 'morceau|' + d.morceauId + '|' + instrumentId;
       if (cle !== cleGrille) {
@@ -384,8 +402,16 @@
     }).join('');
   }
 
+  let canalMidiG = null;
   function ouvrirCanal() {
     if (typeof BroadcastChannel === 'undefined') return;
+    try {
+      canalMidiG = new BroadcastChannel('tec-midi');
+      canalMidiG.onmessage = function (ev) {
+        if (ev.data && ev.data.type === 'modele') { modeleMidiRecu = ev.data; if (enCours && cleGrille.indexOf('midi|') !== 0) return; }
+      };
+      canalMidiG.postMessage({ type: 'demande' });
+    } catch (e) { canalMidiG = null; }
     try {
       const canal = new BroadcastChannel('tec-projection');
       canal.onmessage = function (ev) { appliquerEtat(ev.data || {}); };

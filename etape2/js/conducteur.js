@@ -53,7 +53,7 @@
   function modeleMidi(analyse) {
     const pistes = analyse.pistes.filter(function (p) { return p.notes.length; }).map(function (p) {
       return {
-        nom: p.nom, batterie: !!p.batterie, programme: p.programme,
+        nom: p.nom, batterie: !!p.batterie, programme: p.programme, choix: 'auto', muet: false, solo: false,
         notes: p.notes.map(function (n) { return { t: n.t, fin: n.fin, note: n.note, vel: n.vel }; })
       };
     });
@@ -111,7 +111,10 @@
 
   /* ====================== Interface (navigateur) ====================== */
   const $ = function (s) { return document.querySelector(s); };
-  const CLE = 'tec-conducteur';
+  const modeTab = /[?&]mode=midi/.test(location.search);      /* onglet MIDI du site */
+  const modePublic = /[?&]public=1/.test(location.search);    /* cellule de scène : visuel seul */
+  const CLE = modeTab ? 'tec-conducteur-midi' : 'tec-conducteur';
+  const CANAL_MIDI = 'tec-midi';
   const CANAL_PROJ = 'tec-projection';
   const CANAL_CMD = 'tec-conducteur';
   const embed = /[?&]embed=1/.test(location.search);
@@ -124,6 +127,9 @@
   let infoRep = { accord: '', parole: '', suite: '', titre: '' };
   let canalCmd = null;
   let raf = 0;
+  let distant = null;          /* MIDI joué dans l’onglet MIDI : { pos, stamp } */
+  let modeleDistant = null;
+  let canalProj = null, canalMidi = null, pubActif = false, pubMesure = -1, pubDernier = 0, pubT0 = 0;
   let glisse = null;           /* { cible: 'roll' | 'vue' } pendant un glisser */
   let motifs = null;
 
@@ -143,6 +149,8 @@
     let p;
     if (prefs.source === 'midi') {
       p = midi.joue && midi.ctx ? midi.departPos + (midi.ctx.currentTime - midi.departCtx) : posPause;
+    } else if (enCoursRep && distant) {
+      p = distant.pos + (Date.now() - distant.stamp) / 1000;
     } else if (enCoursRep && sync) {
       p = positionSync(sync, modele, Date.now(), dernierePos);
       if (p == null) p = posPause;
@@ -203,9 +211,20 @@
     if (g >= 64 && g <= 71) return 'square';
     return 'triangle';
   }
+  function idBanque(p) {
+    const B = global.TEC && global.TEC.Banque;
+    const ch = p.choix || 'auto';
+    if (ch === 'auto') return (!p.batterie && B && B.instrumentPourProgramme) ? B.instrumentPourProgramme(p.programme) : null;
+    return ch.indexOf('banque:') === 0 ? ch.slice(7) : null;
+  }
+  function audible(p) {
+    const solo = modele && modele.pistes.some(function (x) { return x.solo; });
+    return solo ? (p.solo && !p.muet) : !p.muet;
+  }
   function noteOn(piste, n, quand, duree) {
     const c = ctxAudio(), B = global.TEC && global.TEC.Banque;
-    const banque = (!piste.batterie && B && B.instrumentPourProgramme) ? B.instrumentPourProgramme(piste.programme) : null;
+    const banque = idBanque(piste);
+    const choixOsc = piste.choix && piste.choix !== 'auto' && piste.choix.indexOf('banque:') !== 0 ? piste.choix : null;
     const vel = n.vel || 90;
     if (banque && B.prete(banque)) {
       const srcs = B.jouer({ ctx: c, dest: midi.maitre, id: banque, midi: n.note, quand: quand, duree: duree, amp: 0.9 * Math.max(0.2, vel / 127) });
@@ -216,7 +235,7 @@
     g.gain.exponentialRampToValueAtTime(amp, quand + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, quand + Math.max(0.04, duree));
     g.connect(midi.maitre);
-    const type = formeOsc(piste);
+    const type = choixOsc || formeOsc(piste);
     if (type === 'batterie') { const s = c.createBufferSource(); s.buffer = midi.bruit; s.connect(g); s.start(quand); midi.sources.push(s); return; }
     const o = c.createOscillator();
     o.type = type; o.frequency.setValueAtTime(440 * Math.pow(2, (n.note - 69) / 12), quand);
@@ -235,7 +254,7 @@
     midi.file.sort(function (a, b) { return a.n.t - b.n.t; });
     midi.curseur = 0;
     const B = global.TEC && global.TEC.Banque;
-    if (B && B.lier) { B.lier({ contexte: ctxAudio }); modele.pistes.forEach(function (p) { const id = !p.batterie && B.instrumentPourProgramme ? B.instrumentPourProgramme(p.programme) : null; if (id) B.charger(id); }); }
+    if (B && B.lier) { B.lier({ contexte: ctxAudio }); modele.pistes.forEach(function (p) { const id = idBanque(p); if (id) B.charger(id); }); }
     const pomper = function () {
       if (!midi.joue) return;
       const pos = midi.departPos + (c.currentTime - midi.departCtx);
@@ -244,16 +263,17 @@
         const dt = Math.max(0, it.n.t - depuis);
         const quand = midi.departCtx + dt;
         if (quand + (it.n.fin - it.n.t) < c.currentTime) continue;
+        if (!audible(it.p)) continue;
         noteOn(it.p, it.n, Math.max(quand, c.currentTime), Math.max(0.05, it.n.fin - Math.max(it.n.t, depuis)));
       }
       if (pos >= modele.duree) { midiPause(); posPause = 0; }
     };
     pomper(); midi.pompe = setInterval(pomper, 100);
-    majBoutonJouer(); demarrerRaf();
+    majBoutonJouer(); demarrerRaf(); publierEtat(true);
   }
   function midiPause() {
     if (midi.joue) posPause = Math.min(modele.duree, midi.departPos + (midi.ctx.currentTime - midi.departCtx));
-    midi.joue = false; clearInterval(midi.pompe); midiStopSources(); majBoutonJouer();
+    midi.joue = false; clearInterval(midi.pompe); midiStopSources(); majBoutonJouer(); publierEtat(true);
   }
 
   /* ---------- Dessin (repris de midi-test.js : fond sombre, notes, tête de lecture), style néon neutre ---------- */
@@ -405,6 +425,7 @@
     const tour = function () {
       raf = 0;
       dessiner();
+      publierEtat(false);
       if (joue()) raf = requestAnimationFrame(tour);
     };
     raf = requestAnimationFrame(tour);
@@ -430,6 +451,7 @@
       const analyse = global.TEC.MidiFichier.lire(buf);
       modele = modeleMidi(analyse); posPause = 0;
       titreMeta(analyse.titre || f.name, modele.pistes.length + ' pistes · ' + modele.marques.length + ' mesures · ' + formatS(analyse.duree));
+      construirePanneauPistes(); emettreModele();
       dessiner();
     }).catch(function (err) { titreMeta('Conducteur', 'Lecture impossible : ' + err.message); });
   }
@@ -446,11 +468,140 @@
   }
   function majSuivi() { $('#cd-suivi').textContent = prefs.source !== 'repertoire' ? 'Lecture locale' : (enCoursRep ? 'Suit la lecture du Répertoire' : 'Répertoire à l’arrêt'); }
 
+  /* ---------- Onglet MIDI : panneau des pistes (instrument, muet, solo) ---------- */
+  function construirePanneauPistes() {
+    const hote = $('#cd-pistes');
+    if (!hote) return;
+    hote.innerHTML = '';
+    hote.hidden = !modele || modele.source !== 'midi';
+    if (hote.hidden) return;
+    const B = global.TEC.Banque;
+    const opts = [['auto', 'Selon le programme GM']];
+    if (B && B.CATALOGUE) B.CATALOGUE.forEach(function (c) { if (c.id !== 'synthe' && c.id !== 'cornet') opts.push(['banque:' + c.id, c.nom]); });
+    opts.push(['sawtooth', 'Synthé : cuivre'], ['triangle', 'Synthé : doux'], ['sine', 'Synthé : sinus'], ['square', 'Synthé : carré'], ['batterie', 'Percussion (bruit)']);
+    modele.pistes.forEach(function (p, i) {
+      const l = document.createElement('div'); l.className = 'cd-piste';
+      const pas = document.createElement('span'); pas.className = 'cd-pastille'; pas.style.background = PALETTE[i % PALETTE.length].c;
+      const nom = document.createElement('span'); nom.className = 'cd-piste-nom';
+      let gm = ''; try { gm = global.TEC.MidiFichier.nomProgramme(p.programme || 0, p.batterie); } catch (e) { gm = ''; }
+      nom.textContent = (p.nom || ('Piste ' + (i + 1))) + (gm ? ' · ' + gm : '');
+      const sel = document.createElement('select');
+      opts.forEach(function (o) { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      sel.value = p.choix || 'auto';
+      sel.addEventListener('change', function () {
+        p.choix = sel.value;
+        const id = idBanque(p); if (id && B && B.charger) B.charger(id);
+      });
+      function caseA(lib, cle) {
+        const lb = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!p[cle];
+        cb.addEventListener('change', function () { p[cle] = cb.checked; });
+        lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + lib)); return lb;
+      }
+      l.append(pas, nom, sel, caseA('Muet', 'muet'), caseA('Solo', 'solo'));
+      hote.appendChild(l);
+    });
+  }
+
+  /* ---------- Diffusion de l’onglet MIDI vers la scène (paroles, grille, couleur de l’accord) ---------- */
+  function accordCouleur(a) {
+    const Th = global.TEC.Theorie, C = global.TEC.Couleurs;
+    if (!a || !Th || !C) return null;
+    const q = /^m(?!aj)/.test(a.qualite) ? 'min' : (a.qualite === 'dim' ? 'dim' : 'maj');
+    try { return C.couleurTonalite(Th.indexQuinteAccord(a.fondamentale, q), Th.estQualiteMineure(q) ? 'mineur' : 'majeur'); } catch (e) { return null; }
+  }
+  function grilleMidi() {
+    if (!modele.grille) modele.grille = global.TEC.MidiFichier.mesures(modele.analyse);
+    return modele.grille;
+  }
+  function idMidi() { return 'midi-' + (modele.analyse.titre || '') + '-' + modele.duree.toFixed(1) + '-' + modele.pistes.reduce(function (s, p) { return s + p.notes.length; }, 0); }
+  function tonaliteEstimee() {
+    const cpt = {};
+    grilleMidi().mesures.forEach(function (m) { if (m.accord) { const k = m.accord.fondamentale + (/^m(?!aj)/.test(m.accord.qualite) ? 'm' : ''); cpt[k] = (cpt[k] || 0) + 1; } });
+    const ks = Object.keys(cpt).sort(function (a, b) { return cpt[b] - cpt[a]; });
+    const Th = global.TEC.Theorie;
+    for (let i = 0; i < ks.length; i++) { try { if (Th.getTonalite(ks[i])) return ks[i]; } catch (e) { /* suivant */ } }
+    return null;
+  }
+  function emettreModele() {
+    if (!modeTab || !canalMidi || !modele || modele.source !== 'midi') return;
+    try {
+      const g = grilleMidi();
+      const sig = g.signature || { num: 4, den: 4 };
+      const t0 = modele.analyse.tempos && modele.analyse.tempos[0];
+      modele.idDiffusion = idMidi();
+      modeleDiffuse = {
+        type: 'modele', id: modele.idDiffusion, titre: modele.analyse.titre || '',
+        meta: sig.num + '/' + sig.den + (t0 ? ' · noire = ' + t0.bpm : '') + ' · accords estimés',
+        grille: g.mesures.map(function (m) { return { n: m.n, symbole: m.accord ? typo(m.accord.nom) : '—', couleur: accordCouleur(m.accord), vide: !m.accord }; }),
+        tonaliteId: tonaliteEstimee(),
+        conducteur: {
+          duree: modele.duree, marques: modele.marques,
+          pistes: modele.pistes.map(function (p) { return { nom: p.nom, batterie: p.batterie, programme: p.programme, notes: p.notes.map(function (n) { return { t: n.t, fin: n.fin, note: n.note }; }) }; })
+        }
+      };
+      canalMidi.postMessage(modeleDiffuse);
+    } catch (e) { console.error(e); }
+  }
+  let modeleDiffuse = null;
+  function publierEtat(force) {
+    if (!modeTab || !canalProj) return;
+    const now = Date.now();
+    if (!modele || modele.source !== 'midi' || !midi.joue) {
+      if (pubActif) { pubActif = false; pubMesure = -1; try { canalProj.postMessage({ type: 'etat', mode: 'attente', enCours: false, t0: null, maintenant: now }); } catch (e) { /* ignore */ } }
+      return;
+    }
+    const pos = position(), im = indexMarqueAuPoint(modele, pos), m = modele.marques[im];
+    if (!force && im === pubMesure && now - pubDernier < 1000) return;
+    pubMesure = im; pubDernier = now;
+    if (!pubActif) pubT0 = now;
+    pubActif = true;
+    let a = null;
+    try { const mm = grilleMidi().mesures[im]; a = mm && mm.accord; } catch (e) { a = null; }
+    const pl = modele.analyse.paroles || []; let idx = -1;
+    pl.forEach(function (l, k) { if (modele.analyse.secondes(l.tick) <= pos) idx = k; });
+    const q = a && (/^m(?!aj)/.test(a.qualite) ? 'min' : (a.qualite === 'dim' ? 'dim' : 'maj'));
+    try {
+      canalProj.postMessage({
+        type: 'etat', mode: 'midi', enCours: true, t0: pubT0, maintenant: now, pos: pos,
+        titre: modele.analyse.titre || '', midiId: modele.idDiffusion || idMidi(), mesure: m.mesure, tour: 1, tempo: 0,
+        tonaliteId: (modeleDiffuse && modeleDiffuse.tonaliteId) || 'C', instrumentId: 'trompette-c',
+        accord: a ? { symbole: typo(a.nom), qualite: q, fondamentale: a.fondamentale, couleur: accordCouleur(a), mesure: m.mesure } : null,
+        paroleCourante: idx >= 0 ? pl[idx].texte : '', paroleCouranteSuite: '', paroleSuivante: idx + 1 < pl.length ? pl[idx + 1].texte : '',
+        figure: []
+      });
+    } catch (e) { /* canal fermé */ }
+  }
+
   /* ---------- Réception de l’état du Répertoire ---------- */
   function surEtat(e) {
     if (!e || e.type !== 'etat' || prefs.source !== 'repertoire') return;
     const avant = enCoursRep;
+    if (e.enCours && e.mode === 'midi') {
+      if (!modeleDistant) { if (canalMidi) try { canalMidi.postMessage({ type: 'demande' }); } catch (er) { /* ignore */ } return; }
+      if (!modele || modele.id !== modeleDistant.id) {
+        const c = modeleDistant.conducteur;
+        modele = { source: 'midi-distant', id: modeleDistant.id, unite: 's', duree: c.duree, pistes: c.pistes, marques: c.marques, nbTours: 1 };
+        titreMeta(modeleDistant.titre || 'MIDI', c.pistes.length + ' pistes · ' + c.marques.length + ' mesures');
+      }
+      enCoursRep = true; sync = null; distant = { pos: e.pos || 0, stamp: e.maintenant || Date.now() };
+      infoRep.accord = (e.accord && e.accord.symbole) || '';
+      infoRep.parole = e.paroleCourante || ''; infoRep.suite = e.paroleSuivante || '';
+      demarrerRaf();
+      if (avant !== enCoursRep) { majBoutonJouer(); majSuivi(); }
+      return;
+    }
+    if (e.enCours && e.mode === 'parcours') {
+      /* Parcours : pas de piano roll, seulement l’accord en cours en texte */
+      if (enCoursRep && modele) posPause = position();
+      enCoursRep = false; sync = null; distant = null;
+      const a = $('#cd-accord'), p = $('#cd-parole'), s = $('#cd-parole-suite');
+      if (a) a.textContent = (e.accord && e.accord.symbole) ? typo(e.accord.symbole) : '—';
+      if (p) p.textContent = typo((e.tonaliteNom || '') + (e.parcoursLibelle ? ' · ' + e.parcoursLibelle : ''));
+      if (s) s.textContent = '';
+      return;
+    }
     if (e.enCours && e.mode === 'morceau') {
+      distant = null;
       if (e.morceauId && (!modele || modele.id !== e.morceauId || (e.nbTours && modele.nbTours !== e.nbTours))) chargerRepertoire(e.morceauId, e.nbTours && e.nbTours !== (modele && modele.nbTours) ? e.nbTours : undefined);
       enCoursRep = true;
       sync = { mesure: e.mesure || 1, tour: e.tour || 1, stamp: e.debutMesure || e.maintenant || Date.now(), tempo: e.tempoBarre || e.tempo || 80 };
@@ -459,7 +610,7 @@
       demarrerRaf();
     } else {
       if (enCoursRep && modele) posPause = position();
-      enCoursRep = false; sync = null;
+      enCoursRep = false; sync = null; distant = null;
     }
     if (avant !== enCoursRep) { majBoutonJouer(); majSuivi(); dessiner(); }
   }
@@ -522,19 +673,31 @@
     $('#cd-plus').addEventListener('click', function () { allerMesure(1); });
     $('#cd-moins').addEventListener('click', function () { allerMesure(-1); });
     $('#cd-debut').addEventListener('click', function () { aller(0); });
-    lierPointeur('roll'); lierPointeur('vue');
-    document.addEventListener('keydown', surClavier);
+    if (!modePublic) { lierPointeur('roll'); lierPointeur('vue'); document.addEventListener('keydown', surClavier); }
+    if (modePublic) document.documentElement.classList.add('cd-public');
+    if (modeTab) document.documentElement.classList.add('cd-mode-midi');
     global.addEventListener('resize', dessiner);
     if (typeof BroadcastChannel !== 'undefined') {
       try {
-        const cp = new BroadcastChannel(CANAL_PROJ);
-        cp.onmessage = function (ev) { surEtat(ev.data); };
-        cp.postMessage({ type: 'demande' });
+        const cp = canalProj = new BroadcastChannel(CANAL_PROJ);
+        cp.onmessage = function (ev) {
+          const d = ev.data || {};
+          if (modeTab) { if (d.type === 'demande') publierEtat(true); return; }
+          surEtat(d);
+        };
+        if (!modeTab) cp.postMessage({ type: 'demande' });
         canalCmd = new BroadcastChannel(CANAL_CMD);
+        canalMidi = new BroadcastChannel(CANAL_MIDI);
+        canalMidi.onmessage = function (ev) {
+          const d = ev.data || {};
+          if (modeTab) { if (d.type === 'demande') emettreModele(); return; }
+          if (d.type === 'modele') modeleDistant = d;
+        };
+        if (!modeTab) canalMidi.postMessage({ type: 'demande' });
       } catch (e) { /* canaux indisponibles */ }
     }
     global.addEventListener('message', function () { /* scène : réservé (pause/reprise), sans effet ici */ });
-    changerSource(prefs.source === 'midi' ? 'midi' : 'repertoire');
+    changerSource(modeTab ? 'midi' : (embed ? 'repertoire' : (prefs.source === 'midi' ? 'midi' : 'repertoire')));
   }
   global.TEC.ConducteurUI = { aller: aller, allerMesure: allerMesure, jouerPause: jouerPause, position: position, modele: function () { return modele; }, etat: function () { return { enCoursRep: enCoursRep, sync: sync, posPause: posPause, source: prefs.source }; }, surEtat: surEtat };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

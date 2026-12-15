@@ -33,3 +33,15 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .cd-embed .cd-ui { padding: .2rem .4rem; gap: .25rem .45rem; }
 .cd-embed .cd-scene { padding: 0 .3rem .3rem; }
 .cd-embed .cd-parole { font-size: clamp(.8rem, 2vmin, 1.2rem); }
+
+/* Onglet MIDI : pistes et instruments */
+.cd-mode-midi #cd-champ-source, .cd-mode-midi #cd-champ-morceau { display: none; }
+.cd-pistes { display: flex; flex-direction: column; gap: .2rem; padding: .2rem .8rem; max-height: 28vh; overflow: auto; border-top: 1px solid var(--cd-ligne); }
+.cd-pistes[hidden] { display: none; }
+.cd-piste { display: flex; align-items: center; gap: .6rem; font-size: .78rem; color: var(--cd-doux); }
+.cd-pastille { width: .8rem; height: .8rem; border-radius: 2px; flex: 0 0 auto; }
+.cd-piste-nom { flex: 1 1 10rem; min-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cd-texte); }
+.cd-piste select { background: #0b0d11; color: var(--cd-texte); border: 1px solid var(--cd-ligne); border-radius: 6px; padding: .15rem .3rem; font: inherit; max-width: 15rem; }
+/* Cellule de scène (public) : visuel seul, sans commandes */
+.cd-public .cd-ui, .cd-public #cd-vue, .cd-public .cd-pistes { display: none; }
+.cd-public #cd-roll { cursor: default; }

@@ -213,6 +213,7 @@
     const hote = $('#proj-portee');
     if (!hote) return;
     if (document.body.classList.contains('sv-paroles')) return; /* cellule Scène « Paroles » : pas de portée */
+    if (etat.mode === 'midi') { rendu = null; modePortee = 'midi'; clePortee = ''; hote.innerHTML = '<p class="proj-portee-vide">Portée : non disponible pour un fichier MIDI (v1)</p>'; return; }
     let cle;
     if (etat.mode === 'morceau') cle = 'morceau|' + (etat.instrumentId || 'trompette-c');
     else cle = ['parcours', etat.tonaliteId, etat.parcoursType, etat.parcoursSens, etat.parcoursVariante, etat.instrumentId].join('|');

@@ -359,8 +359,8 @@
     const vuePrec = ETAT.vue;
     ETAT.vue = vue;
     const vueOnglet = (vue === 'repertoire-plus') ? 'repertoire' : vue;
-    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene');
-    document.body.classList.toggle('vue-live', vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene');
+    const vueLarge = (vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene' || vue === 'midi');
+    document.body.classList.toggle('vue-live', vue === 'midi' || vue === 'repertoire' || vue === 'repertoire-plus' || vue === 'justesse' || vue === 'ambiance' || vue === 'roue-neon' || vue === 'scene');
     const panP = $('#panneau-parcours');
     const bandeau = $('#bandeau-portee');
     const panRoue = document.querySelector('.panneau-roue');
@@ -396,6 +396,7 @@
     if (global.TEC.OngletRoueNeon && (vue === 'roue-neon' || vuePrec === 'roue-neon')) {
       global.TEC.OngletRoueNeon.surAffichage(vue === 'roue-neon');
     }
+    if (global.TEC.OngletMidi && vue === 'midi') global.TEC.OngletMidi.surAffichage(true);
     /* Scène : même principe. */
     if (global.TEC.OngletScene && (vue === 'scene' || vuePrec === 'scene')) {
       global.TEC.OngletScene.surAffichage(vue === 'scene');
@@ -456,7 +457,7 @@
   function onClavier(ev) {
     const tag = ev.target && ev.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus' || ETAT.vue === 'justesse' || ETAT.vue === 'ambiance' || ETAT.vue === 'roue-neon' || ETAT.vue === 'scene') return;
+    if (ETAT.vue === 'repertoire' || ETAT.vue === 'repertoire-plus' || ETAT.vue === 'justesse' || ETAT.vue === 'ambiance' || ETAT.vue === 'roue-neon' || ETAT.vue === 'scene' || ETAT.vue === 'midi') return;
     const t = Theorie.getTonalite(ETAT.tonaliteId);
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
       ev.preventDefault();

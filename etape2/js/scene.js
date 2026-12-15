@@ -25,7 +25,7 @@
     portee:   { nom: 'Portée',         url: 'scene-vue.html?vue=portee&v=e23midi9',       libre: 'scene-vue.html?vue=portee&v=e23midi9',   fenetre: 'tec-scene-portee' },
     analyse:  { nom: 'Analyse du son', url: 'justesse-vue.html?cellule=1',     libre: 'justesse-vue.html',           fenetre: 'tec-scene-analyse',  msg: 'justesse-vue' },
     grille:   { nom: 'Grille d’accords', url: 'grille.html?embed=1',           libre: 'grille.html',                 fenetre: 'tec-scene-grille' },
-    conducteur: { nom: 'Conducteur',   url: 'conducteur.html?embed=1&v=e30bande1', libre: 'conducteur.html', fenetre: 'tec-scene-conducteur' },
+    conducteur: { nom: 'Conducteur',   url: 'conducteur.html?embed=1&public=1&v=e30midi1', libre: 'conducteur.html', fenetre: 'tec-scene-conducteur' },
     vide:     { nom: 'Vide',           url: null }
   };
 
