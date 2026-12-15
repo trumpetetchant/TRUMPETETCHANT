@@ -598,7 +598,7 @@
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.z) zoomT(Number(b.dataset.z));
       else if (b.dataset.v) zoomV(Number(b.dataset.v));
-      else if (b.dataset.c) { prefs.couleurs = prefs.couleurs === 'roue' ? 'blanc' : 'roue'; sauverPrefs(); maj(); dessiner(); }
+      else if (b.hasAttribute('data-c')) { prefs.couleurs = prefs.couleurs === 'roue' ? 'blanc' : 'roue'; sauverPrefs(); maj(); dessiner(); }
     });
     let minuteur = 0;
     function montrer() { barre.classList.add('visible'); clearTimeout(minuteur); minuteur = setTimeout(function () { barre.classList.remove('visible'); }, 1500); }
