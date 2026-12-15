@@ -45,3 +45,15 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* Cellule de scène (public) : visuel seul, sans commandes */
 .cd-public .cd-ui, .cd-public #cd-vue, .cd-public .cd-pistes { display: none; }
 .cd-public #cd-roll { cursor: default; }
+
+/* Cellule de scène : bandeau sous le piano roll réduit à une ligne fine */
+.cd-public .cd-paroles { display: none; }
+.cd-public .cd-bandeau { min-height: 0; gap: .5rem; padding: 0 .2rem; flex-wrap: nowrap; }
+.cd-public .cd-accord { font-size: .8rem; min-width: 2.4rem; padding: 0 .35rem; }
+.cd-public .cd-position { font-size: .72rem; min-width: 0; }
+.cd-public .cd-scene { gap: .15rem; padding: .15rem .2rem .15rem; }
+.cd-reglages { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 20; display: flex; gap: .25rem; align-items: center;
+  background: rgba(8,10,14,.88); border: 1px solid var(--cd-ligne); border-radius: 8px; padding: .15rem .3rem; font-size: .75rem; color: var(--cd-texte);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.cd-reglages.visible { opacity: 1; pointer-events: auto; }
+.cd-reglages button { background: #0b0d11; color: #e8eef5; border: 1px solid rgba(170,195,220,.4); border-radius: 6px; padding: .1rem .4rem; cursor: pointer; font: inherit; }

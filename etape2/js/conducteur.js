@@ -118,7 +118,7 @@
   const CANAL_PROJ = 'tec-projection';
   const CANAL_CMD = 'tec-conducteur';
   const embed = /[?&]embed=1/.test(location.search);
-  const prefs = { source: 'repertoire', morceauId: '', zoom: 8 };
+  const prefs = { source: 'repertoire', morceauId: '', zoom: 8, zoomV: 1, couleurs: 'blanc' };
   let modele = null;
   let sync = null;             /* Répertoire : { mesure, tour, stamp, tempo } pendant la lecture */
   let enCoursRep = false;
@@ -300,12 +300,14 @@
     return Math.min(modele.duree, moy * prefs.zoom);
   }
   function dessinerPiste(g, piste, i, x0, y0, W, H, vue, pos, d) {
-    const st = PALETTE[i % PALETTE.length];
+    let st = PALETTE[i % PALETTE.length];
+    if (prefs.couleurs === 'roue' && couleurAccordCourant) st = { c: couleurAccordCourant, motif: st.motif };
     let min = 127, max = 0;
     piste.notes.forEach(function (n) { min = Math.min(min, n.note); max = Math.max(max, n.note); });
     if (max < min) { min = 48; max = 72; }
     min -= 1; max += 1;
     if (max - min < 11) { const m = (max + min) / 2; min = m - 5.5; max = m + 5.5; }
+    if (prefs.zoomV && prefs.zoomV !== 1) { const c = (max + min) / 2, demi = (max - min) / 2 / prefs.zoomV; min = c - demi; max = c + demi; }
     const span = max - min + 1, haut = Math.max(2 * d, H / span - 1 * d);
     const echelle = W / (vue.fin - vue.debut);
     g.save();
@@ -411,6 +413,7 @@
         const mm = modele.grille.mesures[im]; a = mm && mm.accord;
       } catch (e) { a = null; }
       acc.textContent = a ? typo(a.nom) : '—';
+      couleurAccordCourant = a ? accordCouleur(a) : null;
       const pl = modele.analyse.paroles || []; let idx = -1;
       pl.forEach(function (l, k) { if (modele.analyse.secondes(l.tick) <= pos) idx = k; });
       par.textContent = idx >= 0 ? pl[idx].texte : ''; suite.textContent = idx + 1 < pl.length ? pl[idx + 1].texte : '';
@@ -534,6 +537,8 @@
         meta: sig.num + '/' + sig.den + (t0 ? ' · noire = ' + t0.bpm : '') + ' · accords estimés',
         grille: g.mesures.map(function (m) { return { n: m.n, symbole: m.accord ? typo(m.accord.nom) : '—', couleur: accordCouleur(m.accord), vide: !m.accord }; }),
         tonaliteId: tonaliteEstimee(),
+        duree: modele.duree,
+        paroles: global.TEC.MidiFichier.parolesAffichage ? global.TEC.MidiFichier.parolesAffichage(modele.analyse) : null,
         conducteur: {
           duree: modele.duree, marques: modele.marques,
           pistes: modele.pistes.map(function (p) { return { nom: p.nom, batterie: p.batterie, programme: p.programme, notes: p.notes.map(function (n) { return { t: n.t, fin: n.fin, note: n.note }; }) }; })
@@ -572,6 +577,43 @@
     } catch (e) { /* canal fermé */ }
   }
 
+  let couleurAccordCourant = null;
+  /* ---------- Cellule de scène : barre de réglages qui se replie (zoom temps, zoom hauteur, couleurs) ---------- */
+  function reglerPublic() {
+    const barre = document.createElement('div');
+    barre.className = 'cd-reglages';
+    barre.innerHTML = '<button type="button" data-z="-1" title="Dézoomer (molette)">−</button><span data-zoom-txt></span><button type="button" data-z="1" title="Zoomer (molette)">+</button>' +
+      '<button type="button" data-v="-1" title="Hauteur : moins">↕−</button><button type="button" data-v="1" title="Hauteur : plus">↕+</button>' +
+      '<button type="button" data-c title="Couleurs : blanc / roue">◐</button>';
+    document.body.appendChild(barre);
+    const zoomsT = [2, 4, 8, 16, 32, 0];
+    function maj() { const t = barre.querySelector('[data-zoom-txt]'); t.textContent = prefs.zoom ? prefs.zoom + ' m.' : 'tout'; barre.querySelector('[data-c]').textContent = prefs.couleurs === 'roue' ? '◉ roue' : '◐ blanc'; }
+    function zoomT(sens) {
+      let i = zoomsT.indexOf(Number(prefs.zoom)); if (i < 0) i = 2;
+      i = Math.max(0, Math.min(zoomsT.length - 1, i - sens)); /* molette vers le haut = zoom avant (moins de mesures) */
+      prefs.zoom = zoomsT[i]; sauverPrefs(); maj(); dessiner();
+    }
+    function zoomV(sens) { prefs.zoomV = Math.max(0.5, Math.min(4, (prefs.zoomV || 1) * (sens > 0 ? 1.25 : 0.8))); sauverPrefs(); dessiner(); }
+    barre.addEventListener('click', function (ev) {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.z) zoomT(Number(b.dataset.z));
+      else if (b.dataset.v) zoomV(Number(b.dataset.v));
+      else if (b.dataset.c) { prefs.couleurs = prefs.couleurs === 'roue' ? 'blanc' : 'roue'; sauverPrefs(); maj(); dessiner(); }
+    });
+    let minuteur = 0;
+    function montrer() { barre.classList.add('visible'); clearTimeout(minuteur); minuteur = setTimeout(function () { barre.classList.remove('visible'); }, 1500); }
+    document.addEventListener('mousemove', montrer, { passive: true });
+    document.addEventListener('wheel', function (ev) {
+      ev.preventDefault(); montrer();
+      if (ev.shiftKey) zoomV(ev.deltaY < 0 ? 1 : -1); else zoomT(ev.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === '+' || ev.key === '=') zoomT(1); else if (ev.key === '-') zoomT(-1);
+      else if (ev.key === 'c' || ev.key === 'C') { prefs.couleurs = prefs.couleurs === 'roue' ? 'blanc' : 'roue'; sauverPrefs(); maj(); dessiner(); }
+    });
+    maj();
+  }
+
   /* ---------- Réception de l’état du Répertoire ---------- */
   function surEtat(e) {
     if (!e || e.type !== 'etat' || prefs.source !== 'repertoire') return;
@@ -584,7 +626,7 @@
         titreMeta(modeleDistant.titre || 'MIDI', c.pistes.length + ' pistes · ' + c.marques.length + ' mesures');
       }
       enCoursRep = true; sync = null; distant = { pos: e.pos || 0, stamp: e.maintenant || Date.now() };
-      infoRep.accord = (e.accord && e.accord.symbole) || '';
+      infoRep.accord = (e.accord && e.accord.symbole) || ''; couleurAccordCourant = (e.accord && e.accord.couleur) || null;
       infoRep.parole = e.paroleCourante || ''; infoRep.suite = e.paroleSuivante || '';
       demarrerRaf();
       if (avant !== enCoursRep) { majBoutonJouer(); majSuivi(); }
@@ -605,7 +647,7 @@
       if (e.morceauId && (!modele || modele.id !== e.morceauId || (e.nbTours && modele.nbTours !== e.nbTours))) chargerRepertoire(e.morceauId, e.nbTours && e.nbTours !== (modele && modele.nbTours) ? e.nbTours : undefined);
       enCoursRep = true;
       sync = { mesure: e.mesure || 1, tour: e.tour || 1, stamp: e.debutMesure || e.maintenant || Date.now(), tempo: e.tempoBarre || e.tempo || 80 };
-      infoRep.accord = (e.accord && e.accord.symbole) || '';
+      infoRep.accord = (e.accord && e.accord.symbole) || ''; couleurAccordCourant = (e.accord && e.accord.couleur) || null;
       infoRep.parole = e.paroleCourante || ''; infoRep.suite = e.paroleSuivante || '';
       demarrerRaf();
     } else {
@@ -674,7 +716,7 @@
     $('#cd-moins').addEventListener('click', function () { allerMesure(-1); });
     $('#cd-debut').addEventListener('click', function () { aller(0); });
     if (!modePublic) { lierPointeur('roll'); lierPointeur('vue'); document.addEventListener('keydown', surClavier); }
-    if (modePublic) document.documentElement.classList.add('cd-public');
+    if (modePublic) { document.documentElement.classList.add('cd-public'); reglerPublic(); }
     if (modeTab) document.documentElement.classList.add('cd-mode-midi');
     global.addEventListener('resize', dessiner);
     if (typeof BroadcastChannel !== 'undefined') {

@@ -53,6 +53,77 @@
     }
   }
 
+  /* ---------- Paroles d’un MIDI dans la cellule Paroles ---------- */
+  let modeleMidiP = null, canalMidiP = null, blocTexte = null, defilementAuto = true, pauseManuelle = 0, dernierIdParoles = '';
+  try { defilementAuto = localStorage.getItem('tec-paroles-defile') !== '0'; } catch (e) { /* ignore */ }
+  function ouvrirCanalMidi() {
+    if (canalMidiP || typeof BroadcastChannel === 'undefined') return;
+    try {
+      canalMidiP = new BroadcastChannel('tec-midi');
+      canalMidiP.onmessage = function (ev) { if (ev.data && ev.data.type === 'modele') { modeleMidiP = ev.data; if (dernier && dernier.mode === 'midi') appliquer(dernier); } };
+      canalMidiP.postMessage({ type: 'demande' });
+    } catch (e) { canalMidiP = null; }
+  }
+  function quitterTexteComplet() {
+    if (blocTexte) blocTexte.hidden = true;
+    const bloc = $('#proj-paroles'); if (bloc) bloc.classList.remove('proj-paroles-cache');
+  }
+  function rendreParolesMidi(etat) {
+    const p = modeleMidiP && modeleMidiP.paroles;
+    const bloc = $('#proj-paroles'), ton = $('#proj-tonalite');
+    if (ton) ton.hidden = true;
+    if (!p || p.sync) { quitterTexteComplet(); rendreParoles(Object.assign({}, etat, { mode: 'morceau' })); return; }
+    if (!blocTexte) {
+      blocTexte = document.createElement('div');
+      blocTexte.className = 'proj-texte-midi';
+      blocTexte.tabIndex = 0;
+      blocTexte.innerHTML = '<div class="proj-texte-midi-lignes"></div><button type="button" class="proj-texte-midi-auto" title="Défilement automatique">Auto</button>';
+      (bloc && bloc.parentNode ? bloc.parentNode : document.body).appendChild(blocTexte);
+      const noter = function () { pauseManuelle = Date.now() + 6000; };
+      blocTexte.addEventListener('wheel', noter, { passive: true });
+      blocTexte.addEventListener('pointerdown', noter, { passive: true });
+      blocTexte.addEventListener('touchstart', noter, { passive: true });
+      blocTexte.addEventListener('keydown', function (ev) {
+        const pas = blocTexte.clientHeight * 0.3;
+        if (ev.key === 'ArrowDown' || ev.key === 'PageDown') { ev.preventDefault(); blocTexte.scrollTop += pas; noter(); }
+        else if (ev.key === 'ArrowUp' || ev.key === 'PageUp') { ev.preventDefault(); blocTexte.scrollTop -= pas; noter(); }
+        else if (ev.key === 'Home') { blocTexte.scrollTop = 0; noter(); }
+        else if (ev.key === 'End') { blocTexte.scrollTop = blocTexte.scrollHeight; noter(); }
+      });
+      const btn = blocTexte.querySelector('.proj-texte-midi-auto');
+      btn.addEventListener('click', function () {
+        defilementAuto = !defilementAuto; pauseManuelle = 0;
+        try { localStorage.setItem('tec-paroles-defile', defilementAuto ? '1' : '0'); } catch (e) { /* ignore */ }
+        majBoutonAuto();
+      });
+    }
+    majBoutonAuto();
+    if (bloc) bloc.classList.add('proj-paroles-cache');
+    blocTexte.hidden = false;
+    const id = modeleMidiP.id + '|' + p.texte.length;
+    if (id !== dernierIdParoles) {
+      dernierIdParoles = id;
+      blocTexte.querySelector('.proj-texte-midi-lignes').innerHTML = p.texte.map(function (l) { return '<p>' + String(l).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>'; }).join('');
+      blocTexte.scrollTop = 0;
+    }
+    if (defilementAuto && Date.now() > pauseManuelle) {
+      const duree = modeleMidiP.duree || 1;
+      const pos = (etat.pos || 0) + (etat.maintenant ? Math.max(0, Date.now() - etat.maintenant) / 1000 : 0);
+      const frac = Math.max(0, Math.min(1, pos / duree));
+      const max = blocTexte.scrollHeight - blocTexte.clientHeight;
+      if (max > 0) blocTexte.scrollTop = frac * max;
+    }
+  }
+  function majBoutonAuto() {
+    if (!blocTexte) return;
+    const b = blocTexte.querySelector('.proj-texte-midi-auto');
+    b.textContent = defilementAuto ? 'Auto ✓' : 'Auto ✗';
+    b.setAttribute('aria-pressed', defilementAuto ? 'true' : 'false');
+  }
+  setInterval(function () {
+    if (dernier && dernier.enCours && dernier.mode === 'midi' && document.body.classList.contains('sv-paroles')) rendreParolesMidi(dernier);
+  }, 400);
+
   function rendreParoles(etat) {
     const bloc = $('#proj-paroles');
     const cur = $('#proj-parole-courante');
@@ -244,6 +315,7 @@
     }
     dernier = etat;
     if (!etat.enCours || etat.mode === 'attente') {
+      quitterTexteComplet();
       montrerAttente(true);
       rendu = null;
       modePortee = null;
@@ -251,7 +323,8 @@
       return;
     }
     montrerAttente(false);
-    rendreParoles(etat);
+    if (etat.mode === 'midi' && document.body.classList.contains('sv-paroles')) { ouvrirCanalMidi(); if (!modeleMidiP && canalMidiP) { try { canalMidiP.postMessage({ type: 'demande' }); } catch (e) { /* ignore */ } } rendreParolesMidi(etat); }
+    else { quitterTexteComplet(); rendreParoles(etat); }
     appliquerCouleur(etat.accord);
     assurerPortee(etat);
   }

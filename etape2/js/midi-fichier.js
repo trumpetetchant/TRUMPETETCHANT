@@ -212,6 +212,51 @@
     return '';
   }
 
+  /** Nettoie des paroles : retire les mentions de droits (copyright, « All rights reserved »…). */
+  const DROITS = /(all rights reserved|tous droits r[ée]serv[ée]s|copyright|®|©|\(c\)\s*\d{4}|licen[cs]e[ds]?\s+(to|by)|unauthori[sz]ed)/i;
+  function nettoyerParoles(texte) {
+    let s = String(texte || '');
+    s = s.replace(/\b(all rights reserved|tous droits r[ée]serv[ée]s)\.?/ig, ' ');
+    s = s.replace(/©[^\n]{0,80}?(\d{4}[^\n]{0,40})?(?=\s[A-Z]|$)/g, ' ');
+    s = s.replace(/\bcopyright\b[^\n]{0,80}?(\d{4})?/ig, ' ');
+    return s.replace(/[ \t]+/g, ' ').trim();
+  }
+  function estMentionDroits(ligne) { return DROITS.test(ligne) && ligne.replace(DROITS, '').replace(/[\d\s.,;:()\-]/g, '').length < 25; }
+
+  /**
+   * Paroles pour l’affichage : { sync, lignes:[{tick, texte}], texte:[lignes] }.
+   * sync = vrai si le fichier a des événements horodatés répartis dans le morceau (au moins 4 lignes à des instants distincts).
+   * Sinon le texte complet est découpé en lignes lisibles (retours à la ligne, ponctuation, ou tranches de ~46 caractères).
+   */
+  function parolesAffichage(analyse) {
+    const brutes = (analyse.paroles || []).map(function (l) { return { tick: l.tick, texte: nettoyerParoles(l.texte) }; })
+      .filter(function (l) { return l.texte && !estMentionDroits(l.texte); });
+    const ticks = {}; brutes.forEach(function (l) { ticks[l.tick] = 1; });
+    const distincts = Object.keys(ticks).length;
+    const sync = brutes.length >= 4 && distincts >= 4 && brutes.every(function (l) { return l.texte.length < 120; });
+    let texte = [];
+    if (sync) texte = brutes.map(function (l) { return l.texte; });
+    else {
+      brutes.forEach(function (l) {
+        l.texte.split(/\r?\n|\s*\/\s*|\s*\\\s*/).forEach(function (morceau) {
+          morceau = morceau.trim();
+          if (!morceau) return;
+          if (morceau.length <= 60) { texte.push(morceau); return; }
+          /* phrases : après . ! ? puis tranches de mots */
+          morceau.split(/(?<=[.!?])\s+/).forEach(function (ph) {
+            const mots = ph.split(' '); let cur = '';
+            mots.forEach(function (m) {
+              if (cur && (cur + ' ' + m).length > 46) { texte.push(cur); cur = m; } else cur = cur ? cur + ' ' + m : m;
+            });
+            if (cur) texte.push(cur);
+          });
+        });
+      });
+    }
+    texte = texte.filter(function (l) { return l.trim() && !estMentionDroits(l); });
+    return { sync: sync, lignes: brutes, texte: texte };
+  }
+
   /** Soft Karaoke : texte meta, « / » = nouvelle ligne, « \ » = nouvelle page, « @ » = en-tête. */
   function parolesKaraoke(textes) {
     const lignes = [];
@@ -290,7 +335,7 @@
     return { ticksMesure: ticksMesure, mesures: out, signature: sig };
   }
 
-  const API = { lire: lire, mesures: mesures, nomProgramme: nomProgramme, GM: GM };
+  const API = { lire: lire, parolesAffichage: parolesAffichage, nettoyerParoles: nettoyerParoles, mesures: mesures, nomProgramme: nomProgramme, GM: GM };
   global.TEC = global.TEC || {};
   global.TEC.MidiFichier = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

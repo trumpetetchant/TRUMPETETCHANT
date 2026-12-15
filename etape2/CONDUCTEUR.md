@@ -42,3 +42,8 @@ La table des pads n’a **pas** été modifiée : aucune ligne « Conducteur » 
 - Cellule Conducteur de la scène : Répertoire et MIDI = piano roll synchronisé ; Parcours = accord en cours en texte seulement (pas de piano roll).
 - **Portée MIDI : non faite** (la cellule Portée affiche « non disponible » pendant un MIDI). Il faudrait quantifier la mélodie par mesure et la dessiner avec VexFlow.
 
+
+## Cellule Conducteur de la scène (TRU-30 suite)
+- Bandeau sous le piano roll réduit à une ligne fine (accord + mesure), paroles masquées.
+- Réglages : barre repliable en bas au mouvement de la souris (se referme après 1,5 s) : zoom temps (−/+ , molette), zoom hauteur (↕, Maj+molette), couleurs ◐ blanc / ◉ roue (touche C). Mémorisés dans localStorage « tec-conducteur ».
+- Paroles d’un MIDI dans la cellule Paroles : si le fichier a des paroles horodatées (≥ 4 lignes), ligne courante + suivante ; sinon texte complet en taille raisonnable, défilable (molette, glisser, flèches), défilement auto proportionnel à la position (bouton « Auto », mémorisé ; un geste manuel le suspend 6 s). Mentions de droits filtrées.

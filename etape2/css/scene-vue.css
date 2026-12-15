@@ -134,3 +134,12 @@ body.scene-vue {
   filter: none;
 }
 .sv-portee .proj-accord { padding: .1rem .5rem .2rem; }
+
+/* Paroles d’un MIDI non synchronisé : texte complet, défilable */
+.sv-paroles .proj-paroles.proj-paroles-cache { display: none !important; }
+.proj-texte-midi { position: absolute; inset: .4rem .5rem 2.4rem; overflow: auto; scrollbar-width: thin; outline: none; text-align: center; }
+.proj-texte-midi[hidden] { display: none; }
+.proj-texte-midi-lignes p { margin: 0 0 .35em; font-family: 'Tilt Neon', system-ui, sans-serif; font-size: clamp(.95rem, 2.4vmin + .9vw, 2.1rem); line-height: 1.25; color: #fff; text-shadow: 0 0 6px var(--sv-clair), 0 0 18px var(--proj-accord); }
+.proj-texte-midi-auto { position: fixed; right: .5rem; bottom: .35rem; z-index: 6; font: inherit; font-size: .7rem; color: #cfd6e6; background: rgba(10,10,18,.75); border: 1px solid rgba(180,190,220,.4); border-radius: 6px; padding: .1rem .4rem; cursor: pointer; opacity: .55; }
+.proj-texte-midi-auto:hover { opacity: 1; }
+.sv-paroles .proj-scene { position: relative; }
