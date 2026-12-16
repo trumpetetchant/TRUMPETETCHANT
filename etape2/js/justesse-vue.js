@@ -302,7 +302,7 @@
   function montrerUi() {
     document.body.classList.remove('ui-cachee');
     clearTimeout(montrerUi._t);
-    montrerUi._t = setTimeout(function () { document.body.classList.add('ui-cachee'); }, 1500);
+    montrerUi._t = setTimeout(function () { const a = document.activeElement; if (a && (a.tagName === 'SELECT' || a.tagName === 'INPUT')) { montrerUi(); return; } document.body.classList.add('ui-cachee'); }, 1500);
   }
 
   function init() {

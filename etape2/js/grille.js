@@ -25,7 +25,7 @@
   let cleGrille = '';
   let idxOrdre = -1;
   let ordreLecture = null;
-  let prefs = { source: 'parcours', tonaliteId: 'C', type: '2nds', sens: 'aller', variante: 'naturel', morceauId: 'les-feuilles-mortes' };
+  let prefs = { source: 'auto', tonaliteId: 'C', type: '2nds', sens: 'aller', variante: 'naturel', morceauId: 'les-feuilles-mortes' };
 
   function typo(s) {
     return String(s == null ? '' : s).replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
@@ -43,7 +43,7 @@
     try {
       const s = JSON.parse(localStorage.getItem(CLE) || 'null');
       if (s && typeof s === 'object') {
-        if (s.source === 'parcours' || s.source === 'morceau') prefs.source = s.source;
+        if (s.source === 'parcours' || s.source === 'morceau' || s.source === 'auto') prefs.source = s.source;
         if (s.tonaliteId) prefs.tonaliteId = s.tonaliteId;
         if (s.type === '2nds' || s.type === '3rds' || s.type === '4ths') prefs.type = s.type;
         if (s.sens === 'aller' || s.sens === 'retour') prefs.sens = s.sens;
@@ -51,6 +51,10 @@
         if (s.morceauId) prefs.morceauId = s.morceauId;
       }
     } catch (e) { /* ignore */ }
+  }
+  /* Ancienne valeur mémorisée « parcours » (défaut d’avant) : repasser en Auto une fois. */
+  function migrerAuto() {
+    try { if (!localStorage.getItem('tec-grille-auto')) { prefs.source = 'auto'; localStorage.setItem('tec-grille-auto', '1'); sauverPrefs(); } } catch (e) { prefs.source = 'auto'; }
   }
   function sauverPrefs() {
     try { localStorage.setItem(CLE, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
@@ -339,8 +343,11 @@
     enCours = joue;
     $('#gr-suivi').hidden = !joue;
     $('#gr-ui').classList.toggle('gr-verrouille', joue);
-    Array.prototype.forEach.call($('#gr-ui').querySelectorAll('select'), function (s) { s.disabled = joue; });
 
+    if (joue && prefs.source !== 'auto') {
+      /* forçage manuel : on garde la grille choisie */
+      return;
+    }
     if (joue && d.mode === 'midi') {
       if (!modeleMidiRecu) { try { canalMidiG.postMessage({ type: 'demande' }); } catch (e) { /* ignore */ } return; }
       const cle = 'midi|' + modeleMidiRecu.id;
@@ -353,7 +360,7 @@
       if (cle !== cleGrille) {
         const modele = construireMorceau(d.morceauId);
         if (modele) {
-          prefs.source = 'morceau'; prefs.morceauId = d.morceauId; sauverPrefs(); appliquerPrefsAuForm();
+          prefs.morceauId = d.morceauId; sauverPrefs(); appliquerPrefsAuForm();
           cleGrille = cle; rendre(modele);
         }
       }
@@ -369,7 +376,7 @@
       if (cle !== cleGrille) {
         const modele = construireParcours(d.tonaliteId, d.parcoursType, d.parcoursSens, variante);
         if (modele) {
-          prefs.source = 'parcours';
+          /* Auto : la source affichée suit la lecture sans changer le menu */
           prefs.tonaliteId = d.tonaliteId; prefs.type = d.parcoursType;
           prefs.sens = d.parcoursSens; prefs.variante = variante;
           sauverPrefs(); appliquerPrefsAuForm();
@@ -402,7 +409,7 @@
     }).join('');
   }
 
-  let canalMidiG = null;
+  let canalMidiG = null, canalProjG = null;
   function ouvrirCanal() {
     if (typeof BroadcastChannel === 'undefined') return;
     try {
@@ -413,7 +420,7 @@
       canalMidiG.postMessage({ type: 'demande' });
     } catch (e) { canalMidiG = null; }
     try {
-      const canal = new BroadcastChannel('tec-projection');
+      const canal = canalProjG = new BroadcastChannel('tec-projection');
       canal.onmessage = function (ev) { appliquerEtat(ev.data || {}); };
       try { canal.postMessage({ type: 'demande' }); } catch (e) { /* ignore */ }
     } catch (e) { /* ignore */ }
@@ -423,12 +430,16 @@
     if (!embed) return;
     document.body.classList.remove('ui-cachee');
     clearTimeout(montrerUi._t);
-    montrerUi._t = setTimeout(function () { document.body.classList.add('ui-cachee'); }, 1500);
+    montrerUi._t = setTimeout(function () {
+      const a = document.activeElement;
+      if (a && $('#gr-ui') && $('#gr-ui').contains(a)) { montrerUi(); return; }
+      document.body.classList.add('ui-cachee');
+    }, 1500);
   }
 
   function init() {
     if (embed) document.documentElement.classList.add('gr-embed');
-    chargerPrefs();
+    chargerPrefs(); migrerAuto();
     remplirSelects();
     appliquerPrefsAuForm();
     afficherDepuisPrefs();
@@ -436,8 +447,8 @@
       const el = $('#' + id);
       if (!el) return;
       el.addEventListener('change', function () {
-        if (enCours) return;
         prefs.source = $('#gr-source').value;
+        if (prefs.source === 'auto') { cleGrille = ''; try { if (canalProjG) canalProjG.postMessage({ type: 'demande' }); } catch (e) { /* ignore */ } }
         prefs.morceauId = $('#gr-morceau').value;
         prefs.tonaliteId = $('#gr-tonalite').value;
         prefs.type = $('#gr-type').value;
