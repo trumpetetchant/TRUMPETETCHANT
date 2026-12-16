@@ -11,7 +11,7 @@
   'use strict';
 
   const FENETRE = 'tec-scene';
-  const URL_FENETRE = 'scene.html?v=e30grille1';
+  const URL_FENETRE = 'scene.html?v=e31avance1';
   const URL_CADRE = 'scene.html';
   let cadre = null;
 

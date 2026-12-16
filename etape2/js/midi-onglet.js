@@ -13,7 +13,7 @@
     cadre.className = 'sc-cadre';
     cadre.title = 'MIDI';
     cadre.setAttribute('allow', 'autoplay; fullscreen');
-    cadre.src = 'conducteur.html?embed=1&mode=midi&v=e30grille1';
+    cadre.src = 'conducteur.html?embed=1&mode=midi&v=e31avance1';
     hote.appendChild(cadre);
   }
   global.TEC = global.TEC || {};
