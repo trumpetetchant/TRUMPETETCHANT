@@ -1,0 +1,216 @@
+{
+ "racine": "/workspace/TRUMPETETCHANT_p_import/zip1214/TROMPETTE&CHANT2025/",
+ "mscz": "madame_nature.mscz",
+ "odt": "madame_nature_paroles.odt",
+ "id": "madame-nature",
+ "fichier": "madame_nature",
+ "constParoles": "MADAME_NATURE_PAROLES",
+ "titre": "Madame Nature",
+ "compositeur": "Guillaume Aldebert",
+ "titreParoles": "MADAME NATURE",
+ "credit": "Paroles et musique : Guillaume Aldebert",
+ "tempo": {
+  "noire": 120,
+  "origine": "noire = 120 d'après la partition originale"
+ },
+ "passes": [
+  {
+   "de": 1,
+   "a": 37,
+   "lignes": [
+    1,
+    24
+   ],
+   "forcer": [
+    [
+     24,
+     37,
+     0
+    ],
+    [
+     17,
+     28,
+     720
+    ],
+    [
+     18,
+     29,
+     720
+    ],
+    [
+     19,
+     30,
+     720
+    ]
+   ]
+  },
+  {
+   "mesures": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+   ],
+   "lignes": [
+    25,
+    61
+   ],
+   "forcer": [
+    [
+     36,
+     28,
+     720
+    ],
+    [
+     37,
+     29,
+     720
+    ],
+    [
+     38,
+     30,
+     720
+    ],
+    [
+     42,
+     40,
+     0
+    ],
+    [
+     48,
+     47,
+     0
+    ],
+    [
+     55,
+     59,
+     0
+    ],
+    [
+     57,
+     63,
+     0
+    ],
+    [
+     58,
+     68,
+     480
+    ],
+    [
+     60,
+     69,
+     0
+    ],
+    [
+     25,
+     8,
+     480
+    ],
+    [
+     43,
+     41,
+     0
+    ]
+   ]
+  },
+  {
+   "de": 22,
+   "a": 32,
+   "lignes": [
+    62,
+    69
+   ],
+   "forcer": [
+    [
+     65,
+     28,
+     720
+    ],
+    [
+     66,
+     29,
+     720
+    ],
+    [
+     67,
+     30,
+     720
+    ]
+   ]
+  },
+  {
+   "de": 73,
+   "a": 77,
+   "lignes": [
+    70,
+    73
+   ]
+  }
+ ],
+ "description": "4/4, 77 mesures écrites (m. 6 et m. 37 en 2/4 ; la m. 1 contient l'anacrouse). Reprise m. 7–37 avec 1re fin m. 33–37 ; 2e fin m. 38–72, « D.S. al Coda » m. 72 ; segno au début du refrain m. 22 (« -ture » de « Si d'aventure ») ; « To Coda » à la fin du refrain m. 32 ; coda m. 73–77. Déroulé : m. 1–37, puis m. 7–32 et 38–72, puis (D.S.) m. 22–32, puis coda m. 73–77 = 114 mesures jouées, 226 s à la noire = 120. Segno et To Coda, absents du .mscz, repris de la partition originale.",
+ "nomsTours": [
+  "Intro, couplet 1, refrain 1 et 1re fin",
+  "Couplet 2, refrain 2, pont, couplet 3 et 2e fin",
+  "Refrain final (D.S.)",
+  "Coda"
+ ],
+ "ecarts": "Le .mscz ne contient ni segno ni « To Coda » (le marqueur de coda est étiqueté « codab ») : le segno (m. 22) et le « To Coda » (fin m. 32) viennent de la partition originale, qui suit le même découpage en mesures (décalé d'une mesure car l'anacrouse n'y est pas numérotée). Accords repris de la partition originale (même tonalité, mi mineur, 1 dièse) ; la grille n'affiche qu'un accord par mesure : quand la mesure en a deux, le premier est retenu. La ligne « Si d'aventure » du refrain final commence en m. 72 et se poursuit en m. 22 après le D.S.",
+ "commentaireSync": "Texte du fichier .odt fourni par Mathieu ; titre et crédit non chantés. Départs de vers alignés sur les attaques de notes puis recalés d'après le placement des syllabes dans la partition originale, à valider à l'écoute."
+}

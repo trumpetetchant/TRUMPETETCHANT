@@ -41,6 +41,8 @@
 
   const PRINCES_VILLES_PAROLES = "LES PRINCES DES VILLES\nBriller comme une étoile filante\nC'est l'aventure qui les tente\nEt puis cet étrange pouvoir\nQui s'est glissé dans leur regard\nVivre plus vite que les autres\nAvoir un pied dans le futur\nVivre les rêves qui sont les nôtres\nEt obéir à sa nature\nPuisque rien ne dure vraiment\nEt les princes des villes\nN'ont pas besoin d'armure\nDans les grandes voitures\nLes rêves sont faciles\nEt leurs nuits de vinyl\nSont collées sur les murs\nMais rien n'est vraiment sûr\nEt l'avenir fragile\nPour les princes des villes\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nQu'on les adore, qu'on les jalouse\nComme des maîtresses andalouses\nQu'on leur élève des statues\nQu'on les affiche dans les rues\nMais au matin d'un nouveau jour\nQu'on les piétine, qu'on les insulte\nQu'on établisse de nouveaux cultes\nEt qu'on les oublie pour toujours\nPuisque rien ne dure vraiment\nMais les princes des villes\nN'ont pas besoin d'armure\nDans les grandes voitures\nLes rêves sont faciles\nEt leurs nuits de vinyl\nSont collées sur les murs\nMais rien n'est vraiment sûr\nEt l'avenir fragile\nPour les princes des villes\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nDes idées bizarres\nVibrent au rythme des guitares\nDes rock'n'roll stars\nDes rêves et des mots\nVibrent au rythme des pianos\nDu rock'n'roll show\nParoliers : Michel Berger\n";
 
+  const MADAME_NATURE_PAROLES = "MADAME NATURE\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nSur le bord de ma fenêtre\nAccoudé à l'horizon\nJe regarde ma planète\nS'emmêler dans les saisons\nQuel heureux arrangement\nEt capharnaüm unique\nRéglé on ne sait comment\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nPour nos arbres et nos rivières\nNos montagnes et nos banquises\nSi du haut de nos tours de verre\nOn arrêtait les bêtises\nD'un même abracadabra\nRetapons l'astre magique\nRéglé on ne sait pourquoi\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nRas-le-pôle nous dit elle\nEden au bout du rouleau\n(Madame Nature, je vais vous aider)\nÀ chasser le naturel\nIl ne revient pas au galop\n(Madame Nature)\nPour ce qu'il reste d'animaux\nDe solennel et de beau\n(Je vais vous aimer)\nEncore ce merle moqueur\nQui m'invite à lever tête\nDélaisser à la bonne heure\nNos portables et tablettes\nCette chanson fait le sermon\nDe veiller au caillou cosmique\nRéglé oui mais jusqu'à quand\nComme du papier à musique\n(Madame Nature)\nComme du papier à musique\n(Je vais vous aimer)\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nParoles et musique : Guillaume Aldebert\n";
+
     const morceaux = [
     {
       id: 'la-the-nana',
@@ -218,6 +220,22 @@
         { id: "s14", nom: "Coda 6", temps: 242.1 },
         { id: "s15", nom: "Coda 7", temps: 254.5 },
         { id: "fin", nom: "Fin", temps: 266.9 }
+      ]
+    },
+    {
+      id: 'madame-nature',
+      titre: 'Madame Nature',
+      auteur: "Guillaume Aldebert",
+      tonalite: 'Em',
+      tempo: 120,
+      fichier: 'data/partitions/madame_nature.js',
+      paroles: MADAME_NATURE_PAROLES,
+      points: [
+        { id: "s1", nom: "Intro, couplet 1, refrain 1 et 1re fin", temps: 0.0 },
+        { id: "s2", nom: "Couplet 2, refrain 2, pont, couplet 3 et 2e fin", temps: 72.0 },
+        { id: "s3", nom: "Refrain final (D.S.)", temps: 194.0 },
+        { id: "s4", nom: "Coda", temps: 216.0 },
+        { id: "fin", nom: "Fin", temps: 226.0 }
       ]
     }
   ];
