@@ -2,7 +2,7 @@
  * madame_nature.js — Partition interne générée depuis le .mscz fourni par Mathieu (outil : tools/mscz_vers_partition.py).
  * Source : data/partitions/madame_nature.mscz (MuseScore 3.6.2).
  * 4/4, 77 mesures écrites (m. 6 et m. 37 en 2/4 ; la m. 1 contient l'anacrouse). Reprise m. 7–37 avec 1re fin m. 33–37 ; 2e fin m. 38–72, « D.S. al Coda » m. 72 ; segno au début du refrain m. 22 (« -ture » de « Si d'aventure ») ; « To Coda » à la fin du refrain m. 32 ; coda m. 73–77. Déroulé : m. 1–37, puis m. 7–32 et 38–72, puis (D.S.) m. 22–32, puis coda m. 73–77 = 114 mesures jouées, 226 s à la noire = 120. Segno et To Coda, absents du .mscz, repris de la partition originale.
- * Pas d'accords ni de paroles dans le .mscx : accords repris de la partition originale (même tonalité), synchro des paroles calée sur celle-ci ; à valider.
+ * Pas d'accords ni de paroles dans le .mscx : harmonisation et synchro des paroles proposées, à valider.
  */
 (function (global) {
   'use strict';
@@ -32,8 +32,8 @@
     "d": 4
   },
   "tempo": {
-    "noire": 120,
-    "origine": "noire = 120 d'après la partition originale"
+    "noire": 160,
+    "origine": "noire = 160 (ajusté par Mathieu)"
   },
   "division": 480,
   "nbMesures": 77,
@@ -175,7 +175,7 @@
   },
   "harmonisation": {
     "aValider": true,
-    "libelle": "Accords de la partition originale — à valider",
+    "libelle": "Accords proposés — à valider",
     "tonalite": {
       "id": "Em",
       "nom": "Mi mineur",
@@ -185,635 +185,547 @@
     "accords": [
       {
         "mesure": 1,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "fondamentale": "G",
+        "qualite": "maj",
+        "degre": "III",
+        "confiance": "haute"
       },
       {
         "mesure": 2,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "confiance": "basse"
       },
       {
         "mesure": 3,
-        "fondamentale": "F#",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "degre": "i",
+        "confiance": "basse"
       },
       {
         "mesure": 4,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "basse"
       },
       {
         "mesure": 5,
-        "fondamentale": "F#",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "degre": "iv",
+        "confiance": "basse"
+      },
+      {
+        "mesure": 6,
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "moyenne"
       },
       {
         "mesure": 7,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "confiance": "moyenne"
       },
       {
         "mesure": 8,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "confiance": "moyenne"
       },
       {
         "mesure": 9,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Em"
+        "confiance": "haute"
       },
       {
         "mesure": 10,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 11,
-        "fondamentale": "A",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "i",
+        "confiance": "basse"
       },
       {
         "mesure": 12,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "confiance": "basse"
       },
       {
         "mesure": 13,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 14,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 15,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 16,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "degre": "VII",
+        "confiance": "moyenne"
       },
       {
         "mesure": 17,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 18,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 19,
-        "fondamentale": "A",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "i",
+        "confiance": "basse"
       },
       {
         "mesure": 20,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "degre": "VII",
+        "confiance": "moyenne"
       },
       {
         "mesure": 21,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 22,
         "fondamentale": "D",
         "qualite": "maj",
         "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 23,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 24,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "haute"
       },
       {
         "mesure": 25,
-        "fondamentale": "G",
-        "qualite": "maj",
-        "degre": "III",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 26,
         "fondamentale": "D",
         "qualite": "maj",
         "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 27,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 28,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 29,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 30,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
-      },
-      {
-        "mesure": 31,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
-      },
-      {
-        "mesure": 32,
         "fondamentale": "C",
         "qualite": "maj",
         "degre": "VI",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
+      },
+      {
+        "mesure": 31,
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "basse"
+      },
+      {
+        "mesure": 32,
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "haute"
       },
       {
         "mesure": 33,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "VII",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 34,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 35,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "basse"
       },
       {
         "mesure": 36,
-        "fondamentale": "F#",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "degre": "iv",
+        "confiance": "basse"
+      },
+      {
+        "mesure": 37,
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 38,
-        "fondamentale": "F#",
-        "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 39,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "moyenne"
       },
       {
         "mesure": 40,
-        "fondamentale": "G",
-        "qualite": "maj",
-        "degre": "III",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 41,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "haute"
       },
       {
         "mesure": 42,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "basse",
+        "note": "Mesure sans note : accord conservé de la logique harmonique."
       },
       {
         "mesure": 43,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 44,
-        "fondamentale": "G",
-        "qualite": "maj",
-        "degre": "III",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "moyenne"
       },
       {
         "mesure": 45,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 46,
-        "fondamentale": "D",
+        "fondamentale": "C",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "VI",
+        "confiance": "haute"
       },
       {
         "mesure": 47,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "haute"
       },
       {
         "mesure": 48,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 49,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute",
-        "source": "partition originale"
-      },
-      {
-        "mesure": 50,
-        "fondamentale": "D#",
-        "qualite": "dim",
-        "degre": "vii°",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "D♯°"
-      },
-      {
-        "mesure": 51,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
+      },
+      {
+        "mesure": 50,
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "moyenne-haute"
+      },
+      {
+        "mesure": 51,
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "haute"
       },
       {
         "mesure": 52,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 53,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 54,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "G",
+        "qualite": "maj",
+        "degre": "III",
+        "confiance": "haute"
       },
       {
         "mesure": 55,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "haute"
       },
       {
         "mesure": 56,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "degre": "VII",
+        "confiance": "moyenne"
       },
       {
         "mesure": 57,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "basse"
       },
       {
         "mesure": 58,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "haute"
       },
       {
         "mesure": 59,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "confiance": "haute"
       },
       {
         "mesure": 60,
-        "fondamentale": "B",
-        "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "moyenne"
       },
       {
         "mesure": 61,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "v",
+        "confiance": "basse"
       },
       {
         "mesure": 62,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Em/D"
+        "confiance": "moyenne"
       },
       {
         "mesure": 63,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am/C"
+        "confiance": "haute"
       },
       {
         "mesure": 64,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "degre": "VII",
+        "confiance": "moyenne"
       },
       {
         "mesure": 65,
-        "fondamentale": "A",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
+        "degre": "i",
+        "confiance": "haute"
       },
       {
         "mesure": 66,
-        "fondamentale": "E",
+        "fondamentale": "B",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Em/G"
+        "degre": "v",
+        "confiance": "basse",
+        "note": "Mesure sans note : accord conservé de la logique harmonique."
       },
       {
         "mesure": 67,
-        "fondamentale": "B",
-        "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7/F♯"
-      },
-      {
-        "mesure": 68,
-        "fondamentale": "B",
-        "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
-      },
-      {
-        "mesure": 69,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale"
-      },
-      {
-        "mesure": 70,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Em/G"
+        "confiance": "basse",
+        "note": "Mesure sans note : accord conservé de la logique harmonique."
+      },
+      {
+        "mesure": 68,
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "basse"
+      },
+      {
+        "mesure": 69,
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "haute"
+      },
+      {
+        "mesure": 70,
+        "fondamentale": "B",
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "basse",
+        "note": "Mesure sans note : accord conservé de la logique harmonique."
       },
       {
         "mesure": 71,
-        "fondamentale": "F#",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m7(b5)"
+        "degre": "i",
+        "confiance": "basse",
+        "note": "Mesure sans note : accord conservé de la logique harmonique."
       },
       {
         "mesure": 72,
         "fondamentale": "B",
-        "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "qualite": "min",
+        "degre": "v",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 73,
-        "fondamentale": "B",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "V",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "B7"
+        "degre": "VII",
+        "confiance": "moyenne-haute"
       },
       {
         "mesure": 74,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "confiance": "basse"
       },
       {
         "mesure": 75,
-        "fondamentale": "F#",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "degre": "i",
+        "confiance": "basse"
       },
       {
         "mesure": 76,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "Am"
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "basse"
       },
       {
         "mesure": 77,
-        "fondamentale": "F#",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "iiø",
-        "confiance": "haute",
-        "source": "partition originale",
-        "symbole": "F♯m(b5)"
+        "degre": "iv",
+        "confiance": "moyenne"
       }
     ],
     "parolesSync": {

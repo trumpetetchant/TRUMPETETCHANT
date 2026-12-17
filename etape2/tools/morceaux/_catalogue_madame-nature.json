@@ -3,7 +3,7 @@
  "titre": "Madame Nature",
  "auteur": "Guillaume Aldebert",
  "tonalite": "Em",
- "tempo": 120,
+ "tempo": 160,
  "fichier": "data/partitions/madame_nature.js",
  "points": [
   {
@@ -14,25 +14,25 @@
   {
    "id": "s2",
    "nom": "Couplet 2, refrain 2, pont, couplet 3 et 2e fin",
-   "temps": 72.0
+   "temps": 54.0
   },
   {
    "id": "s3",
    "nom": "Refrain final (D.S.)",
-   "temps": 194.0
+   "temps": 145.5
   },
   {
    "id": "s4",
    "nom": "Coda",
-   "temps": 216.0
+   "temps": 162.0
   },
   {
    "id": "fin",
    "nom": "Fin",
-   "temps": 226.0
+   "temps": 169.5
   }
  ],
- "paroles": "MADAME NATURE\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nSur le bord de ma fenêtre\nAccoudé à l'horizon\nJe regarde ma planète\nS'emmêler dans les saisons\nQuel heureux arrangement\nEt capharnaüm unique\nRéglé on ne sait comment\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nPour nos arbres et nos rivières\nNos montagnes et nos banquises\nSi du haut de nos tours de verre\nOn arrêtait les bêtises\nD'un même abracadabra\nRetapons l'astre magique\nRéglé on ne sait pourquoi\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nRas-le-pôle nous dit elle\nEden au bout du rouleau\n(Madame Nature, je vais vous aider)\nÀ chasser le naturel\nIl ne revient pas au galop\n(Madame Nature)\nPour ce qu'il reste d'animaux\nDe solennel et de beau\n(Je vais vous aimer)\nEncore ce merle moqueur\nQui m'invite à lever tête\nDélaisser à la bonne heure\nNos portables et tablettes\nCette chanson fait le sermon\nDe veiller au caillou cosmique\nRéglé oui mais jusqu'à quand\nComme du papier à musique\n(Madame Nature)\nComme du papier à musique\n(Je vais vous aimer)\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nParoles et musique : Guillaume Aldebert\n",
+ "paroles": "MADAME NATURE\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nSur le bord de ma fenêtre\nAccoudé à l'horizon\nJe regarde ma planète\nS'emmêler dans les saisons\nQuel heureux arrangement\nEt capharnaüm unique\nRéglé on ne sait comment\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nPour nos arbres et nos rivières\nNos montagnes et nos banquises\nSi du haut de nos tours de verre\nOn arrêtait les bêtises\nD'un même abracadabra\nRetapons l'astre magique\nRéglé on ne sait pourquoi\nComme du papier à musique\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nRas-le-pôle nous dit elle\nEden au bout du rouleau\n(Madame Nature, je vais vous aider)\nÀ chasser le naturel\nIl ne revient pas au galop\n(Madame Nature)\nPour ce qu'il reste d'animaux\nDe solennel et de beau\n(Je vais vous aimer)\nEncore ce merle moqueur\nQui m'invite à lever tête\nDélaisser à la bonne heure\nNos portables et tablettes\nCette chanson fait le sermon\nDe veiller au caillou cosmique\nRéglé oui mais jusqu'à quand\nComme du papier à musique\n(Madame Nature)\nComme du papier à musique\n(Je vais vous aimer)\nSi d'aventure\nJe vous déçois\nMadame Nature\nComme il se doit\nPromis juré\nDe vous à moi\nJe vais changer\nQue vous soyez au moins une fois\nFière de moi\nLalala, lalala\nLalala, lalalala\nLalala, lalala\nLalala, lalalala\nAldebert\nParoles et musique : Guillaume Aldebert\n",
  "constParoles": "MADAME_NATURE_PAROLES",
- "duree": 226.0
+ "duree": 169.5
 }
