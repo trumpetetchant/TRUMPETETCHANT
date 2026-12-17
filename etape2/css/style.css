@@ -35,7 +35,7 @@
   --brass-dim: #8a7048;
   --brass-soft: rgba(201, 163, 106, 0.18);
   --couleur-tonalite: #c9a36a;
-  --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+  --font-serif: 'Tilt Neon', system-ui, sans-serif;
   --font-sans: "Segoe UI", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --radius: 18px;
   --radius-s: 10px;
@@ -1367,3 +1367,28 @@ body.vue-live .panneau-droit { min-width: 0; }
 .btn-grille { text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
 .btn-muet[aria-pressed="true"] { background: #7a3d1a; color: #fff; border-color: #ffb066; }
+
+/* Harmonisation des titres de page : police Tilt Neon en doré (alignée sur la scène) */
+.fiche-entete h2,
+.panneau-vide h2,
+.panneau-repertoire h2,
+.panneau-repertoire-plus h2,
+.panneau-partition h2,
+.panneau-heavym h2,
+.panneau-justesse h2,
+.panneau-ambiance h2,
+.panneau-roue-neon h2,
+.panneau-scene h2,
+.panneau-midi h2 {
+  font-family: 'Tilt Neon', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--brass);
+  text-shadow: 0 0 8px rgba(201, 163, 106, 0.32);
+}
+.moyeu-nom,
+.live-parole-courante,
+.live-parole-suivante,
+#js-note-nom {
+  font-weight: 400;
+}

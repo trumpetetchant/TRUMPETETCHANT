@@ -5,7 +5,7 @@
   --text-dim: #a39b8c;
   --brass: #c9a36a;
   --proj-accord: #c9a36a;
-  --font-serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+  --font-serif: 'Tilt Neon', system-ui, sans-serif;
   --font-sans: "Segoe UI", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
