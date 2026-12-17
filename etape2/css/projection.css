@@ -51,11 +51,12 @@ body.a-un-accord { border-color: var(--proj-accord); }
 
 .proj-logo {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: 'Tilt Neon', system-ui, sans-serif;
   font-size: clamp(2rem, 6vw, 4.2rem);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 400;
+  letter-spacing: 0.12em;
   color: var(--brass);
+  text-shadow: 0 0 8px rgba(201, 163, 106, 0.35);
   text-align: center;
 }
 

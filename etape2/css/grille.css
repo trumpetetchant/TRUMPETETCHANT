@@ -90,7 +90,7 @@ html.gr-embed .gr-entete { padding-top: .55rem; }
   overflow-wrap: anywhere; text-align: center;
 }
 .gr-case.gr-vide-accord .gr-nom { color: #4a4860; text-shadow: none; }
-.gr-marque { font-size: .65rem; color: #8d7a58; letter-spacing: .08em; text-transform: uppercase; }
+.gr-marque { font-family: 'Tilt Neon', system-ui, sans-serif; font-size: .68rem; color: #c9a36a; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 0 6px rgba(201, 163, 106, 0.35); }
 
 /* Mesure en cours : pleinement allumée. Suivante : un peu plus vive. */
 .gr-case.gr-courante {

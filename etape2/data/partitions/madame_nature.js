@@ -1,8 +1,8 @@
 /**
  * madame_nature.js — Partition interne générée depuis le .mscz fourni par Mathieu (outil : tools/mscz_vers_partition.py).
  * Source : data/partitions/madame_nature.mscz (MuseScore 3.6.2).
- * 4/4, 77 mesures écrites (m. 6 et m. 37 en 2/4 ; la m. 1 contient l'anacrouse). Reprise m. 7–37 avec 1re fin m. 33–37 ; 2e fin m. 38–72, « D.S. al Coda » m. 72 ; segno au début du refrain m. 22 (« -ture » de « Si d'aventure ») ; « To Coda » à la fin du refrain m. 32 ; coda m. 73–77. Déroulé : m. 1–37, puis m. 7–32 et 38–72, puis (D.S.) m. 22–32, puis coda m. 73–77 = 114 mesures jouées, 226 s à la noire = 120. Segno et To Coda, absents du .mscz, repris de la partition originale.
- * Pas d'accords ni de paroles dans le .mscx : harmonisation et synchro des paroles proposées, à valider.
+ * 4/4, 77 mesures écrites (m. 6 et m. 37 en 2/4 ; la m. 1 contient l'anacrouse). Reprise m. 7–37 avec 1re fin m. 33–37 ; 2e fin m. 38–72, « D.S. al Coda » m. 72 ; segno au début du refrain m. 22 (« -ture » de « Si d'aventure ») ; « To Coda » à la fin du refrain m. 32 ; coda m. 73–77. Déroulé : m. 1–37, puis m. 7–32 et 38–72, puis (D.S.) m. 22–32, puis coda m. 73–77 = 114 mesures jouées, 169,5 s à la noire = 160. Segno et To Coda, absents du .mscz, repris de la partition originale.
+ * Pas d'accords ni de paroles dans le .mscx : accords repris de la partition originale (même tonalité), synchro des paroles calée sur celle-ci ; à valider.
  */
 (function (global) {
   'use strict';
@@ -175,7 +175,7 @@
   },
   "harmonisation": {
     "aValider": true,
-    "libelle": "Accords proposés — à valider",
+    "libelle": "Accords de la partition originale — à valider",
     "tonalite": {
       "id": "Em",
       "nom": "Mi mineur",
@@ -185,547 +185,635 @@
     "accords": [
       {
         "mesure": 1,
-        "fondamentale": "G",
-        "qualite": "maj",
-        "degre": "III",
-        "confiance": "haute"
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
         "mesure": 2,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
         "mesure": 3,
-        "fondamentale": "E",
+        "fondamentale": "F#",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "basse"
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       },
       {
         "mesure": 4,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 5,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
-        "mesure": 6,
-        "fondamentale": "B",
+        "mesure": 5,
+        "fondamentale": "F#",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "moyenne"
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       },
       {
         "mesure": 7,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "moyenne"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
         "mesure": 8,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "moyenne"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 9,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Em"
       },
       {
         "mesure": 10,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 11,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
+      },
+      {
+        "mesure": 11,
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 12,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 13,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 14,
-        "fondamentale": "B",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "moyenne-haute"
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 15,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 16,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 17,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 18,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 19,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
+      },
+      {
+        "mesure": 19,
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 20,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 21,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "moyenne-haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 22,
         "fondamentale": "D",
         "qualite": "maj",
         "degre": "VII",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 23,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 24,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "haute"
-      },
-      {
-        "mesure": 25,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "moyenne-haute"
+        "confiance": "haute",
+        "source": "partition originale"
+      },
+      {
+        "mesure": 25,
+        "fondamentale": "G",
+        "qualite": "maj",
+        "degre": "III",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 26,
         "fondamentale": "D",
         "qualite": "maj",
         "degre": "VII",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 27,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 28,
-        "fondamentale": "B",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 29,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 30,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 31,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 32,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
+      },
+      {
+        "mesure": 31,
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
+      },
+      {
+        "mesure": 32,
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 33,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne-haute"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 34,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 35,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 36,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
-        "mesure": 37,
-        "fondamentale": "B",
+        "mesure": 36,
+        "fondamentale": "F#",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       },
       {
         "mesure": 38,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne-haute"
+        "fondamentale": "F#",
+        "qualite": "min",
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       },
       {
         "mesure": 39,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "moyenne"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 40,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "moyenne-haute"
+        "fondamentale": "G",
+        "qualite": "maj",
+        "degre": "III",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 41,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute"
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 42,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "basse",
-        "note": "Mesure sans note : accord conservé de la logique harmonique."
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 43,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 44,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "moyenne"
+        "fondamentale": "G",
+        "qualite": "maj",
+        "degre": "III",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 45,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 46,
-        "fondamentale": "C",
+        "fondamentale": "D",
         "qualite": "maj",
-        "degre": "VI",
-        "confiance": "haute"
+        "degre": "VII",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 47,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "haute"
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 48,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "moyenne-haute"
+        "fondamentale": "C",
+        "qualite": "maj",
+        "degre": "VI",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 49,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "haute"
+        "fondamentale": "D",
+        "qualite": "maj",
+        "degre": "VII",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 50,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "moyenne-haute"
+        "fondamentale": "D#",
+        "qualite": "dim",
+        "degre": "vii°",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "D♯°"
       },
       {
         "mesure": 51,
-        "fondamentale": "E",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute"
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 52,
         "fondamentale": "B",
         "qualite": "maj",
         "degre": "V",
-        "confiance": "moyenne-haute"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 53,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 54,
-        "fondamentale": "G",
-        "qualite": "maj",
-        "degre": "III",
-        "confiance": "haute"
+        "fondamentale": "E",
+        "qualite": "min",
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 55,
-        "fondamentale": "D",
-        "qualite": "maj",
-        "degre": "VII",
-        "confiance": "haute"
+        "fondamentale": "A",
+        "qualite": "min",
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 56,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 57,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 58,
-        "fondamentale": "B",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "haute"
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 59,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 60,
-        "fondamentale": "A",
-        "qualite": "min",
-        "degre": "iv",
-        "confiance": "moyenne"
+        "fondamentale": "B",
+        "qualite": "maj",
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 61,
-        "fondamentale": "B",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "basse"
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 62,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "moyenne"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Em/D"
       },
       {
         "mesure": 63,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "haute"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am/C"
       },
       {
         "mesure": 64,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 65,
-        "fondamentale": "E",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute"
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 66,
-        "fondamentale": "B",
+        "fondamentale": "E",
         "qualite": "min",
-        "degre": "v",
-        "confiance": "basse",
-        "note": "Mesure sans note : accord conservé de la logique harmonique."
+        "degre": "i",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Em/G"
       },
       {
         "mesure": 67,
-        "fondamentale": "E",
-        "qualite": "min",
-        "degre": "i",
-        "confiance": "basse",
-        "note": "Mesure sans note : accord conservé de la logique harmonique."
+        "fondamentale": "B",
+        "qualite": "maj",
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7/F♯"
       },
       {
         "mesure": 68,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "basse"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 69,
-        "fondamentale": "E",
+        "fondamentale": "A",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "haute"
+        "degre": "iv",
+        "confiance": "haute",
+        "source": "partition originale"
       },
       {
         "mesure": 70,
-        "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "basse",
-        "note": "Mesure sans note : accord conservé de la logique harmonique."
-      },
-      {
-        "mesure": 71,
         "fondamentale": "E",
         "qualite": "min",
         "degre": "i",
-        "confiance": "basse",
-        "note": "Mesure sans note : accord conservé de la logique harmonique."
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Em/G"
+      },
+      {
+        "mesure": 71,
+        "fondamentale": "F#",
+        "qualite": "min",
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m7(b5)"
       },
       {
         "mesure": 72,
         "fondamentale": "B",
-        "qualite": "min",
-        "degre": "v",
-        "confiance": "moyenne-haute"
+        "qualite": "maj",
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 73,
-        "fondamentale": "D",
+        "fondamentale": "B",
         "qualite": "maj",
-        "degre": "VII",
-        "confiance": "moyenne-haute"
+        "degre": "V",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "B7"
       },
       {
         "mesure": 74,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "basse"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
       },
       {
         "mesure": 75,
-        "fondamentale": "E",
+        "fondamentale": "F#",
         "qualite": "min",
-        "degre": "i",
-        "confiance": "basse"
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       },
       {
         "mesure": 76,
-        "fondamentale": "C",
-        "qualite": "maj",
-        "degre": "VI",
-        "confiance": "basse"
-      },
-      {
-        "mesure": 77,
         "fondamentale": "A",
         "qualite": "min",
         "degre": "iv",
-        "confiance": "moyenne"
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "Am"
+      },
+      {
+        "mesure": 77,
+        "fondamentale": "F#",
+        "qualite": "min",
+        "degre": "iiø",
+        "confiance": "haute",
+        "source": "partition originale",
+        "symbole": "F♯m(b5)"
       }
     ],
     "parolesSync": {
@@ -1348,83 +1436,4509 @@
     }
   },
   "mesures": [
-    {"n":1,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"q","ticks":480,"tick":960},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":2,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":3,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":4,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":5,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"8","ticks":240,"tick":1200},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"}]},
-    {"n":6,"ticks":960,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":240,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"16","ticks":120,"tick":360,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"fin"}]},
-    {"n":7,"ticks":1920,"evenements":[{"type":"note","dur":"16","ticks":120,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8d","ticks":360,"tick":120,"nom":"A","octave":4,"midi":69,"tpc":17,"dots":1,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":8,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"D#","octave":4,"midi":63,"tpc":23,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"D#","octave":4,"midi":63,"tpc":23,"liaison":"fin"},{"type":"rest","dur":"16","ticks":120,"tick":1200},{"type":"note","dur":"16","ticks":120,"tick":1320,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":1440,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"8","ticks":240,"tick":1560,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"debut"}]},
-    {"n":9,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":10,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"16","ticks":120,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":600,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"},{"type":"note","dur":"8d","ticks":360,"tick":960,"nom":"F#","octave":4,"midi":66,"tpc":20,"dots":1,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":1320,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"q","ticks":480,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":11,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":12,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"D#","octave":4,"midi":63,"tpc":23,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"D#","octave":4,"midi":63,"tpc":23,"liaison":"fin"},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"q","ticks":480,"tick":1440,"nom":"E","octave":4,"midi":64,"tpc":18}]},
-    {"n":13,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":14,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"D","octave":5,"midi":74,"tpc":16},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"C","octave":5,"midi":72,"tpc":14}]},
-    {"n":15,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":16,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"A","octave":4,"midi":69,"tpc":17}]},
-    {"n":17,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":18,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"q","ticks":480,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":19,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":20,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":21,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"q","ticks":480,"tick":240},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"qd","ticks":720,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19,"dots":1},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":22,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":23,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"qd","ticks":720,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14,"dots":1},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"A","octave":4,"midi":69,"tpc":17}]},
-    {"n":24,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":25,"ticks":1920,"evenements":[{"type":"rest","dur":"8","ticks":240,"tick":0},{"type":"rest","dur":"q","ticks":480,"tick":240},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"qd","ticks":720,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19,"dots":1},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":26,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":27,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"qd","ticks":720,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14,"dots":1},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"A","octave":4,"midi":69,"tpc":17}]},
-    {"n":28,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":29,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":30,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":31,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":32,"ticks":1920,"evenements":[{"type":"note","dur":"hd","ticks":1440,"tick":0,"nom":"G","octave":4,"midi":67,"tpc":15,"dots":1,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":33,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":34,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"q","ticks":480,"tick":960},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":35,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":36,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"8","ticks":240,"tick":1200},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":37,"ticks":960,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":38,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":39,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"note","dur":"16","ticks":120,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":600,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":1200},{"type":"note","dur":"16","ticks":120,"tick":1440,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1560,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"debut"}]},
-    {"n":40,"ticks":1920,"evenements":[{"type":"note","dur":"16","ticks":120,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":120,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1560,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":41,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":42,"ticks":1920,"evenements":[{"type":"rest","dur":"w","ticks":1920,"tick":0}]},
-    {"n":43,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"D","octave":5,"midi":74,"tpc":16},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"debut"}]},
-    {"n":44,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"fin"},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":1680}]},
-    {"n":45,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":46,"ticks":1920,"evenements":[{"type":"rest","dur":"8","ticks":240,"tick":0},{"type":"rest","dur":"16","ticks":120,"tick":240},{"type":"note","dur":"16","ticks":120,"tick":360,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"debut"},{"type":"note","dur":"16","ticks":120,"tick":480,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"fin"},{"type":"note","dur":"16","ticks":120,"tick":600,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8d","ticks":360,"tick":960,"nom":"C","octave":5,"midi":72,"tpc":14,"dots":1},{"type":"note","dur":"16","ticks":120,"tick":1320,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"debut"},{"type":"note","dur":"8","ticks":160,"tick":1440,"nom":"C","octave":5,"midi":72,"tpc":14,"liaison":"fin","tuplet":{"id":1,"normal":2,"actual":3}},{"type":"note","dur":"8","ticks":160,"tick":1600,"nom":"C","octave":5,"midi":72,"tpc":14,"tuplet":{"id":1,"normal":2,"actual":3}},{"type":"note","dur":"8","ticks":160,"tick":1760,"nom":"C","octave":5,"midi":72,"tpc":14,"tuplet":{"id":1,"normal":2,"actual":3}}]},
-    {"n":47,"ticks":1920,"evenements":[{"type":"note","dur":"hd","ticks":1440,"tick":0,"nom":"B","octave":4,"midi":71,"tpc":19,"dots":1},{"type":"rest","dur":"q","ticks":480,"tick":1440}]},
-    {"n":48,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":49,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":50,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"16","ticks":120,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"16","ticks":120,"tick":1560,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":51,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":52,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":1440,"nom":"D#","octave":4,"midi":63,"tpc":23},{"type":"note","dur":"16","ticks":120,"tick":1560,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":53,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"debut"},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"fin"},{"type":"rest","dur":"8","ticks":240,"tick":720},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":54,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"q","ticks":480,"tick":1440,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":55,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"debut"},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20,"liaison":"fin"},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":56,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"D","octave":4,"midi":62,"tpc":16},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"D","octave":4,"midi":62,"tpc":16},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"D","octave":4,"midi":62,"tpc":16},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"D","octave":4,"midi":62,"tpc":16},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":57,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"debut"},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15,"liaison":"fin"},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":58,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"q","ticks":480,"tick":1440,"nom":"D","octave":5,"midi":74,"tpc":16}]},
-    {"n":59,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"debut"},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17,"liaison":"fin"},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":60,"ticks":1920,"evenements":[{"type":"rest","dur":"8","ticks":240,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"A","octave":4,"midi":69,"tpc":17}]},
-    {"n":61,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"debut"},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19,"liaison":"fin"},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":62,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":63,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":64,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":65,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":66,"ticks":1920,"evenements":[{"type":"rest","dur":"w","ticks":1920,"tick":0}]},
-    {"n":67,"ticks":1920,"evenements":[{"type":"rest","dur":"w","ticks":1920,"tick":0}]},
-    {"n":68,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"8","ticks":240,"tick":480,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"q","ticks":480,"tick":1200,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":69,"ticks":1920,"evenements":[{"type":"note","dur":"q","ticks":480,"tick":0,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"rest","dur":"h","ticks":960,"tick":960}]},
-    {"n":70,"ticks":1920,"evenements":[{"type":"rest","dur":"w","ticks":1920,"tick":0}]},
-    {"n":71,"ticks":1920,"evenements":[{"type":"rest","dur":"w","ticks":1920,"tick":0}]},
-    {"n":72,"ticks":1920,"evenements":[{"type":"rest","dur":"q","ticks":480,"tick":0},{"type":"note","dur":"q","ticks":480,"tick":480,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"qd","ticks":720,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19,"dots":1},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":73,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"rest","dur":"8","ticks":240,"tick":240},{"type":"rest","dur":"q","ticks":480,"tick":480},{"type":"note","dur":"q","ticks":480,"tick":960,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":1440,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"16","ticks":120,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":1800,"nom":"F#","octave":4,"midi":66,"tpc":20}]},
-    {"n":74,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":75,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"B","octave":4,"midi":71,"tpc":19}]},
-    {"n":76,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"C","octave":5,"midi":72,"tpc":14},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"8","ticks":240,"tick":720,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"note","dur":"8","ticks":240,"tick":1200,"nom":"B","octave":4,"midi":71,"tpc":19},{"type":"rest","dur":"8","ticks":240,"tick":1440},{"type":"note","dur":"8","ticks":240,"tick":1680,"nom":"G","octave":4,"midi":67,"tpc":15}]},
-    {"n":77,"ticks":1920,"evenements":[{"type":"note","dur":"8","ticks":240,"tick":0,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"note","dur":"8","ticks":240,"tick":240,"nom":"A","octave":4,"midi":69,"tpc":17},{"type":"rest","dur":"8","ticks":240,"tick":480},{"type":"note","dur":"16","ticks":120,"tick":720,"nom":"G","octave":4,"midi":67,"tpc":15},{"type":"note","dur":"16","ticks":120,"tick":840,"nom":"F#","octave":4,"midi":66,"tpc":20},{"type":"note","dur":"8","ticks":240,"tick":960,"nom":"E","octave":4,"midi":64,"tpc":18},{"type":"rest","dur":"8","ticks":240,"tick":1200},{"type":"rest","dur":"q","ticks":480,"tick":1440}]}
+    {
+      "n": 1,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "ticks": 960,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 240,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 360,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "fin"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8d",
+          "ticks": 360,
+          "tick": 120,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "dots": 1,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1200
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1320,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1440,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1560,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "debut"
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 600,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8d",
+          "ticks": 360,
+          "tick": 960,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "dots": 1,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1320,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "D",
+          "octave": 5,
+          "midi": 74,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        }
+      ]
+    },
+    {
+      "n": 17,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 240
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "qd",
+          "ticks": 720,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "qd",
+          "ticks": 720,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 240
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "qd",
+          "ticks": 720,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "qd",
+          "ticks": 720,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        }
+      ]
+    },
+    {
+      "n": 28,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 29,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 30,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 31,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 32,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "hd",
+          "ticks": 1440,
+          "tick": 0,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "dots": 1,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 33,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 34,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 35,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 36,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 37,
+      "ticks": 960,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 38,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 39,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 600,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1440,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1560,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "debut"
+        }
+      ]
+    },
+    {
+      "n": 40,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 120,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1560,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 41,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 42,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "w",
+          "ticks": 1920,
+          "tick": 0
+        }
+      ]
+    },
+    {
+      "n": 43,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "D",
+          "octave": 5,
+          "midi": 74,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "debut"
+        }
+      ]
+    },
+    {
+      "n": 44,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680
+        }
+      ]
+    },
+    {
+      "n": 45,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 46,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0
+        },
+        {
+          "type": "rest",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 240
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 360,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 480,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "fin"
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 600,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8d",
+          "ticks": 360,
+          "tick": 960,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1320,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 160,
+          "tick": 1440,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "liaison": "fin",
+          "tuplet": {
+            "id": 1,
+            "normal": 2,
+            "actual": 3
+          }
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 160,
+          "tick": 1600,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "tuplet": {
+            "id": 1,
+            "normal": 2,
+            "actual": 3
+          }
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 160,
+          "tick": 1760,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14,
+          "tuplet": {
+            "id": 1,
+            "normal": 2,
+            "actual": 3
+          }
+        }
+      ]
+    },
+    {
+      "n": 47,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "hd",
+          "ticks": 1440,
+          "tick": 0,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "dots": 1
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440
+        }
+      ]
+    },
+    {
+      "n": 48,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 49,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 50,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1560,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 51,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 52,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1440,
+          "nom": "D#",
+          "octave": 4,
+          "midi": 63,
+          "tpc": 23
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1560,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 53,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 54,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 55,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 56,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "D",
+          "octave": 4,
+          "midi": 62,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "D",
+          "octave": 4,
+          "midi": 62,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "D",
+          "octave": 4,
+          "midi": 62,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "D",
+          "octave": 4,
+          "midi": 62,
+          "tpc": 16
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 57,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 58,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440,
+          "nom": "D",
+          "octave": 5,
+          "midi": 74,
+          "tpc": 16
+        }
+      ]
+    },
+    {
+      "n": 59,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 60,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        }
+      ]
+    },
+    {
+      "n": 61,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "debut"
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "liaison": "fin"
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 62,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 63,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 64,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 65,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 66,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "w",
+          "ticks": 1920,
+          "tick": 0
+        }
+      ]
+    },
+    {
+      "n": 67,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "w",
+          "ticks": 1920,
+          "tick": 0
+        }
+      ]
+    },
+    {
+      "n": 68,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1200,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 69,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "rest",
+          "dur": "h",
+          "ticks": 960,
+          "tick": 960
+        }
+      ]
+    },
+    {
+      "n": 70,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "w",
+          "ticks": 1920,
+          "tick": 0
+        }
+      ]
+    },
+    {
+      "n": 71,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "w",
+          "ticks": 1920,
+          "tick": 0
+        }
+      ]
+    },
+    {
+      "n": 72,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 0
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "qd",
+          "ticks": 720,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19,
+          "dots": 1
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 73,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 960,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 1800,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        }
+      ]
+    },
+    {
+      "n": 74,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 75,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        }
+      ]
+    },
+    {
+      "n": 76,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "C",
+          "octave": 5,
+          "midi": 72,
+          "tpc": 14
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 720,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200,
+          "nom": "B",
+          "octave": 4,
+          "midi": 71,
+          "tpc": 19
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1440
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1680,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        }
+      ]
+    },
+    {
+      "n": 77,
+      "ticks": 1920,
+      "evenements": [
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 0,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 240,
+          "nom": "A",
+          "octave": 4,
+          "midi": 69,
+          "tpc": 17
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 480
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 720,
+          "nom": "G",
+          "octave": 4,
+          "midi": 67,
+          "tpc": 15
+        },
+        {
+          "type": "note",
+          "dur": "16",
+          "ticks": 120,
+          "tick": 840,
+          "nom": "F#",
+          "octave": 4,
+          "midi": 66,
+          "tpc": 20
+        },
+        {
+          "type": "note",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 960,
+          "nom": "E",
+          "octave": 4,
+          "midi": 64,
+          "tpc": 18
+        },
+        {
+          "type": "rest",
+          "dur": "8",
+          "ticks": 240,
+          "tick": 1200
+        },
+        {
+          "type": "rest",
+          "dur": "q",
+          "ticks": 480,
+          "tick": 1440
+        }
+      ]
+    }
   ]
 };
 

@@ -227,15 +227,15 @@
       titre: 'Madame Nature',
       auteur: "Guillaume Aldebert",
       tonalite: 'Em',
-      tempo: 120,
+      tempo: 160,
       fichier: 'data/partitions/madame_nature.js',
       paroles: MADAME_NATURE_PAROLES,
       points: [
         { id: "s1", nom: "Intro, couplet 1, refrain 1 et 1re fin", temps: 0.0 },
-        { id: "s2", nom: "Couplet 2, refrain 2, pont, couplet 3 et 2e fin", temps: 72.0 },
-        { id: "s3", nom: "Refrain final (D.S.)", temps: 194.0 },
-        { id: "s4", nom: "Coda", temps: 216.0 },
-        { id: "fin", nom: "Fin", temps: 226.0 }
+        { id: "s2", nom: "Couplet 2, refrain 2, pont, couplet 3 et 2e fin", temps: 54.0 },
+        { id: "s3", nom: "Refrain final (D.S.)", temps: 145.5 },
+        { id: "s4", nom: "Coda", temps: 162.0 },
+        { id: "fin", nom: "Fin", temps: 169.5 }
       ]
     }
   ];
