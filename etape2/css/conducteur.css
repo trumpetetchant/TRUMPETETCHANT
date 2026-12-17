@@ -57,3 +57,11 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 .cd-reglages.visible { opacity: 1; pointer-events: auto; }
 .cd-reglages button { background: #0b0d11; color: #e8eef5; border: 1px solid rgba(170,195,220,.4); border-radius: 6px; padding: .1rem .4rem; cursor: pointer; font: inherit; }
+
+/* Onglet MIDI : bibliothèque GitHub privée */
+.cd-biblio { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
+.cd-biblio[hidden], .cd-gh-jeton[hidden] { display: none; }
+.cd-biblio .cd-btn { font-size: .78rem; min-width: 0; padding: .25rem .5rem; }
+.cd-gh-jeton { display: inline-flex; align-items: center; gap: .3rem; }
+.cd-gh-jeton input { background: #0b0d11; color: var(--cd-texte); border: 1px solid var(--cd-ligne); border-radius: 6px; padding: .25rem .4rem; font: inherit; font-size: .78rem; width: 11rem; }
+.cd-gh-etat { font-size: .74rem; color: var(--cd-doux); }

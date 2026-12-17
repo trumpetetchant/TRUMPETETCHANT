@@ -8,7 +8,7 @@
   <meta name="description" content="TRUMPET&amp;CHANT — Conducteur : toutes les pistes d’un morceau du répertoire ou d’un fichier MIDI, en style néon, synchronisé avec la lecture.">
   <title>TRUMPET&amp;CHANT — Conducteur</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23030305' stroke='%23b8c6d6' stroke-width='3'/%3E%3Crect x='14' y='22' width='10' height='20' fill='%23f4f6fa'/%3E%3Crect x='27' y='22' width='10' height='20' fill='%237f9ab4'/%3E%3Crect x='40' y='22' width='10' height='20' fill='%23a3abb5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/conducteur.css?v=e32madame1">
+  <link rel="stylesheet" href="css/conducteur.css?v=e32midi1">
   <script>(function () { if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('cd-embed'); })();</script>
 </head>
 <body>
@@ -30,6 +30,19 @@
     <label class="cd-champ" id="cd-champ-fichier" hidden>Fichier
       <input type="file" id="cd-fichier" accept=".mid,.midi,audio/midi">
     </label>
+    <span class="cd-biblio" id="cd-gh-biblio" hidden role="group" aria-label="Bibliothèque GitHub privée">
+      <label class="cd-champ">Bibliothèque GitHub privée
+        <select id="cd-gh-liste"><option value="">— Bibliothèque GitHub —</option></select>
+      </label>
+      <button type="button" class="cd-btn" id="cd-gh-actualiser" title="Recharger la liste depuis GitHub">Actualiser</button>
+      <button type="button" class="cd-btn" id="cd-gh-btn-jeton" aria-expanded="false" aria-controls="cd-gh-jeton">Jeton GitHub</button>
+      <span class="cd-gh-jeton" id="cd-gh-jeton" hidden>
+        <input type="password" id="cd-gh-token" autocomplete="off" spellcheck="false" placeholder="Jeton lecture seule" aria-label="Jeton GitHub en lecture seule">
+        <button type="button" class="cd-btn" id="cd-gh-enregistrer">Enregistrer</button>
+        <button type="button" class="cd-btn" id="cd-gh-effacer" title="Efface le jeton de ce navigateur">Effacer</button>
+      </span>
+      <span class="cd-gh-etat" id="cd-gh-etat" role="status" aria-live="polite"></span>
+    </span>
     <span class="cd-transport" role="group" aria-label="Transport">
       <button type="button" class="cd-btn" id="cd-debut" title="Retour au début (Début)">|◀</button>
       <button type="button" class="cd-btn" id="cd-moins" title="Mesure précédente (←)">◀</button>
@@ -76,5 +89,6 @@
   <script src="js/lecture-morceau.js?v=e32madame1"></script>
   <script src="data/repertoire.js?v=e32madame1"></script>
   <script src="js/conducteur.js?v=e32madame1"></script>
+  <script src="js/midi-bibliotheque.js?v=e32midi1"></script>
 </body>
 </html>
