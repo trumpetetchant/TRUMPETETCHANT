@@ -1383,8 +1383,8 @@ body.vue-live .panneau-droit { min-width: 0; }
   font-family: 'Tilt Neon', system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: 0.06em;
-  color: var(--brass);
-  text-shadow: 0 0 8px rgba(201, 163, 106, 0.32);
+  color: var(--text);
+  text-shadow: none;
 }
 .moyeu-nom,
 .live-parole-courante,
